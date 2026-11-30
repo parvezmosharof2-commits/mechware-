@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { Button, Skeleton } from '@mechware/ui';
 import { useAuth } from '../lib/auth';
 import { RoleAwareSidebar } from './RoleAwareSidebar';
-import Image from 'next/image';
 
 /** Frame for every signed-in console page. Signed-out visitors are sent to /login. */
 export function ConsoleShell({ activeItemId, title, children }: { activeItemId?: string; title: string; children: React.ReactNode }) {
@@ -28,9 +27,11 @@ export function ConsoleShell({ activeItemId, title, children }: { activeItemId?:
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-border bg-surface px-6 py-3 shadow-sm">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-[#0B2545] bg-surface px-6 py-3">
         <div className="flex items-center gap-3">
-          <span><Image src="/brand/mechware-logo.svg" alt="MECHWARE" width={63} height={40} unoptimized priority className="h-10 w-auto" /></span>
+          {/* A plain img: the SVG is not optimised anyway, and next/image adds about 4 kB to every route's first load (budget 170 kB). */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <span><img src="/brand/mechware-logo.svg" alt="MECHWARE" width={63} height={40} className="h-10 w-auto" /></span>
           <span className="font-display text-lg font-bold tracking-wide">
             <span className="text-sm font-semibold text-accent">Console</span>
           </span>

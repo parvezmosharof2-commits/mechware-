@@ -4,7 +4,7 @@
 
 :root {
   --bg: #FFFFFF;
-  --bg-subtle: #F4F7FA;
+  --bg-subtle: #F5F6F8;
   --bg-muted: #E6ECF2;
   --surface: #FFFFFF;
   --border: #D5DEE7;
@@ -14,9 +14,9 @@
   --text-subtle: #5B6B7F;
   --primary: #002060;
   --primary-fg: #FFFFFF;
-  --accent: #215968;
+  --accent: #CC4A00;
   --accent-fg: #FFFFFF;
-  --accent-hover: #002060;
+  --accent-hover: #B93E00;
   --brand-navy: #002060;
   --brand-blue: #215968;
   --deal: #C62828;
@@ -28,7 +28,7 @@
   --status-online: #0F7B4F;
   --status-pending: #A15C00;
   --status-fault: #C62828;
-  --focus-ring: #215968;
+  --focus-ring: #CC4A00;
 }
 
 .light {

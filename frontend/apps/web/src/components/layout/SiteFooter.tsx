@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
-import Image from 'next/image';
+import { BrandLockup } from './BrandLockup';
 
 const LEGAL = [
   ['terms', '/legal/terms'],
@@ -21,7 +21,7 @@ export async function SiteFooter() {
     <footer className="mt-16 border-t border-surface-border bg-bg-subtle">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <Image src="/brand/mechware-logo.svg" alt="MECHWARE" width={101} height={64} unoptimized className="h-16 w-auto" />
+          <BrandLockup size="lg" />
           <p className="mt-2 text-sm text-text-muted">{t('footerTagline')}</p>
         </div>
         <nav aria-label={t('legalNav')}>

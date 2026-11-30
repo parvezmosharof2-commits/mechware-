@@ -60,7 +60,7 @@ export default async function HomePage() {
     <main id="main">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
 
-      <section className="border-b border-surface-border bg-bg-subtle">
+      <section className="border-b border-surface-border bg-gradient-to-b from-[#FFEFE4] via-[#FFF7F1] to-bg">
         <div className="mx-auto max-w-4xl px-4 py-12 text-center md:py-20">
           <h1 className="font-display text-3xl font-extrabold tracking-tight text-text md:text-5xl">{t('heroTitle')}</h1>
           <p className="mx-auto mt-3 max-w-2xl text-text-muted md:text-lg">{t('heroSubtitle')}</p>
@@ -75,7 +75,7 @@ export default async function HomePage() {
                 <Link
                   key={p}
                   href={`${prefix}/search?q=${encodeURIComponent(p)}`}
-                  className="rounded-full border border-surface-border bg-bg px-3 py-1 font-mono text-sm text-text hover:border-accent hover:text-accent"
+                  className="rounded-full border border-surface-border bg-surface px-3 py-1 font-mono text-sm text-text hover:border-accent hover:text-accent"
                 >
                   {p}
                 </Link>
@@ -93,7 +93,7 @@ export default async function HomePage() {
               <li key={c.id}>
                 <Link
                   href={`${prefix}/search?category=${encodeURIComponent(c.slug)}`}
-                  className="block h-full rounded-lg border border-surface-border bg-bg-subtle p-4 transition-colors hover:border-accent"
+                  className="block h-full rounded-xl border border-surface-border bg-surface p-4 shadow-sm transition hover:border-accent hover:shadow-md"
                 >
                   <span className="font-semibold text-text">{name(c)}</span>
                   {c.children.length > 0 && (

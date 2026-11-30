@@ -5,7 +5,7 @@ import { topCategories } from '../../lib/storefront-server';
 import { LanguageSwitch } from './LanguageSwitch';
 import { HeaderAccount } from './HeaderAccount';
 import { HeaderCart } from './HeaderCart';
-import Image from 'next/image';
+import { BrandLockup } from './BrandLockup';
 
 export function SearchForm({ locale, placeholder, label, button, id, large }: {
   locale: 'en' | 'bn';
@@ -25,11 +25,11 @@ export function SearchForm({ locale, placeholder, label, button, id, large }: {
         type="search"
         autoComplete="off"
         placeholder={placeholder}
-        className={`min-w-0 flex-1 rounded-l-md border border-r-0 border-surface-border bg-bg-subtle px-3 text-text placeholder:text-text-muted focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${large ? 'h-14 text-base' : 'h-10 text-sm'}`}
+        className={`min-w-0 flex-1 rounded-l-full border-2 border-r-0 border-accent bg-surface px-4 text-text placeholder:text-text-muted focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${large ? 'h-14 text-base' : 'h-10 text-sm'}`}
       />
       <button
         type="submit"
-        className={`rounded-r-md bg-accent px-4 font-semibold text-accent-fg transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${large ? 'h-14 px-6 text-base' : 'h-10 text-sm'}`}
+        className={`rounded-r-full bg-accent px-5 font-semibold text-accent-fg transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${large ? 'h-14 px-6 text-base' : 'h-10 text-sm'}`}
       >
         {button}
       </button>
@@ -47,13 +47,13 @@ export async function SiteHeader() {
   const signedIn = (await cookies()).has('mw_session');
 
   return (
-    <header className="sticky top-0 z-30 border-b border-surface-border bg-surface/95 shadow-sm backdrop-blur">
+    <header className="sticky top-0 z-30 bg-surface/95 backdrop-blur">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg">
         {t('skipToContent')}
       </a>
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
         <Link prefetch={false} href={prefix || '/'} className="shrink-0" aria-label={t('homeLabel')}>
-          <Image src="/brand/mechware-logo.svg" alt="MECHWARE" width={89} height={56} unoptimized priority className="h-14 w-auto" />
+          <BrandLockup priority />
         </Link>
 
         <div className="order-3 w-full md:order-none md:max-w-xl md:flex-1">
@@ -87,6 +87,8 @@ export async function SiteHeader() {
           <HeaderAccount locale={loc} initialSignedIn={signedIn} />
         </div>
       </div>
+      <div aria-hidden className="h-[3px] bg-[#0B2545]" />
+      <div aria-hidden className="mt-[3px] h-px bg-[#1F6F78]" />
     </header>
   );
 }
