@@ -57,7 +57,7 @@ export default async function RootLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale} className={`dark ${inter.variable} ${plusJakarta.variable} ${hindSiliguri.variable}`}>
+    <html lang={locale} suppressHydrationWarning className={`dark ${inter.variable} ${plusJakarta.variable} ${hindSiliguri.variable}`}>
       <body className="font-sans antialiased bg-bg text-text selection:bg-accent selection:text-accent-fg">
         <NextIntlClientProvider messages={messages}>
           <AuthProvider>
