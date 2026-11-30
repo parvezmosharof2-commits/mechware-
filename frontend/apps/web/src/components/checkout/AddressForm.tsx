@@ -34,10 +34,19 @@ function PlaceSelect({ id, label, value, items, locale, error, onChange }: {
   );
 }
 
-/** Adds a delivery address to the buyer's address book with Division, District and Upazila chosen from the server's list. */
-export function AddressForm({ locale, onSaved, onCancel }: { locale: string; onSaved: (address: UserAddress) => void; onCancel: () => void }) {
+/**
+ * Adds (or, with `initial`, edits) a delivery address in the buyer's address book with Division, District and Upazila chosen from
+ * the server's list. `showDefaults` adds the shipping/billing default checkboxes (the account address book; checkout leaves them off).
+ */
+export function AddressForm({ locale, initial, showDefaults = false, onSaved, onCancel }: {
+  locale: string; initial?: UserAddress; showDefaults?: boolean; onSaved: (address: UserAddress) => void; onCancel: () => void;
+}) {
   const t = useTranslations('Checkout');
-  const [form, setForm] = React.useState({ label: '', recipientName: '', phone: '', line1: '', line2: '', postalCode: '', upazilaText: '' });
+  const [form, setForm] = React.useState({
+    label: initial?.label ?? '', recipientName: initial?.recipientName ?? '', phone: initial?.phone ?? '', line1: initial?.line1 ?? '',
+    line2: initial?.line2 ?? '', postalCode: initial?.postalCode ?? '', upazilaText: ''
+  });
+  const [defaults, setDefaults] = React.useState({ shipping: initial?.isDefaultShipping ?? false, billing: initial?.isDefaultBilling ?? false });
   const [ids, setIds] = React.useState({ division: '', district: '', upazila: '' });
   const [lists, setLists] = React.useState<Record<Level, BdLocationItem[]>>({ division: [], district: [], upazila: [] });
   const [errors, setErrors] = React.useState<Record<string, string>>({});
@@ -55,7 +64,35 @@ export function AddressForm({ locale, onSaved, onCancel }: { locale: string; onS
       setFailed(true);
     }
   }, []);
-  React.useEffect(() => { void load('division'); }, [load]);
+  React.useEffect(() => {
+    let live = true;
+    (async () => {
+      try {
+        const divisions = (await api.getBdLocations('division')).data;
+        if (!live) return;
+        setLists((l) => ({ ...l, division: divisions }));
+        const div = initial && divisions.find((i) => i.nameEn === initial.division);
+        if (!div) return;
+        const districts = (await api.getBdLocations('district', div.id)).data;
+        const dist = districts.find((i) => i.nameEn === initial.district);
+        if (!live) return;
+        setLists((l) => ({ ...l, district: districts }));
+        setIds({ division: div.id, district: dist?.id ?? '', upazila: '' });
+        if (!dist) return;
+        const upazilas = (await api.getBdLocations('upazila', dist.id)).data;
+        if (!live) return;
+        setLists((l) => ({ ...l, upazila: upazilas }));
+        setUpazilasFor(dist.id);
+        const upz = upazilas.find((i) => i.nameEn === initial.upazila);
+        if (upz) setIds({ division: div.id, district: dist.id, upazila: upz.id });
+        else if (upazilas.length === 0) setForm((f) => ({ ...f, upazilaText: initial.upazila }));
+      } catch {
+        if (live) setFailed(true);
+      }
+    })();
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const choose = (level: Level, id: string) => {
     if (level === 'division') {
@@ -87,13 +124,14 @@ export function AddressForm({ locale, onSaved, onCancel }: { locale: string; onS
     if (Object.keys(next).length > 0) return;
     setSaving(true);
     try {
-      const res = await api.createAddress({
+      const body = {
         label: form.label.trim(), recipientName: form.recipientName.trim(), phone: form.phone.trim(), line1: form.line1.trim(),
-        line2: form.line2.trim() || null, area: null, postalCode: form.postalCode.trim() || null,
+        line2: form.line2.trim() || null, area: initial?.area ?? null, latitude: initial?.latitude ?? null, longitude: initial?.longitude ?? null, postalCode: form.postalCode.trim() || null,
         division: nameOf('division', ids.division), district: nameOf('district', ids.district),
         upazila: needsUpazilaText ? form.upazilaText.trim() : nameOf('upazila', ids.upazila),
-        isDefaultShipping: false, isDefaultBilling: false
-      });
+        isDefaultShipping: defaults.shipping, isDefaultBilling: defaults.billing
+      };
+      const res = initial ? await api.updateAddress(initial.id, body) : await api.createAddress(body);
       onSaved(res.data);
     } catch (error) {
       const fields = problemFieldErrors(error);
@@ -104,7 +142,7 @@ export function AddressForm({ locale, onSaved, onCancel }: { locale: string; onS
 
   return (
     <form onSubmit={submit} noValidate aria-labelledby="addr-form-title" className="space-y-4 rounded-lg border border-surface-border bg-bg-muted p-4">
-      <h3 id="addr-form-title" className="font-display text-base font-bold text-text">{t('addAddress')}</h3>
+      <h3 id="addr-form-title" className="font-display text-base font-bold text-text">{initial ? t('editAddress') : t('addAddress')}</h3>
       {failed && <p role="alert" className="text-sm text-fault">{t('locationsFailed')}</p>}
       {errors.form && <p role="alert" className="text-sm text-fault">{errors.form}</p>}
       <div className="grid gap-4 md:grid-cols-2">
@@ -124,6 +162,12 @@ export function AddressForm({ locale, onSaved, onCancel }: { locale: string; onS
           <PlaceSelect id="addr-upazila" label={t('fieldUpazila')} value={ids.upazila} items={lists.upazila} locale={locale} error={errors.upazila} onChange={(id) => choose('upazila', id)} />
         )}
       </div>
+      {showDefaults && (
+        <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-text">
+          <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="h-5 w-5 accent-accent" checked={defaults.shipping} onChange={(e) => setDefaults((d) => ({ ...d, shipping: e.target.checked }))} />{t('defaultShipping')}</label>
+          <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="h-5 w-5 accent-accent" checked={defaults.billing} onChange={(e) => setDefaults((d) => ({ ...d, billing: e.target.checked }))} />{t('defaultBilling')}</label>
+        </div>
+      )}
       <div className="flex flex-wrap gap-3">
         <Button type="submit" variant="accent" isLoading={saving} disabled={saving}>{t('saveAddress')}</Button>
         <Button type="button" variant="ghost" onClick={onCancel} disabled={saving}>{t('cancel')}</Button>

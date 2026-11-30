@@ -615,7 +615,10 @@
     "continueShopping": "Continue shopping",
     "err_companyBlocked": "This company account cannot place orders right now.",
     "err_companyRole": "Your company role does not allow you to place orders. Ask a company admin to give you the Buyer role.",
-    "err_noApprover": "This order needs an approval, but the approval rule has no approver who can decide on it. Ask a company admin to update the rule."
+    "err_noApprover": "This order needs an approval, but the approval rule has no approver who can decide on it. Ask a company admin to update the rule.",
+    "editAddress": "Edit address",
+    "defaultShipping": "Default shipping address",
+    "defaultBilling": "Default billing address"
   },
   "Reorder": {
     "title": "Buy again",
@@ -1635,5 +1638,26 @@
       "quote_expiring": "Quote {quoteNumber} (version {versionNo}) expires on {validUntil}.",
       "quote_withdrawn": "Quote {quoteNumber} (version {versionNo}) was withdrawn."
     }
+  },
+  "Addresses": {
+    "metaTitle": "Address book",
+    "title": "Address book",
+    "signIn": "Sign in to manage your addresses.",
+    "loadError": "Your addresses could not be loaded.",
+    "retry": "Try again",
+    "actionError": "That did not work. Please try again.",
+    "empty": "No saved addresses yet",
+    "emptyBody": "Add a delivery address to speed up checkout.",
+    "add": "Add an address",
+    "edit": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "defaultShipping": "Default shipping",
+    "defaultBilling": "Default billing",
+    "makeShipping": "Make default shipping",
+    "makeBilling": "Make default billing",
+    "confirmTitle": "Delete address",
+    "confirmBody": "Delete \"{label}\"? This cannot be undone.",
+    "confirmDelete": "Yes, delete"
   }
 }
