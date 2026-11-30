@@ -504,6 +504,8 @@ export * from "./margin-floors-model";
 export * from "./margin-floors";
 export * from "./catalog-admin-model";
 export * from "./catalog-admin";
+export * from "./product-documents-model";
+export * from "./product-documents";
 export * from "./credit-payments-model";
 export * from "./credit-payments";
 export * from "./bank-transfers-model";

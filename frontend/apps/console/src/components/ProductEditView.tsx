@@ -14,6 +14,8 @@ import { ConsoleShell } from './ConsoleShell';
 import { BasicsPanel, FieldError, LifecyclePanel, SECTION, SaveBar, VariantCommercial, useSaver } from './ProductPanels';
 import { NoAccess } from './ShippingZonesView';
 
+const ProductDocumentsPanel = React.lazy(() => import('./ProductDocumentsPanel'));
+
 const SELECT = 'block w-full rounded-md border border-surface-border bg-surface p-2 text-sm';
 
 /** Finds products by title, SKU or part number through the SKU lookup; one result per product. */
@@ -233,6 +235,7 @@ function Editor({ id }: { id: string }) {
           <SupplySection pim={pim} onSaved={afterPim} onReload={reload} />
           <AlternativesSection pim={pim} onSaved={afterPim} onReload={reload} />
           <Variants detail={detail} pim={pim} onDetail={setDetail} onPim={afterPim} onReload={reload} />
+          <React.Suspense fallback={<Skeleton className="h-24 w-full" />}><ProductDocumentsPanel productId={id} /></React.Suspense>
         </div>
       )}
     </div>

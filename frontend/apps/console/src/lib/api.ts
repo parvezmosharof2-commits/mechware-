@@ -1,5 +1,5 @@
 import {
-  MechWareApiClient, fulfilErrorText, shouldReloadFulfil, type FulfilStep, catalogAdminErrorText, createCreditPaymentsApi, createStaffOrdersApi, createStaffQuotesApi, deskErrorText, shouldReloadDesk, creditErrorText, shouldReloadStaffOrders, staffOrderErrorText, shouldReloadCredit, createAdminLookupsApi, createCatalogAdminApi, createCatalogImportApi, createCompaniesApi, createMarginFloorsApi, createPriceListsApi, createShippingZonesApi, createStaffApi, createStorefrontApi, createQuoteTermsApi, termsErrorText,
+  MechWareApiClient, fulfilErrorText, shouldReloadFulfil, type FulfilStep, catalogAdminErrorText, createCreditPaymentsApi, createStaffOrdersApi, createStaffQuotesApi, deskErrorText, shouldReloadDesk, creditErrorText, shouldReloadStaffOrders, staffOrderErrorText, shouldReloadCredit, createAdminLookupsApi, createCatalogAdminApi, createProductDocumentsApi, createCatalogImportApi, createCompaniesApi, createMarginFloorsApi, createPriceListsApi, createShippingZonesApi, createStaffApi, createStorefrontApi, createQuoteTermsApi, termsErrorText,
   decisionErrorText, floorErrorText, mapServerFields, priceListErrorText, shouldReloadAfter, problemCode, problemFieldErrors, problemMessage, problemStatus, shippingErrorText
 } from '@mechware/api-client';
 
@@ -14,6 +14,7 @@ export const companiesApi = createCompaniesApi(api);
 export const staffApi = createStaffApi(api);
 export const catalogImportApi = createCatalogImportApi(api);
 export const catalogAdminApi = createCatalogAdminApi(api);
+export const productDocumentsApi = createProductDocumentsApi(api);
 export const lookupsApi = createAdminLookupsApi(api);
 export const priceListsApi = createPriceListsApi(api);
 export const marginFloorsApi = createMarginFloorsApi(api);
