@@ -47,7 +47,7 @@ export async function SiteHeader() {
   const signedIn = (await cookies()).has('mw_session');
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white shadow-sm">
+    <header className="sticky top-0 z-30 border-b border-surface-border bg-surface/95 shadow-sm backdrop-blur">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg">
         {t('skipToContent')}
       </a>
