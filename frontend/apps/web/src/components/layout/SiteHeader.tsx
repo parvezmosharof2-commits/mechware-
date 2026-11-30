@@ -47,13 +47,13 @@ export async function SiteHeader() {
   const signedIn = (await cookies()).has('mw_session');
 
   return (
-    <header className="sticky top-0 z-30 border-b border-surface-border bg-bg/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white shadow-sm">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg">
         {t('skipToContent')}
       </a>
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
-        <Link prefetch={false} href={prefix || '/'} className="shrink-0 rounded-md bg-white px-2 py-1" aria-label={t('homeLabel')}>
-          <Image src="/brand/mechware-logo.svg" alt="MECHWARE" width={76} height={48} unoptimized priority className="h-12 w-auto" />
+        <Link prefetch={false} href={prefix || '/'} className="shrink-0" aria-label={t('homeLabel')}>
+          <Image src="/brand/mechware-logo.svg" alt="MECHWARE" width={89} height={56} unoptimized priority className="h-14 w-auto" />
         </Link>
 
         <div className="order-3 w-full md:order-none md:max-w-xl md:flex-1">
