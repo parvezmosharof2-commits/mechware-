@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button, Skeleton } from '@mechware/ui';
 import { useAuth } from '../lib/auth';
 import { RoleAwareSidebar } from './RoleAwareSidebar';
+import Image from 'next/image';
 
 /** Frame for every signed-in console page. Signed-out visitors are sent to /login. */
 export function ConsoleShell({ activeItemId, title, children }: { activeItemId?: string; title: string; children: React.ReactNode }) {
@@ -29,9 +30,9 @@ export function ConsoleShell({ activeItemId, title, children }: { activeItemId?:
     <div className="flex min-h-screen flex-col">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-border bg-bg-subtle px-6 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded bg-brand-navy font-bold text-accent">MW</div>
+          <span className="rounded-md bg-white px-2 py-1"><Image src="/brand/mechware-logo.svg" alt="MECHWARE" width={63} height={40} unoptimized priority className="h-10 w-auto" /></span>
           <span className="font-display text-lg font-bold tracking-wide">
-            MECHWARE <span className="text-sm font-normal text-accent">Console</span>
+            <span className="text-sm font-normal text-accent">Console</span>
           </span>
         </div>
         <div className="flex items-center gap-4 text-sm text-text-muted">

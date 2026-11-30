@@ -5,6 +5,7 @@ import { topCategories } from '../../lib/storefront-server';
 import { LanguageSwitch } from './LanguageSwitch';
 import { HeaderAccount } from './HeaderAccount';
 import { HeaderCart } from './HeaderCart';
+import Image from 'next/image';
 
 export function SearchForm({ locale, placeholder, label, button, id, large }: {
   locale: 'en' | 'bn';
@@ -51,8 +52,8 @@ export async function SiteHeader() {
         {t('skipToContent')}
       </a>
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
-        <Link prefetch={false} href={prefix || '/'} className="font-display text-xl font-extrabold tracking-tight text-text" aria-label={t('homeLabel')}>
-          MECH<span className="text-accent">WARE</span>
+        <Link prefetch={false} href={prefix || '/'} className="shrink-0 rounded-md bg-white px-2 py-1" aria-label={t('homeLabel')}>
+          <Image src="/brand/mechware-logo.svg" alt="MECHWARE" width={76} height={48} unoptimized priority className="h-12 w-auto" />
         </Link>
 
         <div className="order-3 w-full md:order-none md:max-w-xl md:flex-1">
