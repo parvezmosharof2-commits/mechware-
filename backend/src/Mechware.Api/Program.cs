@@ -136,6 +136,9 @@ builder.Services.AddSingleton(Mechware.Infrastructure.Orders.DeliveryOptions.Fro
 // Credit settlement (ADR-0010 §13): defaults pending owner confirmation, changed under Credit:*; an invalid value stops the host here.
 builder.Services.AddSingleton(Mechware.Application.Credit.CreditOptions.Validated(
     builder.Configuration.GetSection(Mechware.Application.Credit.CreditOptions.SectionName).Get<Mechware.Application.Credit.CreditOptions>()));
+// Bank transfer (E5.6): account details only from configuration (Payments:BankTransfer:*); PayWithinWorkingDays outside 1-10 stops the host here.
+builder.Services.AddSingleton(Mechware.Application.Payments.BankTransferOptions.Validated(
+    builder.Configuration.GetSection(Mechware.Application.Payments.BankTransferOptions.SectionName).Get<Mechware.Application.Payments.BankTransferOptions>()));
 // Returns (F2.1): window days and non-returnable category slugs under Returns:* (owner/lawyer defaults); an invalid value stops the host here.
 builder.Services.AddSingleton(Mechware.Application.Orders.ReturnOptions.Validated(
     builder.Configuration.GetSection(Mechware.Application.Orders.ReturnOptions.SectionName).Get<Mechware.Application.Orders.ReturnOptions>()));

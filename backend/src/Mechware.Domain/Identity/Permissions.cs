@@ -21,6 +21,12 @@ public static class Permissions
     /// <summary>Approves a refund someone else asked for (four eyes, threat model v2 P3).</summary>
     public const string PaymentsRefundApprove = "payments.refund_approve";
 
+    /// <summary>Record a bank transfer / PO payment received for an order, and read the queue of orders awaiting one (E5.6). Confirms nothing.</summary>
+    public const string PaymentsRecordTransfer = "payments.record_transfer";
+
+    /// <summary>Verify (with step-up) or reject a transfer someone else recorded; only a verification captures it and confirms the order (E5.6).</summary>
+    public const string PaymentsVerifyTransfer = "payments.verify_transfer";
+
     public const string CatalogCreate = "catalog.create";
     public const string CatalogUpdateOwn = "catalog.update_own";
     public const string CatalogModerate = "catalog.moderate";
@@ -121,7 +127,7 @@ public static class Permissions
             Roles.Moderator => [CatalogModerate, SellersKycReview],
             Roles.Finance =>
             [
-                OrdersViewAll, OrdersRefund, OrdersCancel, PaymentsRefundApprove, FinancePayouts, AuditView, CompaniesView, CompaniesCredit,
+                OrdersViewAll, OrdersRefund, OrdersCancel, PaymentsRefundApprove, PaymentsRecordTransfer, PaymentsVerifyTransfer, FinancePayouts, AuditView, CompaniesView, CompaniesCredit,
                 PriceListsView, PriceListsApprove, PricingViewCost, ShippingView, CreditRecordPayment, CreditVerifyPayment, CreditAdjust, CreditView,
                 QuotesView, QuotesApprove, InvoicesView, InvoicesCreditRequest, InvoicesCreditApprove, InvoicesExport
             ],
@@ -134,6 +140,8 @@ public static class Permissions
                 OrdersFulfil,
                 ReturnsManage,
                 PaymentsRefundApprove,
+                PaymentsRecordTransfer,
+                PaymentsVerifyTransfer,
                 CatalogCreate,
                 CatalogUpdateOwn,
                 CatalogModerate,

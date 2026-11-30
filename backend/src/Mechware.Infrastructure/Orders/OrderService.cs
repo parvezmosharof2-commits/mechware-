@@ -27,8 +27,9 @@ namespace Mechware.Infrastructure.Orders;
 public sealed partial class OrderService(
     MechwareDbContext db, IInventoryService inventory, TimeProvider clock, IOrderShippingQuoter shippingQuoter, IPriceResolver prices,
     Func<DateTime, string>? orderNumbers = null, DeliveryOptions? delivery = null, Application.Credit.CreditOptions? credit = null,
-    IQuoteAcceptanceGate? quotes = null) : IOrderService
+    IQuoteAcceptanceGate? quotes = null, Application.Payments.BankTransferOptions? bankTransfer = null) : IOrderService
 {
+    private readonly Application.Payments.BankTransferOptions bankTransferOptions = bankTransfer ?? new Application.Payments.BankTransferOptions();
     private readonly DeliveryOptions deliveryOptions = delivery ?? new DeliveryOptions();
     private readonly Application.Credit.CreditOptions creditOptions = credit ?? new Application.Credit.CreditOptions();
     private readonly Func<DateTime, string> _nextOrderNumber = orderNumbers ?? (now => OrderNumber.Generate(now));
@@ -439,7 +440,10 @@ public sealed partial class OrderService(
                 .Include(o => o.SubOrders).ToListAsync(ct)).Single();
             if (order.Status != OrderStatus.PendingApproval) return false;
 
-            order.Approve(null, now + UnpaidOrderLifetime, now);
+            // E5.6: a bank-transfer order gets the bank window to pay, and its stock stays held that long (else the usual 30 minutes).
+            var bankDue = bankTransferOptions.DueAtUtc(now);
+            var byTransfer = order.PaymentMethod == OrderPaymentMethod.BankTransfer && await inventory.ExtendHoldAsync(orderId, bankDue, ct);
+            order.Approve(null, byTransfer ? bankDue : now + UnpaidOrderLifetime, now);
             if (order.PaysOnCredit)
             {
                 var company = (await db.Companies.FromSqlInterpolated($"SELECT c.*, c.xmin FROM companies c WHERE c.id = {order.CompanyId!.Value} FOR UPDATE").ToListAsync(ct)).Single();
@@ -483,7 +487,7 @@ public sealed partial class OrderService(
 
         var cancelled = 0;
         foreach (var id in ids)
-            if (await CancelOneAsync(id, null, "Payment was not received within 30 minutes", nowUtc,
+            if (await CancelOneAsync(id, null, "Payment was not received in time", nowUtc,
                     o => o.Status == OrderStatus.PendingPayment && o.PaymentDueAtUtc <= nowUtc, ct)) cancelled++;
         return cancelled;
     }
@@ -570,7 +574,7 @@ public sealed partial class OrderService(
             order.PurchaseOrderNumber, order.LegalDeliveryDeadlineUtc, ShipToForBuyer(order.ShipToJson), PaymentForBuyer(payments),
             await CreditForBuyerAsync(order, ct),
             order.QuoteId is { } quoteId ? await db.Quotes.AsNoTracking().Where(q => q.Id == quoteId).Select(q => q.Number).FirstOrDefaultAsync(ct) : null,
-            shipments, await db.NumbersOfAsync(order.Id, ct));
+            shipments, await db.NumbersOfAsync(order.Id, ct), order.PaymentMethod is null ? null : "bank_transfer");
     }
 
     /// <summary>

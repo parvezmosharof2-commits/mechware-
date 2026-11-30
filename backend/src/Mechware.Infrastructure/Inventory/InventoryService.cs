@@ -194,15 +194,28 @@ public sealed class InventoryService : IInventoryService
     public Task<int> CancelAsync(Guid referenceId, CancellationToken ct = default) =>
         SettleAsync(referenceId, commit: false, ct);
 
+    public async Task<bool> ExtendHoldAsync(Guid referenceId, DateTime untilUtc, CancellationToken ct = default)
+    {
+        var now = _clock.GetUtcNow().UtcDateTime;
+        if (untilUtc <= now || untilUtc - now > TimeSpan.FromDays(31)) throw new ValidationException("untilUtc", "A hold can be extended by at most 31 days.");
+        // Only the hold rows are locked (no inventory row): the sweeper takes inventory rows first, then expired holds, which these are not.
+        var extended = await _db.Database.ExecuteSqlInterpolatedAsync(
+            $"UPDATE stock_reservations SET expires_at = {untilUtc}, updated_at = {now} WHERE reference_id = {referenceId} AND status = 'active' AND expires_at > {now}", ct);
+        var lost = await _db.StockReservations.CountAsync(r => r.ReferenceId == referenceId && r.Status != ReservationStatus.Active, ct);
+        return extended > 0 && lost == 0;
+    }
+
     private async Task<int> SettleAsync(Guid referenceId, bool commit, CancellationToken ct)
     {
-        await using var tx = await _db.Database.BeginTransactionAsync(ct);
+        // E5.6: a caller that confirms an order in its own transaction gets the deduction in that same transaction.
+        var own = _db.Database.CurrentTransaction is null;
+        await using var tx = own ? await _db.Database.BeginTransactionAsync(ct) : null;
         var reservations = await _db.StockReservations.AsNoTracking()
             .Where(r => r.ReferenceId == referenceId && r.Status == ReservationStatus.Active)
             .ToListAsync(ct);
         if (reservations.Count == 0)
         {
-            await tx.RollbackAsync(ct);
+            if (tx is not null) await tx.RollbackAsync(ct);
             return 0;
         }
 
@@ -230,8 +243,12 @@ public sealed class InventoryService : IInventoryService
         }
 
         await _db.SaveChangesAsync(ct);
-        await tx.CommitAsync(ct);
-        _db.ChangeTracker.Clear();
+        if (tx is not null)
+        {
+            await tx.CommitAsync(ct);
+            _db.ChangeTracker.Clear();
+        }
+        // In a caller's transaction this runs before its commit: harmless for a commit (on-hand and reserved fall together, available stays).
         await InvalidateStockAsync(variantIds, ct);
         return active.Count;
     }

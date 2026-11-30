@@ -34,6 +34,7 @@ public sealed partial class AuditRedactionTests
         "invoice.issue_refused", "invoice.issued", "invoice.withholding_recorded", "invoice.withholding_rejected", "invoice.withholding_verified", "invoice.pdf_integrity_failed", "invoice.pdf_rendered", "invoice.reconciliation_finding",
         "margin-floor.changed", "margin-floor.deleted",
         "order.cancelled_by_staff", "order.delivered", "order.packed", "order.processing_started", "order.shipped",
+        "payment.bank_transfer_chosen", "payment.bank_transfer_recorded", "payment.bank_transfer_rejected", "payment.bank_transfer_verified",
         "pricelist.approved", "pricelist.deleted", "pricelist.rejected", "pricelist.revised", "pricelist.submitted", "pricelist.withdrawn",
         "quote.accepted", "quote.approval_rejected", "quote.approved", "quote.closed", "quote.created", "quote.draft_changed", "quote.pdf_integrity_failed", "quote.pdf_rendered",
         "quote.recalled", "quote.rejected", "quote.revised", "quote.sent", "quote.submitted_for_approval", "quote.terms_changed", "quote.withdrawn",

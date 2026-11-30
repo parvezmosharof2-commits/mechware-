@@ -101,6 +101,7 @@ public sealed class MechwareDbContext : DbContext, IDataProtectionKeyContext
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<PaymentEvent> PaymentEvents => Set<PaymentEvent>();
     public DbSet<Refund> Refunds => Set<Refund>();
+    public DbSet<BankTransferReceipt> BankTransferReceipts => Set<BankTransferReceipt>();
     public DbSet<PromotionDefinition> Promotions => Set<PromotionDefinition>();
     public DbSet<PromotionUserUsage> PromotionUserUsage => Set<PromotionUserUsage>();
     public DbSet<CouponFailureWindow> CouponFailureWindows => Set<CouponFailureWindow>();

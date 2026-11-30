@@ -5,6 +5,12 @@ using Mechware.Domain.Pricing.PriceLists;
 
 namespace Mechware.Domain.Orders;
 
+/// <summary>An offline way to pay (E5.6). Gateways need no value: their payments carry the provider name.</summary>
+public enum OrderPaymentMethod
+{
+    BankTransfer = 1
+}
+
 /// <summary>Published through the outbox when an order is placed; notifications, search sync and ledgers hang off it.</summary>
 public sealed record OrderPlacedEvent(Guid OrderId, string OrderNumber, Guid UserId, long GrandTotalMinor) : DomainEventBase;
 
@@ -177,6 +183,25 @@ public sealed class Order : AggregateRoot<Guid>
     /// when its approval is given (threat model v1, H1), so a long approval does not eat the buyer's time to pay.
     /// </summary>
     public DateTime? PaymentDueAtUtc { get; private set; }
+
+    /// <summary>How the buyer will pay an unpaid order: null for an online gateway (or not chosen yet), <see cref="OrderPaymentMethod.BankTransfer"/> (E5.6).</summary>
+    public OrderPaymentMethod? PaymentMethod { get; private set; }
+
+    /// <summary>
+    /// The buyer will pay by bank transfer (E5.6). A pending-payment order gets the longer <paramref name="paymentDueAtUtc"/> (never a
+    /// shorter one); one waiting for approval gets it when approved. Credit orders and orders past their time to pay are refused.
+    /// </summary>
+    public void ChooseBankTransfer(DateTime paymentDueAtUtc, DateTime nowUtc)
+    {
+        if (PaysOnCredit) throw new ConflictException("ORDER_PAYS_ON_CREDIT", "This order is paid on the company's credit terms.");
+        if (Status is not (OrderStatus.PendingPayment or OrderStatus.PendingApproval))
+            throw new ConflictException("ORDER_NOT_PAYABLE", $"An order that is {Status} cannot be paid.");
+        if (Status == OrderStatus.PendingPayment && PaymentDueAtUtc <= nowUtc)
+            throw new ConflictException("ORDER_PAYMENT_EXPIRED", "The time to pay this order has run out.");
+        PaymentMethod = OrderPaymentMethod.BankTransfer;
+        if (Status == OrderStatus.PendingPayment && PaymentDueAtUtc < paymentDueAtUtc) PaymentDueAtUtc = paymentDueAtUtc;
+        UpdatedAtUtc = nowUtc;
+    }
 
     /// <summary>The company's own purchase order number (company orders only), as normalised by <see cref="NormalisePurchaseOrderNumber"/>.</summary>
     public string? PurchaseOrderNumber { get; private set; }

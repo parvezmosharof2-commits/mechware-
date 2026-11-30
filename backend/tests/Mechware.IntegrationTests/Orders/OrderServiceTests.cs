@@ -531,7 +531,7 @@ public class OrderServiceTests(PostgresDatabaseFixture fixture) : IClassFixture<
         (await StockAsync(fresh.VariantId)).Reserved.Should().Be(2);
         var reason = (await check.OrderEvents.AsNoTracking().Where(e => e.OrderId == staleOrder.OrderId && e.ToStatus == OrderStatus.Cancelled).SingleAsync());
         reason.ActorId.Should().BeNull("the system cancelled it");
-        reason.Reason.Should().Contain("30 minutes");
+        reason.Reason.Should().Be("Payment was not received in time");
     }
 
     [PostgresFact]

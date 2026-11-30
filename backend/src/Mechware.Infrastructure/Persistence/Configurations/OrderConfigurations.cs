@@ -39,6 +39,9 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         b.Property(o => o.CostCentreId).HasColumnName("cost_centre_id");
         b.HasIndex(o => new { o.CostCentreId, o.PlacedAtUtc }).HasDatabaseName("ix_orders_cost_centre_placed");
         b.Property(o => o.PaymentDueAtUtc).HasColumnName("payment_due_at");
+        b.Property(o => o.PaymentMethod).HasColumnName("payment_method").HasMaxLength(20).HasConversion(new SnakeCaseEnumConverter<OrderPaymentMethod>());
+        // The staff queue of orders awaiting a bank transfer (E5.6).
+        b.HasIndex(o => o.PaymentDueAtUtc).HasFilter("payment_method = 'bank_transfer' AND status = 'PendingPayment'").HasDatabaseName("ix_orders_awaiting_transfer");
         b.Property(o => o.EventSequence).HasColumnName("event_seq");
         b.Property(o => o.PurchaseOrderNumber).HasColumnName("purchase_order_number").HasMaxLength(Order.PurchaseOrderNumberMaxLength);
         // A company looks its orders up by its own PO number (E8.2, "searchable later").
@@ -232,6 +235,51 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         b.HasOne<Order>().WithMany().HasForeignKey(p => p.OrderId).OnDelete(DeleteBehavior.Restrict);
         b.HasIndex(p => new { p.Provider, p.ProviderRef }).IsUnique().HasDatabaseName("ux_payments_provider_ref");
         b.HasIndex(p => p.OrderId).HasDatabaseName("ix_payments_order");
+    }
+}
+
+/// <summary>
+/// E5.6: the CHECKs repeat the domain's shape per status and the four-eyes rule; the partial unique indexes make a bank reference, and
+/// an order, carry at most one live (recorded or verified) transfer, so a replayed reference can never confirm a second time.
+/// </summary>
+internal sealed class BankTransferReceiptConfiguration : IEntityTypeConfiguration<BankTransferReceipt>
+{
+    public void Configure(EntityTypeBuilder<BankTransferReceipt> b)
+    {
+        b.ToTable("bank_transfer_receipts", t =>
+        {
+            t.HasCheckConstraint("ck_bank_transfer_receipts_amount", "amount_minor > 0 AND currency = 'BDT' AND reference ~ '^[A-Z0-9]{4,40}$'");
+            t.HasCheckConstraint("ck_bank_transfer_receipts_four_eyes",
+                "(verified_by IS NULL OR verified_by <> recorded_by) AND (rejected_by IS NULL OR rejected_by <> recorded_by)");
+            t.HasCheckConstraint("ck_bank_transfer_receipts_status", """
+                CASE status
+                WHEN 'recorded' THEN num_nonnulls(verified_by, verified_at, payment_id, rejected_by, rejected_at, decision_reason) = 0
+                WHEN 'verified' THEN num_nonnulls(verified_by, verified_at, payment_id) = 3 AND num_nonnulls(rejected_by, rejected_at, decision_reason) = 0
+                WHEN 'rejected' THEN num_nonnulls(rejected_by, rejected_at, decision_reason) = 3 AND num_nonnulls(verified_by, verified_at, payment_id) = 0
+                ELSE false END
+                """);
+        });
+        b.MapAudit();
+        b.Property<uint>("xmin").HasColumnName("xmin").HasColumnType("xid").ValueGeneratedOnAddOrUpdate().IsConcurrencyToken();
+        b.Property(r => r.OrderId).HasColumnName("order_id");
+        b.Property(r => r.AmountMinor).HasColumnName("amount_minor");
+        b.Property(r => r.Currency).HasColumnName("currency").HasMaxLength(3).IsFixedLength().IsRequired();
+        b.Property(r => r.Reference).HasColumnName("reference").HasMaxLength(40).IsRequired();
+        b.Property(r => r.ReceivedOn).HasColumnName("received_on");
+        b.Property(r => r.Note).HasColumnName("note").HasMaxLength(BankTransferReceipt.MaxTextLength);
+        b.Property(r => r.Status).HasColumnName("status").HasMaxLength(20).HasConversion(new SnakeCaseEnumConverter<BankTransferStatus>());
+        b.Property(r => r.RecordedBy).HasColumnName("recorded_by");
+        b.Property(r => r.VerifiedBy).HasColumnName("verified_by");
+        b.Property(r => r.VerifiedAtUtc).HasColumnName("verified_at");
+        b.Property(r => r.PaymentId).HasColumnName("payment_id");
+        b.Property(r => r.RejectedBy).HasColumnName("rejected_by");
+        b.Property(r => r.RejectedAtUtc).HasColumnName("rejected_at");
+        b.Property(r => r.DecisionReason).HasColumnName("decision_reason").HasMaxLength(BankTransferReceipt.MaxTextLength);
+        b.HasOne<Order>().WithMany().HasForeignKey(r => r.OrderId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne<Payment>().WithMany().HasForeignKey(r => r.PaymentId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne<User>().WithMany().HasForeignKey(r => r.RecordedBy).OnDelete(DeleteBehavior.Restrict);
+        b.HasIndex(r => r.Reference).IsUnique().HasFilter("status <> 'rejected'").HasDatabaseName("ux_bank_transfer_receipts_reference");
+        b.HasIndex(r => r.OrderId).IsUnique().HasFilter("status <> 'rejected'").HasDatabaseName("ux_bank_transfer_receipts_live_order");
     }
 }
 

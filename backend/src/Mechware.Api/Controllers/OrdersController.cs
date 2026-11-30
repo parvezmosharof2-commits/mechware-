@@ -13,7 +13,7 @@ namespace Mechware.Api.Controllers;
 /// <c>ExpectedGrandTotalMinor</c>, the total the buyer was shown, can only refuse the order (409 <c>PRICE_CHANGED</c> when the
 /// server's total is higher); it never sets a price.
 /// </summary>
-public sealed record PlaceOrderBody(IReadOnlyList<PlaceOrderLine> Lines, Guid? ShippingAddressId = null, Guid? CompanyId = null, bool PayOnCredit = false, IReadOnlyList<string>? CouponCodes = null, Guid? ShipToSiteId = null, Guid? CostCentreId = null, string? PurchaseOrderNumber = null, long? ExpectedGrandTotalMinor = null);
+public sealed record PlaceOrderBody(IReadOnlyList<PlaceOrderLine> Lines, Guid? ShippingAddressId = null, Guid? CompanyId = null, bool PayOnCredit = false, IReadOnlyList<string>? CouponCodes = null, Guid? ShipToSiteId = null, Guid? CostCentreId = null, string? PurchaseOrderNumber = null, long? ExpectedGrandTotalMinor = null, string? PaymentMethod = null);
 
 /// <summary>The lines and destination to price delivery for. Like an order, it carries no money: shipping is the server's own.</summary>
 public sealed record ShippingQuoteBody(IReadOnlyList<PlaceOrderLine> Lines, Guid? ShippingAddressId = null, Guid? CompanyId = null, IReadOnlyList<string>? CouponCodes = null, Guid? ShipToSiteId = null);
@@ -23,7 +23,8 @@ public sealed record CancelOrderBody(string? Reason);
 [ApiController]
 [Authorize]
 [Route("api/v1/orders")]
-public sealed class OrdersController(IOrderService orders, ICurrentUserService currentUser, ICartService cart, ILogger<OrdersController> logger) : ControllerBase
+public sealed class OrdersController(IOrderService orders, ICurrentUserService currentUser, ICartService cart, ILogger<OrdersController> logger,
+    Application.Payments.IBankTransferService bankTransfers) : ControllerBase
 {
     private Guid Actor => currentUser.UserId ?? throw new UnauthorizedAccessException("Authentication required.");
 
@@ -35,12 +36,22 @@ public sealed class OrdersController(IOrderService orders, ICurrentUserService c
     {
         if (string.IsNullOrWhiteSpace(idempotencyKey))
             throw new ValidationException("Idempotency-Key", "The Idempotency-Key header is required.");
+        // E5.6: "bank_transfer" (or nothing). Checked before anything is placed, so a refusal never leaves an order behind.
+        var byTransfer = body.PaymentMethod switch
+        {
+            null => false,
+            "bank_transfer" when !body.PayOnCredit => true,
+            _ => throw new ValidationException("paymentMethod", "Use \"bank_transfer\" (not with credit terms), or leave it out.")
+        };
+        if (byTransfer) bankTransfers.EnsureAvailable();
 
         var placed = await orders.PlaceAsync(new PlaceOrderRequest(Actor, idempotencyKey, body.Lines ?? [], body.ShippingAddressId, body.CompanyId, body.PayOnCredit, body.CouponCodes, body.ShipToSiteId, body.CostCentreId, body.PurchaseOrderNumber, body.ExpectedGrandTotalMinor), ct);
 
         // The order is committed; the ordered lines now leave the buyer's server cart. A cart store that is down must never undo
         // or fail an order that exists, so this only logs. A replay cleans too: the first response may have been lost before it did.
         await RemoveOrderedLinesFromCartAsync(body.Lines, ct);
+        // Idempotent, so a replay chooses again harmlessly; the order is committed either way and can be switched later on its own route.
+        if (byTransfer) await bankTransfers.ChooseAsync(Actor, placed.OrderId, ct);
 
         // A replay is not a new resource: 200 with the original order, 201 only for the request that created it.
         return placed.Replayed

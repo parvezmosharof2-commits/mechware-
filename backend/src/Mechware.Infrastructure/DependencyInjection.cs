@@ -111,6 +111,9 @@ public static class DependencyInjection
         services.TryAddScoped<Mechware.Application.Pricing.ICompanyPriceService, Pricing.CompanyPriceService>();
         services.TryAddScoped<IPaymentService, PaymentService>();
         services.TryAddScoped<IRefundService, RefundService>();
+        // E5.6: unavailable (no account details) unless the host registered Payments:BankTransfer:* first.
+        services.TryAddSingleton(new BankTransferOptions());
+        services.TryAddScoped<IBankTransferService, BankTransferService>();
 
         services.AddScoped<IOutboxPublisher, SearchSyncQueuePublisher>();
         services.AddScoped<IOutboxPublisher, StorefrontCacheInvalidationPublisher>();

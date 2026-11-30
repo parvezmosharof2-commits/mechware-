@@ -75,8 +75,17 @@ public interface IInventoryService
     /// <summary>Atomically reserves every line (15 minute TTL by default) or none.</summary>
     Task<ReserveStockResult> ReserveAsync(ReserveStockRequest request, CancellationToken ct = default);
 
-    /// <summary>Converts active reservations for <paramref name="referenceId"/> into deductions (payment captured).</summary>
+    /// <summary>
+    /// Converts active reservations for <paramref name="referenceId"/> into deductions (payment captured). Inside a caller's open
+    /// transaction it joins it (E5.6: the deduction commits or rolls back with the confirmation); otherwise it runs its own.
+    /// </summary>
     Task<int> CommitAsync(Guid referenceId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Moves the expiry of every active, unexpired hold of <paramref name="referenceId"/> to <paramref name="untilUtc"/> (E5.6, bank
+    /// transfer), in the caller's transaction. False when the hold is gone or partly gone (expired or released): nothing is then held.
+    /// </summary>
+    Task<bool> ExtendHoldAsync(Guid referenceId, DateTime untilUtc, CancellationToken ct = default) => throw new NotSupportedException();
 
     /// <summary>Releases active reservations for <paramref name="referenceId"/> (payment failed / cancelled).</summary>
     Task<int> CancelAsync(Guid referenceId, CancellationToken ct = default);
