@@ -38,8 +38,8 @@ function PlaceSelect({ id, label, value, items, locale, error, onChange }: {
  * Adds (or, with `initial`, edits) a delivery address in the buyer's address book with Division, District and Upazila chosen from
  * the server's list. `showDefaults` adds the shipping/billing default checkboxes (the account address book; checkout leaves them off).
  */
-export function AddressForm({ locale, initial, showDefaults = false, onSaved, onCancel }: {
-  locale: string; initial?: UserAddress; showDefaults?: boolean; onSaved: (address: UserAddress) => void; onCancel: () => void;
+export function AddressForm({ locale, initial, showDefaults = false, headingLevel = 3, onSaved, onCancel }: {
+  locale: string; initial?: UserAddress; showDefaults?: boolean; /** 2 where the page has no heading between its h1 and the form (the address book). */ headingLevel?: 2 | 3; onSaved: (address: UserAddress) => void; onCancel: () => void;
 }) {
   const t = useTranslations('Checkout');
   const [form, setForm] = React.useState({
@@ -142,7 +142,7 @@ export function AddressForm({ locale, initial, showDefaults = false, onSaved, on
 
   return (
     <form onSubmit={submit} noValidate aria-labelledby="addr-form-title" className="space-y-4 rounded-lg border border-surface-border bg-bg-muted p-4">
-      <h3 id="addr-form-title" className="font-display text-base font-bold text-text">{initial ? t('editAddress') : t('addAddress')}</h3>
+      {React.createElement(`h${headingLevel}`, { id: 'addr-form-title', className: 'font-display text-base font-bold text-text' }, initial ? t('editAddress') : t('addAddress'))}
       {failed && <p role="alert" className="text-sm text-fault">{t('locationsFailed')}</p>}
       {errors.form && <p role="alert" className="text-sm text-fault">{errors.form}</p>}
       <div className="grid gap-4 md:grid-cols-2">

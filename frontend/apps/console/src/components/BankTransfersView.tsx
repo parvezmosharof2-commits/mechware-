@@ -10,12 +10,16 @@ import {
   buildRecordTransferBody, canRecordTransfer, canVerifyTransfer, creditReasonProblem, dhakaToday, emptyTransferForm, formatBdt, isTransferStepUpFailure,
   shortWhen, splitQueue, transferDecisionHint, transferFormProblems, type BankTransferQueueItem, type TransferForm
 } from '@mechware/api-client';
-import { bankTransferError, bankTransfersApi } from '../lib/api';
+import { createBankTransfersStaffApi } from '@mechware/api-client';
+import { api, bankTransferError } from '../lib/api';
+
 import { useAuth } from '../lib/auth';
 import { useResource } from '../lib/useResource';
 import { ConsoleShell } from './ConsoleShell';
 import { Modal, ModalFooter } from './Modal';
 import { StepUpDialog } from './StepUpDialog';
+
+const bankTransfersApi = createBankTransfersStaffApi(api);
 
 type Flow =
   | { k: 'record'; item: BankTransferQueueItem; form: TransferForm }

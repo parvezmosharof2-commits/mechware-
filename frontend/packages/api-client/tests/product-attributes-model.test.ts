@@ -27,9 +27,9 @@ test('more than 100 rows is refused', () => {
   assert.match(validateAttributeRows(rows, defs).attributes, /at most 100/);
 });
 
-test('request body sends text values; a range is min-max, the unit is not sent', () => {
+test('request body sends text values; a range is min-max; a number or range carries the attribute unit (the server refuses a bare number)', () => {
   const b = attributesBody([row('power', ' 0.75 '), row('temp', '10', '25'), row('atex', 'false')], defs, 7);
-  assert.deepEqual(b, { expectedVersion: 7, attributes: [{ code: 'power', value: '0.75' }, { code: 'temp', value: '10-25' }, { code: 'atex', value: 'false' }] });
+  assert.deepEqual(b, { expectedVersion: 7, attributes: [{ code: 'power', value: '0.75 kW' }, { code: 'temp', value: '10-25 C' }, { code: 'atex', value: 'false' }] });
 });
 
 test('saved values become rows', () => {

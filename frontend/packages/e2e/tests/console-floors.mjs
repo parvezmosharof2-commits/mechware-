@@ -26,6 +26,8 @@ function findAxe() {
   throw new Error('axe-core not found');
 }
 async function axeCheck(page, label) {
+  await page.mouse.move(1, 1); // a button still fading to its hover colour gives axe a false colour-contrast hit
+  await page.waitForTimeout(400);
   await page.addScriptTag({ path: findAxe() });
   const v = await page.evaluate(async () => {
     const out = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } });
@@ -168,7 +170,8 @@ const text = (loc) => loc.innerText();
   await p.getByRole('button', { name: 'Save floor' }).click();
   await p.getByTestId('floor-notice').waitFor();
   const row = p.getByTestId('floor-row').filter({ hasText: sample.brand });
-  r.check('the new brand row shows 15.25 % and a person rather than system', (await row.count()) === 1 && (await text(row.getByTestId('floor-markup'))) === '15.25 %' && !(await text(row)).includes('system'));
+  await row.getByTestId('floor-markup').filter({ hasText: '15.25 %' }).waitFor({ timeout: 15000 }).catch(() => undefined);
+  r.check('the new brand row shows 15.25 % and a person rather than system', (await row.count()) === 1 && (await text(row.getByTestId('floor-markup'))) === '15.25 %' && !(await text(row)).includes('system'), (await text(row)).replace(/\s+/g, ' ').slice(0, 160));
   const server = (await apiCall(adminToken, 'GET', '/api/v1/admin/margin-floors')).json.data;
   r.check('the server holds exactly that row (Brand, 15.25) next to the untouched global', server.length === 2 && server.some((f) => f.scope === 'Brand' && f.minMarkupPercent === 15.25 && f.brandName === sample.brand) && server.find((f) => f.scope === 'Global').minMarkupPercent === 10);
   await p.screenshot({ path: `${SHOTS}/d2-12b-floors-after-add-1280.png`, fullPage: true });
@@ -185,6 +188,8 @@ const text = (loc) => loc.innerText();
   await p.getByRole('dialog').getByLabel('Authenticator code').fill(await freshCode(PEOPLE.admin));
   await p.getByRole('button', { name: 'Save floor' }).click();
   await p.getByText(/^Saved: 20\.00 %/).waitFor();
+  // The list reloads after the notice appears: wait for the new value before reading it.
+  await p.getByTestId('floor-row').filter({ hasText: sample.brand }).getByTestId('floor-markup').filter({ hasText: '20.00 %' }).waitFor({ timeout: 15000 }).catch(() => undefined);
   r.check('edit: the row now shows 20.00 %', (await text(p.getByTestId('floor-row').filter({ hasText: sample.brand }).getByTestId('floor-markup'))) === '20.00 %');
 
   // ---- effective lookup

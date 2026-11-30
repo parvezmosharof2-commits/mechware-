@@ -1,9 +1,9 @@
 import {
-  MechWareApiClient, fulfilErrorText, shouldReloadFulfil, type FulfilStep, catalogAdminErrorText, createCreditPaymentsApi, createStaffOrdersApi, createStaffQuotesApi, deskErrorText, shouldReloadDesk, creditErrorText, shouldReloadStaffOrders, staffOrderErrorText, shouldReloadCredit, createAdminLookupsApi, createCatalogAdminApi, createProductDocumentsApi, createProductAttributesApi, createCatalogImportApi, createCompaniesApi, createMarginFloorsApi, createPriceListsApi, createShippingZonesApi, createStaffApi, createStorefrontApi, createQuoteTermsApi, termsErrorText,
+  MechWareApiClient, fulfilErrorText, shouldReloadFulfil, type FulfilStep, createCreditPaymentsApi, createStaffOrdersApi, createStaffQuotesApi, deskErrorText, shouldReloadDesk, creditErrorText, shouldReloadStaffOrders, staffOrderErrorText, shouldReloadCredit, createAdminLookupsApi, createCatalogImportApi, createCompaniesApi, createMarginFloorsApi, createPriceListsApi, createShippingZonesApi, createStaffApi, createStorefrontApi, createQuoteTermsApi, termsErrorText,
   decisionErrorText, floorErrorText, mapServerFields, priceListErrorText, shouldReloadAfter, problemCode, problemFieldErrors, problemMessage, problemStatus, shippingErrorText
 } from '@mechware/api-client';
 
-import { createBankTransfersStaffApi, bankTransferErrorText, shouldReloadTransfer } from '@mechware/api-client';
+import { bankTransferErrorText, shouldReloadTransfer } from '@mechware/api-client';
 import { createStaffUsersApi, staffUserErrorText, USER_RELOAD_CODES } from '@mechware/api-client';
 import { createStaffWithholdingsApi, createStaffCreditNotesApi, createStaffInvoicesApi, createStaffReturnsApi, shouldReloadReturn, staffReturnErrorText } from '@mechware/api-client';
 
@@ -13,16 +13,12 @@ export const api = new MechWareApiClient({ baseUrl: API_BASE_URL });
 export const companiesApi = createCompaniesApi(api);
 export const staffApi = createStaffApi(api);
 export const catalogImportApi = createCatalogImportApi(api);
-export const catalogAdminApi = createCatalogAdminApi(api);
-export const productDocumentsApi = createProductDocumentsApi(api);
-export const productAttributesApi = createProductAttributesApi(api);
 export const lookupsApi = createAdminLookupsApi(api);
 export const priceListsApi = createPriceListsApi(api);
 export const marginFloorsApi = createMarginFloorsApi(api);
 export const shippingZonesApi = createShippingZonesApi(api);
 export const storefrontApi = createStorefrontApi(api);
 export const creditPaymentsApi = createCreditPaymentsApi(api);
-export const bankTransfersApi = createBankTransfersStaffApi(api);
 export const staffOrdersApi = createStaffOrdersApi(api);
 export const staffQuotesApi = createStaffQuotesApi(api);
 export const quoteTermsApi = createQuoteTermsApi(api);
@@ -69,15 +65,6 @@ export const STAFF_ROLES = ['admin', 'finance', 'support', 'moderator', 'seller'
 
 export function isStaff(roles: readonly string[]): boolean {
   return roles.some((r) => (STAFF_ROLES as readonly string[]).includes(r.toLowerCase()));
-}
-
-/** Plain-words text for a failed product-information call, the server's field errors (by field name) and whether a retry makes sense. */
-export function catalogError(err: unknown): { text: string; retry: boolean; status: number | null; code: string | null; conflict: boolean; fields: Record<string, string> } {
-  const status = problemStatus(err);
-  const code = problemCode(err);
-  const fields = problemFieldErrors(err);
-  const message = problemMessage(err, '');
-  return { text: catalogAdminErrorText({ status, code, message, fields }), retry: status === null || status >= 500, status, code, conflict: status === 409, fields };
 }
 
 /** Plain words for a failed credit-payment call, the server's field messages, and what the screen does next (keep the code dialog, reload, retry). */

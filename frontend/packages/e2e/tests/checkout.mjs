@@ -45,6 +45,8 @@ const check = (name, ok, extra = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${extra ? '  -> ' + extra : ''}`);
 };
 async function axeCheck(page, label) {
+  await page.mouse.move(1, 1); // a button still fading to its hover colour gives axe a false colour-contrast hit
+  await page.waitForTimeout(400);
   await page.evaluate(() => window.scrollTo(0, 0)); // the sticky translucent header would otherwise sit over page content
   await page.addScriptTag({ path: AXE });
   const r = await page.evaluate(async () => {

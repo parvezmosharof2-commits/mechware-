@@ -27,6 +27,10 @@ function findAxe() {
   throw new Error('axe-core not found');
 }
 export async function axeCheck(page, label) {
+  // Park the pointer: a button still fading to its hover colour (the one just clicked) gives axe a false colour-contrast hit.
+  await page.mouse.move(1, 1);
+  await page.waitForTimeout(400);
+  await page.waitForFunction(() => document.title.trim() !== '', null, { timeout: 15000 }).catch(() => undefined); // metadata streams after first paint
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.addScriptTag({ path: findAxe() });
   const v = await page.evaluate(async () => {

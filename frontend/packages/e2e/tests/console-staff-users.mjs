@@ -20,6 +20,8 @@ const axeFile = () => {
   return join(pnpm, readdirSync(pnpm).find((n) => n.startsWith('axe-core@')), 'node_modules/axe-core/axe.min.js');
 };
 async function axeCheck(page, label) {
+  await page.mouse.move(1, 1); // a button still fading to its hover colour gives axe a false colour-contrast hit
+  await page.waitForTimeout(400);
   await page.addScriptTag({ path: axeFile() });
   const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } })).violations.map((x) => x.id));
   r.check(`axe 0 violations: ${label}`, v.length === 0, v.join(','));

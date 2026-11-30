@@ -52,7 +52,7 @@ export async function SiteHeader() {
         {t('skipToContent')}
       </a>
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
-        <Link prefetch={false} href={prefix || '/'} className="shrink-0" aria-label={t('homeLabel')}>
+        <Link prefetch={false} href={prefix || '/'} className="shrink-0">
           <BrandLockup priority />
         </Link>
 

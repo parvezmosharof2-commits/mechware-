@@ -70,7 +70,7 @@ export function AddressBookView({ locale }: { locale: 'en' | 'bn' }) {
   return (
     <div className="space-y-4">
       {actionError && <p role="alert" className="rounded-md border border-fault/50 bg-fault/10 p-3 text-sm text-fault">{t('actionError')}</p>}
-      {adding && <AddressForm locale={locale} showDefaults onCancel={() => setEditing(null)} onSaved={done} />}
+      {adding && <AddressForm locale={locale} showDefaults headingLevel={2} onCancel={() => setEditing(null)} onSaved={done} />}
       {list.data.length === 0 && !adding ? (
         <EmptyState headingLevel={2} title={t('empty')} description={t('emptyBody')} action={<Button variant="accent" onClick={() => setEditing('new')}>{t('add')}</Button>} />
       ) : (
@@ -78,7 +78,7 @@ export function AddressBookView({ locale }: { locale: 'en' | 'bn' }) {
           {!adding && <Button variant="accent" onClick={() => { setEditing('new'); setConfirmId(null); }}>{t('add')}</Button>}
           <ul className="space-y-3">
             {list.data.map((a) => editing === a.id ? (
-              <li key={a.id}><AddressForm locale={locale} initial={a} showDefaults onCancel={() => setEditing(null)} onSaved={done} /></li>
+              <li key={a.id}><AddressForm locale={locale} initial={a} showDefaults headingLevel={2} onCancel={() => setEditing(null)} onSaved={done} /></li>
             ) : (
               <li key={a.id} className="space-y-3 rounded-lg border border-surface-border bg-bg-muted p-4">
                 <div className="flex flex-wrap items-center gap-2">

@@ -27,6 +27,8 @@ function findAxe() {
   throw new Error('axe-core not found');
 }
 async function axeCheck(page, label) {
+  await page.mouse.move(1, 1); // a button still fading to its hover colour gives axe a false colour-contrast hit
+  await page.waitForTimeout(400);
   await page.addScriptTag({ path: findAxe() });
   const v = await page.evaluate(async () => {
     const out = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } });
@@ -221,6 +223,7 @@ async function newPage(browser, width = 1280) {
   await stepUp.getByLabel('Authenticator code').fill(await freshCode(PEOPLE.finance));
   await stepUp.getByRole('button', { name: 'Approve', exact: true }).click();
   await fin.getByText(/^Approved version 1\./).waitFor();
+  await fin.getByTestId('history').filter({ hasText: 'Approved: Farid Finance' }).waitFor({ timeout: 15000 }).catch(() => undefined); // the page reloads after the notice
   r.check('approved with a real step-up code: status Approved, who and when in the history', (await fin.getByTestId('status-badge').innerText()) === 'Approved' && (await fin.getByTestId('history').innerText()).includes('Approved: Farid Finance'));
   r.check('the page shows when the price applies', (await fin.getByTestId('effective-from').count()) === 1);
   r.check('no Approve button on an approved list; Withdraw is offered with its warning', (await fin.getByRole('button', { name: 'Approve', exact: true }).count()) === 0 && (await fin.getByText('New orders will no longer get this price; placed orders keep theirs.').first().isVisible()));
@@ -244,6 +247,7 @@ async function newPage(browser, width = 1280) {
   await dlg.getByLabel('Authenticator code').fill(await freshCode(PEOPLE.finance));
   await dlg.getByRole('button', { name: 'Withdraw', exact: true }).click();
   await fin.getByText(/^Withdrawn\. New orders no longer get this price\./).waitFor();
+  await fin.getByTestId('history').filter({ hasText: 'Withdrawn: Farid Finance' }).waitFor({ timeout: 15000 }).catch(() => undefined);
   r.check('withdrawn: status, reason and who in the history', (await fin.getByTestId('status-badge').innerText()) === 'Withdrawn' && (await fin.getByTestId('history').innerText()).includes('Withdrawn: Farid Finance') && (await fin.getByTestId('history').innerText()).includes('Contract ended early (E2E)'));
 
   // ---- reject L4 (no code)

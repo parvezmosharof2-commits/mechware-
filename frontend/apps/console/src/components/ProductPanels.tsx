@@ -7,7 +7,7 @@ import {
   validateBasics, validateVariantEdit, weightToText,
   type BasicsForm, type FieldErrors, type AdminProductDetail, type AdminProductDetailVariant
 } from '@mechware/api-client';
-import { catalogAdminApi, catalogError } from '../lib/api';
+import { catalogAdminApi, catalogError } from '../lib/catalogApi';
 import { BrandLookupPicker, CategoryLookupPicker } from './LookupPicker';
 import { Modal, ModalFooter } from './Modal';
 

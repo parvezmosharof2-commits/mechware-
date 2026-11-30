@@ -6,8 +6,13 @@ import {
   MAX_ATTRIBUTES, attributeType, attributesBody, attributesChanged, attributesErrorText, emptyRow, problemCode, problemFieldErrors, problemMessage, problemStatus, rowsFromAttributes, validateAttributeRows,
   type AttributeDefinition, type AttributeRow, type ProductAttributes
 } from '@mechware/api-client';
-import { productAttributesApi } from '../lib/api';
+import { createProductAttributesApi } from '@mechware/api-client';
+import { api } from '../lib/api';
+
 import { SECTION } from './ProductPanels';
+
+// Created here, not in lib/api, so this panel's API code stays in the lazy chunk and out of every route's first load.
+const productAttributesApi = createProductAttributesApi(api);
 
 const FIELD = 'block w-full rounded-md border border-surface-border bg-surface p-2 text-sm';
 const label = (d: AttributeDefinition) => (d.unit ? `${d.nameEn} (${d.unit})` : d.nameEn);

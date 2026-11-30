@@ -40,7 +40,11 @@ export function rowsFromAttributes(attrs: ProductAttribute[]): AttributeRow[] {
 /** The text the API takes for a row ("a-b" for a range). */
 export function rowValue(row: AttributeRow, def: AttributeDefinition | undefined): string {
   const v = row.value.trim();
-  return attributeType(def) === 'range' ? `${v}-${row.max.trim()}` : v;
+  const t = attributeType(def);
+  // The server reads a number "in the attribute's unit" from the text and refuses a bare number, so the unit shown next to the field is sent with it.
+  const unit = def?.unit ? ` ${def.unit}` : '';
+  if (t === 'range') return `${v}-${row.max.trim()}${unit}`;
+  return t === 'number' ? `${v}${unit}` : v;
 }
 
 function valueProblem(t: AttributeType, r: AttributeRow): string | null {

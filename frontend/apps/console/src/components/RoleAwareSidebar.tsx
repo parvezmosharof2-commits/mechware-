@@ -313,7 +313,7 @@ export function RoleAwareSidebar({ roles, permissions, activeItemId }: RoleAware
                 aria-current={isActive ? 'page' : undefined}
                 className={`${base} ${
                   isActive
-                    ? 'border border-brand-accent bg-bg-elevated font-semibold text-brand-accent'
+                    ? 'border border-brand-accent bg-bg-surface font-semibold text-brand-accent'
                     : 'text-fg-secondary hover:bg-bg-elevated hover:text-fg-primary'
                 }`}
               >

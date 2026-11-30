@@ -364,7 +364,7 @@ export function AuthFlowSurface({
     <div className="w-full max-w-md rounded-lg border border-border-subtle bg-bg-surface p-6 text-fg-primary shadow-md">
       <div className="flex items-start justify-between gap-4 border-b border-border-subtle pb-4">
         <div>
-          <span className="inline-block rounded-sm bg-bg-elevated px-2 py-0.5 font-mono text-xs font-semibold text-brand-accent">
+          <span className="inline-block rounded-sm bg-bg-surface px-2 py-0.5 font-mono text-xs font-semibold text-brand-accent">
             {locale === 'bn' ? 'মেকওয়্যার ইন্ডাস্ট্রিয়াল পোর্টাল (BN)' : 'MECHWARE INDUSTRIAL PORTAL (EN)'}
           </span>
           <TitleTag className="mt-2 font-display text-xl font-bold tracking-tight text-fg-primary">

@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { Button, Input } from '@mechware/ui';
 import { categoryLabel } from '@mechware/api-client';
-import { catalogAdminApi, catalogError } from '../lib/api';
+import { catalogAdminApi, catalogError } from '../lib/catalogApi';
 
 export interface Picked { id: string; label: string }
 

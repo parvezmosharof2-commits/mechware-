@@ -6,10 +6,15 @@ import {
   DOCUMENT_KINDS, MAX_PRODUCT_DOCUMENTS, documentErrorText, documentKindLabel, formatFileSize, problemCode, problemFieldErrors, problemMessage, problemStatus, validateDocumentFile,
   type DocumentKind, type ProductDocument
 } from '@mechware/api-client';
-import { productDocumentsApi } from '../lib/api';
+import { createProductDocumentsApi } from '@mechware/api-client';
+import { api } from '../lib/api';
+
 import { useResource } from '../lib/useResource';
 import { Modal, ModalFooter } from './Modal';
 import { SECTION } from './ProductPanels';
+
+// Created here, not in lib/api, so this panel's API code stays in the lazy chunk and out of every route's first load.
+const productDocumentsApi = createProductDocumentsApi(api);
 
 const SELECT = 'block w-full rounded-md border border-surface-border bg-surface p-2 text-sm';
 const errorText = (err: unknown) =>

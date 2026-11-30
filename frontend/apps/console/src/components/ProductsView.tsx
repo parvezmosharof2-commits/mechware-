@@ -4,7 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { Badge, Button, Input, Skeleton } from '@mechware/ui';
 import { PRODUCT_LIST_PAGE_SIZE, PRODUCT_STATUS_FILTERS, SUPPLY_FILTERS, formatTaka, productStatusLabel, statusBadgeVariant, supplyStatusLabel } from '@mechware/api-client';
-import { catalogAdminApi, catalogError } from '../lib/api';
+import { catalogAdminApi, catalogError } from '../lib/catalogApi';
 import { useAuth } from '../lib/auth';
 import { useResource } from '../lib/useResource';
 import { BrandLookupPicker, CategoryLookupPicker, type Picked } from './LookupPicker';

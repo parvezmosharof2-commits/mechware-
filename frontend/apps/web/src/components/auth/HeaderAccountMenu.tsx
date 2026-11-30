@@ -54,7 +54,7 @@ export function HeaderAccountMenu({
       >
         <span className="inline-block h-2 w-2 rounded-full bg-state-success" />
         <span className="max-w-[6rem] truncate sm:max-w-none">{user.fullName}</span>
-        <span className="hidden rounded-sm bg-bg-elevated px-1.5 sm:inline py-0.5 font-mono text-xs uppercase text-brand-accent">
+        <span className="hidden rounded-sm bg-bg-surface px-1.5 sm:inline py-0.5 font-mono text-xs uppercase text-brand-accent">
           {user.roles[0] ?? 'buyer'}
         </span>
       </button>
@@ -71,7 +71,7 @@ export function HeaderAccountMenu({
               {user.roles.map((r) => (
                 <span
                   key={r}
-                  className="rounded-sm border border-border-subtle bg-bg-elevated px-2 py-0.5 font-mono uppercase text-brand-accent"
+                  className="rounded-sm border border-border-subtle bg-bg-surface px-2 py-0.5 font-mono uppercase text-brand-accent"
                 >
                   {r}
                 </span>
