@@ -40,7 +40,7 @@ const dhakaLastMonth = () => {
   await page.getByRole('button', { name: 'Verify and unlock console' }).click();
   await page.waitForURL(`${WEB}/`, { timeout: 120000 });
 
-  await page.getByRole('link', { name: 'Monthly VAT file' }).click();
+  await page.getByRole('link', { name: 'Monthly VAT file', exact: true }).click();
   await page.getByTestId('vat-report').waitFor();
   r.check('default month is last month in Dhaka', (await page.getByTestId('vat-month').inputValue()) === dhakaLastMonth());
   r.check('consultant note is shown', (await page.getByTestId('vat-consultant-note').innerText()).includes('consultant has not checked'));
