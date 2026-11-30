@@ -15,6 +15,7 @@ import { BasicsPanel, FieldError, LifecyclePanel, SECTION, SaveBar, VariantComme
 import { NoAccess } from './ShippingZonesView';
 
 const ProductDocumentsPanel = React.lazy(() => import('./ProductDocumentsPanel'));
+const ProductAttributesPanel = React.lazy(() => import('./ProductAttributesPanel'));
 
 const SELECT = 'block w-full rounded-md border border-surface-border bg-surface p-2 text-sm';
 
@@ -214,6 +215,7 @@ function Editor({ id }: { id: string }) {
   React.useEffect(() => { if (res.data) { setDetail(res.data.detail); setPim(res.data.pim); setEpoch((n) => n + 1); } }, [res.data]);
   const reload = () => res.reload();
   /** The supply, alternatives and order-unit saves touch the product row too: pick up its new version without touching the forms. */
+  const refreshDetail = () => void catalogAdminApi.productGet(id).then((d) => setDetail(d.data), () => undefined);
   const afterPim = (p: ProductPim) => { setPim(p); void catalogAdminApi.productGet(id).then((d) => setDetail(d.data), () => undefined); };
   const failure = res.error ? catalogError(res.error) : null;
   return (
@@ -235,6 +237,7 @@ function Editor({ id }: { id: string }) {
           <SupplySection pim={pim} onSaved={afterPim} onReload={reload} />
           <AlternativesSection pim={pim} onSaved={afterPim} onReload={reload} />
           <Variants detail={detail} pim={pim} onDetail={setDetail} onPim={afterPim} onReload={reload} />
+          <React.Suspense fallback={<Skeleton className="h-24 w-full" />}><ProductAttributesPanel productId={id} onSaved={refreshDetail} onReload={reload} /></React.Suspense>
           <React.Suspense fallback={<Skeleton className="h-24 w-full" />}><ProductDocumentsPanel productId={id} /></React.Suspense>
         </div>
       )}
