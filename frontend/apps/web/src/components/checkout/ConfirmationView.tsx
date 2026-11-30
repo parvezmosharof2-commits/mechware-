@@ -8,6 +8,7 @@ import { isAwaitingApproval, isOrderId, isValidOrderNumber, type OrderDetail } f
 import { useAuth } from '../../lib/auth';
 import { ordersApi } from '../../lib/checkout-client';
 import { formatOrderDate, orderHref } from '../../lib/orders-ui';
+import { BankTransferPanel } from '../orders/BankTransferPanel';
 import { OrderStatusChip, OrderTotals } from '../orders/OrderParts';
 
 const button = 'inline-flex h-10 items-center rounded-md px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
@@ -60,14 +61,14 @@ export function ConfirmationView({ locale }: { locale: 'en' | 'bn' }) {
           <section aria-labelledby="next-steps" className="space-y-2 rounded-lg border border-surface-border p-4">
             <h2 id="next-steps" className="font-display text-lg font-bold text-text">{t('nextTitle')}</h2>
             <p className="text-text">{approval ? t('nextApproval') : waitingPayment ? t('nextPayment') : t('nextOther')}</p>
-            {waitingPayment && (
+            {waitingPayment && order.paymentMethod !== 'bank_transfer' && (
               <div data-testid="payment-area" className="text-sm">
                 <p className="text-text">{t('payment')}: <span className="font-semibold">{t('paymentUnpaid')}</span></p>
-                {/* TODO(E3.5): the payment choice and the "Pay now" link go here once the payment gateway exists. */}
                 <p className="text-text-muted">{t('paymentTodo')}</p>
               </div>
             )}
           </section>
+          {order.paymentMethod === 'bank_transfer' && order.status !== 'cancelled' && <BankTransferPanel orderId={order.id} locale={locale} />}
         </>
       )}
       <div className="flex flex-wrap gap-3">

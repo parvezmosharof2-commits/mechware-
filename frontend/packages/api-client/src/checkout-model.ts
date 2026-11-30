@@ -109,8 +109,9 @@ export function buildQuoteBody(lines: readonly CheckoutLine[], dest: CheckoutDes
 }
 
 /** Body of `POST /orders`. A personal order never carries a company, site, cost centre or PO number. */
-export function buildOrderBody(lines: readonly CheckoutLine[], dest: CheckoutDestination) {
-  const base = buildQuoteBody(lines, dest);
+export function buildOrderBody(lines: readonly CheckoutLine[], dest: CheckoutDestination, paymentMethod?: string | null) {
+  const pay = paymentMethod ? { paymentMethod } : {};
+  const base = { ...buildQuoteBody(lines, dest), ...pay };
   if (isPersonalOrder(dest)) return base;
   const po = normalisePurchaseOrderNumber(dest.poNumber);
   return { ...base, ...(dest.costCentreId ? { costCentreId: dest.costCentreId } : {}), ...(po ? { purchaseOrderNumber: po } : {}) };
@@ -124,8 +125,8 @@ export interface PlaceAttempt {
   fingerprint: string;
 }
 
-export function attemptFingerprint(lines: readonly CheckoutLine[], dest: CheckoutDestination): string {
-  return JSON.stringify(buildOrderBody([...lines].sort((a, b) => a.variantId.localeCompare(b.variantId)), dest));
+export function attemptFingerprint(lines: readonly CheckoutLine[], dest: CheckoutDestination, paymentMethod?: string | null): string {
+  return JSON.stringify(buildOrderBody([...lines].sort((a, b) => a.variantId.localeCompare(b.variantId)), dest, paymentMethod));
 }
 
 /** The server wants 8-100 letters, digits, '-' or '_'. */

@@ -20,6 +20,7 @@ import { useAuth } from '../../lib/auth';
 import { ordersApi } from '../../lib/checkout-client';
 import { classifyOrderError, formatOrderDate } from '../../lib/orders-ui';
 import { useResource } from '../../lib/useResource';
+import { BankTransferPanel } from './BankTransferPanel';
 import { OrderCreditNote, OrderStatusChip, OrderTotals } from './OrderParts';
 import { ChallanPanel } from '../invoices/ChallanPanel';
 import { OrderInvoicesPanel } from '../invoices/OrderInvoicesPanel';
@@ -157,6 +158,7 @@ export function OrderDetailView({ locale, orderNumber }: { locale: 'en' | 'bn'; 
           <span className="block text-text-muted">{t('expectedNote')}</span>
         </p>
       )}
+      {o.paymentMethod === 'bank_transfer' && <BankTransferPanel orderId={o.id} locale={locale} />}
       <ShipmentPanel order={o} locale={locale} />
       {o.subOrders.map((sub) => (
         <Shipment key={sub.id} sub={sub} currency={o.currency} locale={locale} t={t} />

@@ -3,6 +3,7 @@ import {
   decisionErrorText, floorErrorText, mapServerFields, priceListErrorText, shouldReloadAfter, problemCode, problemFieldErrors, problemMessage, problemStatus, shippingErrorText
 } from '@mechware/api-client';
 
+import { createBankTransfersStaffApi, bankTransferErrorText, shouldReloadTransfer } from '@mechware/api-client';
 import { createStaffUsersApi, staffUserErrorText, USER_RELOAD_CODES } from '@mechware/api-client';
 import { createStaffWithholdingsApi, createStaffCreditNotesApi, createStaffInvoicesApi, createStaffReturnsApi, shouldReloadReturn, staffReturnErrorText } from '@mechware/api-client';
 
@@ -19,6 +20,7 @@ export const marginFloorsApi = createMarginFloorsApi(api);
 export const shippingZonesApi = createShippingZonesApi(api);
 export const storefrontApi = createStorefrontApi(api);
 export const creditPaymentsApi = createCreditPaymentsApi(api);
+export const bankTransfersApi = createBankTransfersStaffApi(api);
 export const staffOrdersApi = createStaffOrdersApi(api);
 export const staffQuotesApi = createStaffQuotesApi(api);
 export const quoteTermsApi = createQuoteTermsApi(api);
@@ -129,4 +131,12 @@ export function staffUserError(err: unknown): { text: string; code: string | nul
   const status = problemStatus(err);
   const code = problemCode(err);
   return { text: staffUserErrorText({ status, code, message: problemMessage(err, '') }), code, status, reload: !!code && USER_RELOAD_CODES.has(code), retry: status === null || status >= 500, stepUp: code === 'STEP_UP_FAILED' || code === 'STEP_UP_REQUIRED' };
+}
+
+/** Plain words for a failed bank-transfer call; `reload` says the queue the person saw is stale. */
+export function bankTransferError(err: unknown): { text: string; code: string | null; status: number | null; fields: Record<string, string>; reload: boolean; retry: boolean } {
+  const status = problemStatus(err);
+  const code = problemCode(err);
+  const fields = problemFieldErrors(err);
+  return { text: bankTransferErrorText({ status, code, message: problemMessage(err, ''), fields }), code, status, fields, reload: shouldReloadTransfer(code), retry: status === null || status >= 500 };
 }

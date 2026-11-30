@@ -191,6 +191,13 @@ export const CONSOLE_NAV_ITEMS: ConsoleNavItem[] = [
     group: 'Credit'
   },
   {
+    id: 'bank-transfers',
+    label: 'Bank transfers',
+    requiredPermission: 'payments.record_transfer',
+    href: '/payments/bank-transfers',
+    group: 'Payments'
+  },
+  {
     id: 'catalog-moderate',
     label: 'Machinery Spec Moderation',
     requiredPermission: 'catalog.moderate'

@@ -506,6 +506,8 @@ export * from "./catalog-admin-model";
 export * from "./catalog-admin";
 export * from "./credit-payments-model";
 export * from "./credit-payments";
+export * from "./bank-transfers-model";
+export * from "./bank-transfers";
 export * from "./credit-books-model";
 export * from "./credit-books";
 export * from "./credit-buyer-model";

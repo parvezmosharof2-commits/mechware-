@@ -8,6 +8,7 @@ import { Button } from '@mechware/ui/src/components/Button';
 import {
   attemptFingerprint,
   attemptFor,
+  BANK_TRANSFER_METHOD,
   buildOrderBody,
   buildQuoteBody,
   canProceedToCheckout,
@@ -15,6 +16,7 @@ import {
   classifyCheckoutError,
   formatPriceMinor,
   keepKeyAfter,
+  problemCode,
   problemMessage,
   shouldRefreshCartAfter,
   type CartView,
@@ -66,6 +68,9 @@ export function ReviewStep({ locale, cart, dest, destinationText, initialKey, on
   const [placing, setPlacing] = React.useState(false);
   const [problem, setProblem] = React.useState<{ kind: CheckoutErrorKind; skus: string[]; detail?: string } | null>(null);
   const [changed, setChanged] = React.useState(false);
+  // Bank transfer is the one way to pay at launch (no online gateway yet); the server refuses with BANK_TRANSFER_UNAVAILABLE when its details are not set up.
+  const [paymentMethod, setPaymentMethod] = React.useState<string>(BANK_TRANSFER_METHOD);
+  const [bankDown, setBankDown] = React.useState(false);
   const placingRef = React.useRef(false);
   const attemptRef = React.useRef<PlaceAttempt | null>(initialKey ? { key: initialKey, fingerprint: '' } : null);
   const mounted = React.useRef(true);
@@ -97,6 +102,7 @@ export function ReviewStep({ locale, cart, dest, destinationText, initialKey, on
     setPlacing(true);
     setProblem(null);
     setChanged(false);
+    setBankDown(false);
     let navigating = false;
     try {
       // The review shows prices from a moment ago: re-read the cart and stop if anything moved, so nobody pays a price they did not see.
@@ -106,19 +112,25 @@ export function ReviewStep({ locale, cart, dest, destinationText, initialKey, on
         setChanged(true);
         return;
       }
-      const fingerprint = attemptFingerprint(lines, dest);
+      const fingerprint = attemptFingerprint(lines, dest, paymentMethod);
       let previous = attemptRef.current;
       if (previous && previous.fingerprint === '') previous = { ...previous, fingerprint };
       const attempt = attemptFor(previous, fingerprint);
       attemptRef.current = attempt;
       onKeyChange(attempt.key);
-      const placed = await ordersApi.place(buildOrderBody(lines, dest), attempt.key);
+      const placed = await ordersApi.place(buildOrderBody(lines, dest, paymentMethod), attempt.key);
       // The server removed exactly the ordered lines. Do not clear the cart here (it would drop lines the buyer did not order);
       // just tell the header badge to re-read it.
       void cartApi.get().then((c) => announceCart(c.lines.length), () => undefined);
       navigating = true; // the button stays disabled while the page changes
       router.push(`${prefix}/checkout/confirmation?order=${encodeURIComponent(placed.orderNumber)}&id=${encodeURIComponent(placed.orderId)}`);
     } catch (error) {
+      if (problemCode(error) === 'BANK_TRANSFER_UNAVAILABLE') {
+        attemptRef.current = null;
+        onKeyChange(null);
+        if (mounted.current) setBankDown(true);
+        return;
+      }
       const kind = classifyCheckoutError(error);
       if (kind === 'signIn') {
         onSignIn();
@@ -170,6 +182,15 @@ export function ReviewStep({ locale, cart, dest, destinationText, initialKey, on
             ))}
           </ul>
         </section>
+
+        <fieldset className="rounded-lg border border-surface-border p-4" disabled={placing}>
+          <legend className="px-1 font-display text-lg font-bold text-text">{t('payTitle')}</legend>
+          <label className="mt-1 flex cursor-pointer items-start gap-3">
+            <input type="radio" name="payment-method" value={BANK_TRANSFER_METHOD} checked={paymentMethod === BANK_TRANSFER_METHOD} onChange={() => setPaymentMethod(BANK_TRANSFER_METHOD)} className="mt-1 h-4 w-4 accent-accent" />
+            <span><span className="block font-semibold text-text">{t('payBankTransfer')}</span><span className="block text-sm text-text-muted">{t('payBankTransferHint')}</span></span>
+          </label>
+          {bankDown && <p role="alert" data-testid="bank-unavailable" className="mt-3 rounded-md border border-fault/40 bg-fault/10 px-3 py-2 text-sm text-text">{t('bankUnavailable')}</p>}
+        </fieldset>
       </div>
 
       <aside aria-labelledby="rv-sum" className="mt-6 h-fit space-y-3 rounded-lg border border-surface-border bg-bg-muted p-4 lg:mt-0">

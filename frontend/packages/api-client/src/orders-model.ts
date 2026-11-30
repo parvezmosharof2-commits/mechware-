@@ -62,6 +62,8 @@ export interface OrderDetail {
   /** The quote this order was accepted from (D4.9), or null for a cart order. */
   quoteNumber?: string | null;
   estimatedDeliveryBy?: string | null;
+  /** `bank_transfer` when the buyer chose it (E5.6), otherwise null or absent. */
+  paymentMethod?: string | null;
   /** Credit position of a charged credit order, only for a member who may see the company's credit (B3.9); otherwise null or absent. */
   credit?: { status: string; dueOn: string; outstandingMinor: number } | null;
   /** Manual tracking (F1.1): oldest first, empty before shipping. */
