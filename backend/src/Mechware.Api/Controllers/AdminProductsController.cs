@@ -37,6 +37,17 @@ public sealed class AdminProductsController(ICatalogAdminService catalog, IProdu
     public async Task<IActionResult> UpdateVariant(Guid productId, Guid variantId, [FromBody] UpdateVariantRequest request, CancellationToken ct) =>
         Ok(new { data = await products.UpdateVariantAsync(productId, variantId, request, ct) });
 
+    [HttpGet("{productId:guid}/attributes")]
+    [RequirePermission(Permissions.CatalogManage)]
+    public async Task<IActionResult> GetAttributes(Guid productId, CancellationToken ct) =>
+        Ok(new { data = await products.GetAttributesAsync(productId, ct) });
+
+    [HttpPut("{productId:guid}/attributes")]
+    [RequirePermission(Permissions.CatalogManage)]
+    [RequestSizeLimit(50_000)]
+    public async Task<IActionResult> SetAttributes(Guid productId, [FromBody] SetProductAttributesRequest request, CancellationToken ct) =>
+        Ok(new { data = await products.SetAttributesAsync(productId, request, ct) });
+
     [HttpPost("{productId:guid}/publish")]
     [RequirePermission(Permissions.CatalogManage)]
     [RequestSizeLimit(10_000)]

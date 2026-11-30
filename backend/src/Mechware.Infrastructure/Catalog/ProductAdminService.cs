@@ -211,6 +211,83 @@ public sealed class ProductAdminService(MechwareDbContext db, ICurrentUserServic
         return await DetailAsync(product, ct);
     }
 
+    public const int MaxAttributes = 100;
+
+    public async Task<ProductAttributesDto> GetAttributesAsync(Guid productId, CancellationToken ct = default)
+    {
+        var product = await db.Products.AsNoTracking().Include(p => p.AttributeValues)
+            .FirstOrDefaultAsync(p => p.Id == productId && p.DeletedAtUtc == null, ct) ?? throw new KeyNotFoundException("The product does not exist.");
+        var version = await db.Products.AsNoTracking().Where(x => x.Id == productId).Select(x => EF.Property<uint>(x, "xmin")).SingleAsync(ct);
+        return AttributesDto(product, await db.Attributes.AsNoTracking().Include(a => a.Values).ToListAsync(ct), version);
+    }
+
+    public async Task<ProductAttributesDto> SetAttributesAsync(Guid productId, SetProductAttributesRequest request, CancellationToken ct = default)
+    {
+        var actor = Actor;
+        var expected = RequireVersion(request.ExpectedVersion);
+        var items = request.Attributes ?? throw new ValidationException("attributes", "Send the attributes list (empty to clear them all).");
+        if (items.Count > MaxAttributes) throw new ValidationException("attributes", $"At most {MaxAttributes} attributes.");
+
+        var product = await db.Products.Include(p => p.AttributeValues).FirstOrDefaultAsync(p => p.Id == productId && p.DeletedAtUtc == null, ct)
+                      ?? throw new KeyNotFoundException("The product does not exist.");
+        CheckVersion(product, expected);
+        var definitions = await db.Attributes.Include(a => a.Values).ToListAsync(ct);
+        var byCode = definitions.ToDictionary(d => d.Code, StringComparer.Ordinal);
+
+        var errors = new List<ValidationError>();
+        var wanted = new Dictionary<string, (AttributeDefinition Definition, string Text)>(StringComparer.Ordinal);
+        for (int i = 0; i < items.Count; i++)
+        {
+            var code = items[i]?.Code?.Trim().ToLowerInvariant() ?? string.Empty;
+            var text = items[i]?.Value?.Trim() ?? string.Empty;
+            string field = $"attributes[{i}]";
+            if (!byCode.TryGetValue(code, out var definition)) { errors.Add(new($"{field}.code", $"No attribute with the code '{code}'.")); continue; }
+            if (wanted.ContainsKey(code)) { errors.Add(new($"{field}.code", $"'{code}' is listed twice.")); continue; }
+            if (text.Length == 0) { errors.Add(new($"{field}.value", "A value is required (leave the attribute out to remove it).")); continue; }
+            if (text.Length > UnitCatalog.MaxTextLength) { errors.Add(new($"{field}.value", $"A value is at most {UnitCatalog.MaxTextLength} characters.")); continue; }
+            if (definition.DataType == AttributeDataType.Boolean && AttributeValueResolver.NormalizeBoolean(text) is null)
+                errors.Add(new($"{field}.value", "Use true or false."));
+            else if (definition.DataType is AttributeDataType.Number or AttributeDataType.Range)
+                try { UnitCatalog.Parse(text, definition.Unit!, allowRange: definition.DataType == AttributeDataType.Range); }
+                catch (ValidationException ex) { errors.Add(new($"{field}.value", ex.Errors[0].Message)); }
+            wanted[code] = (definition, text);
+        }
+
+        if (errors.Count > 0) throw new ValidationException(errors);
+
+        var before = AttributesDto(product, definitions, 0).Attributes.Select(a => new { a.Code, Value = a.ValueEn }).ToList();
+        var keep = new HashSet<Guid>();
+        foreach (var (definition, text) in wanted.Values)
+            keep.Add(AttributeValueResolver.FindOrCreate(db, definition, text).Id);
+        foreach (var old in product.AttributeValues.Where(a => !keep.Contains(a.AttributeValueId)).ToList())
+            if (product.RemoveAttributeValue(old.AttributeValueId) is { } link) db.ProductAttributeValues.Remove(link);
+        foreach (var id in keep.Where(id => product.AttributeValues.All(a => a.AttributeValueId != id)))
+        {
+            product.AssignAttributeValue(id);
+            db.ProductAttributeValues.Add(product.AttributeValues.First(a => a.AttributeValueId == id));
+        }
+
+        var after = AttributesDto(product, definitions, 0).Attributes.Select(a => new { a.Code, Value = a.ValueEn }).ToList();
+        if (JsonSerializer.Serialize(before) != JsonSerializer.Serialize(after))
+            db.AuditLogs.Add(Audit("catalog.product.attributes_set", "products", product.Id,
+                JsonSerializer.Serialize(before), JsonSerializer.Serialize(after), actor));
+        await SaveAsync(ct);
+        return AttributesDto(product, definitions, CurrentVersion(product));
+    }
+
+    private static ProductAttributesDto AttributesDto(Product product, List<AttributeDefinition> definitions, uint version)
+    {
+        var owned = product.AttributeValues.Select(a => a.AttributeValueId).ToHashSet();
+        var attributes = new List<ProductAttributeDto>();
+        foreach (var d in definitions.OrderBy(d => d.Code, StringComparer.Ordinal))
+            if (d.Values.FirstOrDefault(v => owned.Contains(v.Id)) is { } v)
+                attributes.Add(new(d.Code, d.NameEn, d.NameBn, TypeName(d), d.Unit, v.ValueEn, v.ValueBn, v.NumericValue, v.NumericMax));
+        var all = definitions.OrderBy(d => d.Code, StringComparer.Ordinal).Select(d => new AttributeDefinitionDto(d.Code, d.NameEn, d.NameBn, TypeName(d), d.Unit)).ToList();
+        return new ProductAttributesDto(version, attributes, all);
+    }
+
+    private static string TypeName(AttributeDefinition d) => d.DataType.ToString().ToLowerInvariant();
+
     // ----- helpers -----
 
     private static long RequireVersion(long? version) =>

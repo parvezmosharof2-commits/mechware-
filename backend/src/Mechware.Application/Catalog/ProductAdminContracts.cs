@@ -37,6 +37,22 @@ public sealed record UpdateVariantRequest(decimal? WeightKg, long? PriceMinor, s
 
 public sealed record ProductLifecycleRequest(long? ExpectedVersion);
 
+/// <summary>One attribute of a product: the definition and the chosen value (numbers are in the definition's unit).</summary>
+public sealed record ProductAttributeDto(
+    string Code, string NameEn, string NameBn, string DataType, string? Unit, string ValueEn, string ValueBn,
+    decimal? NumericValue, decimal? NumericMax);
+
+/// <summary>An attribute staff can set: <c>DataType</c> is string, number, boolean or range.</summary>
+public sealed record AttributeDefinitionDto(string Code, string NameEn, string NameBn, string DataType, string? Unit);
+
+public sealed record ProductAttributesDto(long RowVersion, IReadOnlyList<ProductAttributeDto> Attributes, IReadOnlyList<AttributeDefinitionDto> Definitions);
+
+/// <summary><c>Value</c> is text: "0.75 kW" for a number (read in the attribute's unit), "true"/"false" for a yes-no, "a-b unit" for a range.</summary>
+public sealed record ProductAttributeInput(string? Code, string? Value);
+
+/// <summary>Replaces the product's attributes: any attribute not listed is removed; an empty list clears them all.</summary>
+public sealed record SetProductAttributesRequest(IReadOnlyList<ProductAttributeInput>? Attributes, long? ExpectedVersion);
+
 public interface IProductAdminService
 {
     public const int MaxPageSize = 50;
@@ -50,4 +66,7 @@ public interface IProductAdminService
 
     /// <summary><paramref name="action"/> is <c>publish</c>, <c>archive</c> or <c>restore</c>.</summary>
     Task<ProductAdminDetailDto> TransitionAsync(Guid productId, string action, ProductLifecycleRequest? request, CancellationToken ct = default);
+
+    Task<ProductAttributesDto> GetAttributesAsync(Guid productId, CancellationToken ct = default);
+    Task<ProductAttributesDto> SetAttributesAsync(Guid productId, SetProductAttributesRequest request, CancellationToken ct = default);
 }

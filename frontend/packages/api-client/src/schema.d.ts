@@ -2971,6 +2971,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/products/{productId}/attributes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    productId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    productId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SetProductAttributesRequest"];
+                    "text/json": components["schemas"]["SetProductAttributesRequest"];
+                    "application/*+json": components["schemas"]["SetProductAttributesRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/products/{productId}/publish": {
         parameters: {
             query?: never;
@@ -10011,6 +10071,10 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        ProductAttributeInput: {
+            code?: string | null;
+            value?: string | null;
+        };
         ProductDetailDto: {
             /** Format: uuid */
             id?: string;
@@ -10254,6 +10318,11 @@ export interface components {
         };
         SetPartNumberRequest: {
             manufacturerPartNumber?: string | null;
+        };
+        SetProductAttributesRequest: {
+            attributes?: components["schemas"]["ProductAttributeInput"][] | null;
+            /** Format: int64 */
+            expectedVersion?: number | null;
         };
         SetSupplyRequest: {
             supplyStatus?: string | null;

@@ -223,7 +223,7 @@ public sealed class CatalogImportCommitter(MechwareDbContext db, ICatalogImportV
         foreach (var (code, text) in wanted)
         {
             var definition = definitions[code];
-            var value = FindOrCreateValue(definition, text);
+            var value = AttributeValueResolver.FindOrCreate(db, definition, text);
             var ownIds = definition.Values.Select(v => v.Id).ToHashSet();
             var current = product.AttributeValues.Where(a => ownIds.Contains(a.AttributeValueId)).ToList();
             if (current.Count == 1 && current[0].AttributeValueId == value.Id) continue;
@@ -236,25 +236,5 @@ public sealed class CatalogImportCommitter(MechwareDbContext db, ICatalogImportV
         }
 
         return changed;
-    }
-
-    /// <summary>The attribute's existing value for this text (a number by its converted value, so "6 kA" finds "6000 A"), or a new one.</summary>
-    private AttributeValue FindOrCreateValue(AttributeDefinition definition, string text)
-    {
-        string value = definition.DataType == AttributeDataType.Boolean
-            ? (text.ToLowerInvariant() is "true" or "yes" or "1" ? "true" : "false") : text;
-
-        AttributeValue? found;
-        if (definition.DataType is AttributeDataType.Number or AttributeDataType.Range)
-        {
-            var (min, max) = UnitCatalog.Parse(text, definition.Unit!, allowRange: definition.DataType == AttributeDataType.Range);
-            found = definition.Values.FirstOrDefault(v => v.NumericValue == min && v.NumericMax == max);
-        }
-        else found = definition.Values.FirstOrDefault(v => string.Equals(v.ValueEn, value, StringComparison.OrdinalIgnoreCase));
-
-        if (found is not null) return found;
-        var created = definition.AddValue(Guid.NewGuid(), value, value, definition.Values.Count == 0 ? 0 : definition.Values.Max(v => v.SortOrder) + 1);
-        db.AttributeValues.Add(created);
-        return created;
     }
 }
