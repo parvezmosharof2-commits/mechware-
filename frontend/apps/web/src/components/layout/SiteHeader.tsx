@@ -6,6 +6,7 @@ import { LanguageSwitch } from './LanguageSwitch';
 import { HeaderAccount } from './HeaderAccount';
 import { HeaderCart } from './HeaderCart';
 import { BrandLockup } from './BrandLockup';
+import { DismissibleDetails } from './DismissibleDetails';
 
 export function SearchForm({ locale, placeholder, label, button, id, large }: {
   locale: 'en' | 'bn';
@@ -61,7 +62,7 @@ export async function SiteHeader() {
         </div>
 
         <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2 md:ml-0">
-          <details className="group relative">
+          <DismissibleDetails className="group relative">
             <summary className="flex h-10 cursor-pointer list-none items-center gap-1 rounded-md border border-surface-border bg-bg-subtle px-3 text-sm font-semibold text-text hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
               {t('categories')}
               <span aria-hidden className="text-xs text-text-muted transition-transform group-open:rotate-180">▾</span>
@@ -78,7 +79,7 @@ export async function SiteHeader() {
                 {categories.length === 0 && <li className="px-3 py-2 text-sm text-text-muted">{t('categoriesUnavailable')}</li>}
               </ul>
             </nav>
-          </details>
+          </DismissibleDetails>
           <Link prefetch={false} href={`${prefix}/quick-order`} className="flex h-10 items-center rounded-md border border-surface-border bg-bg-subtle px-3 text-sm font-semibold text-text hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
             {t('quickOrder')}
           </Link>
