@@ -1144,7 +1144,7 @@
         "items": [
           {
             "q": "Can I return a product?",
-            "a": "By default within 7 days after delivery, but each product has its own policy. Electrical parts that were opened or installed cannot be returned unless they are faulty."
+            "a": "By default within 3 days after delivery, but each product has its own policy. Electrical parts that were opened or installed cannot be returned unless they are faulty."
           },
           {
             "q": "How do I get my money back?",

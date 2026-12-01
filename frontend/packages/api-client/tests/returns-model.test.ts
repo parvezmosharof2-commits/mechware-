@@ -6,17 +6,17 @@ import {
   shouldReloadReturn, staffReturnErrorText, RETURN_PHOTO_BYTES, canAddReturnPhoto, canRemoveReturnPhoto, returnPhotoErrorKey, returnPhotoProblem, EMPTY_RETURN_FILTERS
 } from '../src/returns-model.ts';
 
-test('window: closes at Dhaka midnight after the 7th Dhaka day after delivery', () => {
-  // Delivered 2026-11-10 20:00 UTC = 11 Nov 02:00 Dhaka -> day 11; +7 = 18th; closes at Dhaka midnight into the 19th = 18 Nov 18:00 UTC.
-  assert.equal(returnWindowEnd('2026-11-10T20:00:00Z')?.toISOString(), '2026-11-18T18:00:00.000Z');
-  assert.equal(returnWindowEnd('2026-11-10T20:00:00')?.toISOString(), '2026-11-18T18:00:00.000Z');
+test('window: closes at Dhaka midnight after the 3rd Dhaka day (default window) after delivery', () => {
+  // Delivered 2026-11-10 20:00 UTC = 11 Nov 02:00 Dhaka -> day 11; +3 = 14th; closes at Dhaka midnight into the 15th = 14 Nov 18:00 UTC.
+  assert.equal(returnWindowEnd('2026-11-10T20:00:00Z')?.toISOString(), '2026-11-14T18:00:00.000Z');
+  assert.equal(returnWindowEnd('2026-11-10T20:00:00')?.toISOString(), '2026-11-14T18:00:00.000Z');
   assert.equal(returnWindowEnd('junk'), null);
 });
 
 test('availability: delivered, inside the window, something left', () => {
   const order = { status: 'delivered', shipments: [{ deliveredAtUtc: '2026-11-10T20:00:00Z' }] };
-  assert.equal(returnAvailability(order, 2, new Date('2026-11-18T17:59:59Z')), 'available');
-  assert.equal(returnAvailability(order, 2, new Date('2026-11-18T18:00:00Z')), 'windowClosed');
+  assert.equal(returnAvailability(order, 2, new Date('2026-11-14T17:59:59Z')), 'available');
+  assert.equal(returnAvailability(order, 2, new Date('2026-11-14T18:00:00Z')), 'windowClosed');
   assert.equal(returnAvailability(order, 0, new Date('2026-11-12T00:00:00Z')), 'nothingLeft');
   assert.equal(returnAvailability({ ...order, status: 'shipped' }, 2), 'notDelivered');
   assert.equal(returnAvailability({ status: 'delivered', shipments: [] }, 1), 'available');

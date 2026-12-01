@@ -139,7 +139,7 @@ public class ReturnRequestTests
     [Fact]
     public void Options_DefaultToSevenDays_AndRefuseAWindowOutsideOneToSixty()
     {
-        ReturnOptions.Validated(null).WindowDays.Should().Be(7);
+        ReturnOptions.Validated(null).WindowDays.Should().Be(3);
         ReturnOptions.Validated(null).NonReturnableSlugs().Should().BeEmpty();
         new ReturnOptions { NonReturnableCategorySlugs = " Cables , relays,," }.NonReturnableSlugs().Should().BeEquivalentTo(["cables", "relays"]);
         FluentActions.Invoking(() => ReturnOptions.Validated(new ReturnOptions { WindowDays = 0 })).Should().Throw<InvalidOperationException>();

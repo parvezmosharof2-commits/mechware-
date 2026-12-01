@@ -10,7 +10,7 @@ export type ReturnReason = (typeof RETURN_REASONS)[number];
 export const RETURN_STATUSES = ['requested', 'approved', 'rejected', 'received', 'inspected', 'refunded', 'credit_noted', 'withdrawn'] as const;
 export const RETURN_NOTE_MAX = 1000;
 /** The default window; the server's `Returns:WindowDays` decides, this only hides a button that would surely be refused. */
-export const RETURN_WINDOW_DAYS = 7;
+export const RETURN_WINDOW_DAYS = 3;
 export const RETURN_PAGE_SIZE = 20;
 
 export interface ReturnLine { orderItemId: string; variantId: string; sku: string; title: string; quantity: number; acceptedQuantity: number | null }

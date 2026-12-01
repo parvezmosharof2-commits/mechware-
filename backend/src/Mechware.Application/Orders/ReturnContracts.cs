@@ -12,7 +12,7 @@ public sealed class ReturnOptions
     public const string SectionName = "Returns";
 
     /// <summary>Days after the Dhaka delivery day a return can still be opened (1-60).</summary>
-    public int WindowDays { get; set; } = 7;
+    public int WindowDays { get; set; } = 3;
 
     /// <summary>Comma-separated category slugs whose products (and those of every sub-category) cannot be returned.</summary>
     public string NonReturnableCategorySlugs { get; set; } = string.Empty;

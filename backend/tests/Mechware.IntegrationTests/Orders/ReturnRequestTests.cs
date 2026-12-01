@@ -333,9 +333,9 @@ public sealed class ReturnRequestTests(DefaultApiFactory factory) : IClassFixtur
         var inTime = await OrderAsync(user, deliveredAt: delivered);
         var late = await OrderAsync(user, deliveredAt: delivered);
         await using (var db = Db())
-            (await Service(db, user, new DateTime(2026, 11, 8, 17, 59, 59, DateTimeKind.Utc)).OpenAsync(Ask(user, inTime, 1))).Return.Status.Should().Be("requested");
+            (await Service(db, user, new DateTime(2026, 11, 8, 17, 59, 59, DateTimeKind.Utc), new ReturnOptions { WindowDays = 7 }).OpenAsync(Ask(user, inTime, 1))).Return.Status.Should().Be("requested");
         await using (var db = Db())
-            (await FluentActions.Invoking(() => Service(db, user, new DateTime(2026, 11, 8, 18, 0, 0, DateTimeKind.Utc)).OpenAsync(Ask(user, late, 1)))
+            (await FluentActions.Invoking(() => Service(db, user, new DateTime(2026, 11, 8, 18, 0, 0, DateTimeKind.Utc), new ReturnOptions { WindowDays = 7 }).OpenAsync(Ask(user, late, 1)))
                 .Should().ThrowAsync<ConflictException>()).Which.Code.Should().Be("RETURN_WINDOW_CLOSED");
         await using (var db = Db())
             (await Service(db, user, new DateTime(2026, 11, 9, 17, 0, 0, DateTimeKind.Utc), new ReturnOptions { WindowDays = 8 }).OpenAsync(Ask(user, late, 1)))
