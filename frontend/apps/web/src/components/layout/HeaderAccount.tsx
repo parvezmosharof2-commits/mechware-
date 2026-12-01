@@ -25,7 +25,7 @@ function SignInButton({ locale, hidden }: { locale: 'en' | 'bn'; hidden?: boolea
       aria-hidden={hidden || undefined}
       tabIndex={hidden ? -1 : undefined}
       onClick={() => window.location.assign(signInUrl(locale))}
-      className={`rounded-md bg-brand-primary px-4 py-2 text-xs font-semibold text-fg-on-accent transition-colors hover:bg-brand-primary-hover${hidden ? ' invisible' : ''}`}
+      className={`rounded-md bg-brand-primary px-3 py-2 text-xs font-semibold text-fg-on-accent transition-colors hover:bg-brand-primary-hover sm:px-4${hidden ? ' invisible' : ''}`}
     >
       {locale === 'bn' ? 'সাইন ইন' : 'Sign in'}
     </button>

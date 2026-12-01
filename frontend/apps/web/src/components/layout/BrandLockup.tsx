@@ -1,8 +1,12 @@
 import Image from 'next/image';
 
 /** The letterhead lockup from the owner's invoice pad: MW logo + "MECHWARE" and the tagline in Times New Roman Bold. */
-export function BrandLockup({ size = 'md', priority = false }: { size?: 'md' | 'lg'; priority?: boolean }) {
+export function BrandLockup({ size = 'md', priority = false }: { size?: 'md' | 'lg' | 'text'; priority?: boolean }) {
   const lg = size === 'lg';
+  // The header shows the name only; the footer keeps the logo and the tagline.
+  if (size === 'text') {
+    return <span className="font-bold tracking-[0.08em] text-[#0B2545] text-lg sm:text-xl" style={{ fontFamily: '"Times New Roman", Times, serif' }}>MECHWARE</span>;
+  }
   return (
     <span className="flex items-center gap-2">
       <Image src="/brand/mechware-logo.svg" alt="" width={lg ? 76 : 63} height={lg ? 48 : 40} unoptimized priority={priority} className={lg ? 'h-12 w-auto' : 'h-10 w-auto'} />

@@ -53,15 +53,15 @@ export async function SiteHeader() {
         {t('skipToContent')}
       </a>
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-1.5">
-        <Link prefetch={false} href={prefix || '/'} className="shrink-0">
-          <BrandLockup priority />
+        <Link prefetch={false} href={prefix || '/'} className="order-1 shrink-0">
+          <BrandLockup size="text" />
         </Link>
 
-        <div className="order-3 w-full md:order-none md:max-w-xl md:flex-1">
+        <div className="order-3 w-full md:order-2 md:max-w-xl md:flex-1">
           <SearchForm locale={loc} id="header-search" placeholder={t('searchPlaceholder')} label={t('searchLabelHeader')} button={t('searchButton')} />
         </div>
 
-        <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2 md:ml-0">
+        <div className="order-4 flex w-full items-center gap-2 md:order-3 md:w-auto">
           <DismissibleDetails className="group relative">
             <summary className="flex h-10 cursor-pointer list-none items-center gap-1 rounded-md border border-surface-border bg-bg-subtle px-3 text-sm font-semibold text-text hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
               {t('categories')}
@@ -83,7 +83,12 @@ export async function SiteHeader() {
           <Link prefetch={false} href={`${prefix}/quick-order`} className="flex h-10 items-center rounded-md border border-surface-border bg-bg-subtle px-3 text-sm font-semibold text-text hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
             {t('quickOrder')}
           </Link>
-          <LanguageSwitch locale={loc} label={t('language')} current={current} />
+          <div className="ml-auto md:ml-0">
+            <LanguageSwitch locale={loc} label={t('language')} current={current} />
+          </div>
+        </div>
+
+        <div className="order-2 ml-auto flex items-center gap-1.5 md:order-4 md:ml-0 md:gap-2">
           <HeaderCart locale={loc} />
           <HeaderAccount locale={loc} initialSignedIn={signedIn} />
         </div>
