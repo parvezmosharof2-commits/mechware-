@@ -423,6 +423,24 @@ public class IdentityServiceTests(PostgresDatabaseFixture fixture) : IClassFixtu
     }
 
     [PostgresFact]
+    public async Task AnAddress_WithTextTooLongForItsColumn_IsAFieldError_NotAServerError()
+    {
+        var users = await IdentityTestKit.With(fixture, s => s.GetUsersForAuditAsync());
+        var buyer = users.First(u => u.Email == "buyer@mechware.com.bd");
+
+        UpsertAddressRequestDto Req(string label, string phone = "+8801711000004") => new(label, "Engr. Test", phone, "Plot 9", null, "Tongi", "Dhaka", "Gazipur", "Tongi Industrial Zone", "1710", false, false, null, null);
+
+        var tooLong = () => IdentityTestKit.With(fixture, s => s.CreateAddressAsync(buyer.Id, Req(new string('A', 51)), "203.112.218.10"));
+        (await tooLong.Should().ThrowAsync<ValidationException>()).Which.Errors.Should().ContainSingle(e => e.Field == "label");
+
+        var blank = () => IdentityTestKit.With(fixture, s => s.CreateAddressAsync(buyer.Id, Req("   "), "203.112.218.10"));
+        (await blank.Should().ThrowAsync<ValidationException>()).Which.Errors.Should().ContainSingle(e => e.Field == "label");
+
+        var created = await IdentityTestKit.With(fixture, s => s.CreateAddressAsync(buyer.Id, Req(new string('B', 50)), "203.112.218.10"));
+        created.Label.Should().HaveLength(50);
+    }
+
+    [PostgresFact]
     public async Task Addresses_ArePersisted_AndOnlyOneIsDefaultShipping()
     {
         var users = await IdentityTestKit.With(fixture, s => s.GetUsersForAuditAsync());

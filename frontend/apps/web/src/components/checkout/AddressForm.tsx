@@ -6,6 +6,7 @@ import { Button } from '@mechware/ui/src/components/Button';
 import { Input } from '@mechware/ui/src/components/Input';
 import { isBdMobile, type BdLocationItem, type UserAddress } from '@mechware/api-client';
 import { api, problemFieldErrors } from '../../lib/api';
+import { ADDRESS_LIMITS, counterText, lengthProblem, saveSummaryTitle, type AddressTextField } from '../../lib/address-limits';
 
 type Level = 'division' | 'district' | 'upazila';
 
@@ -117,6 +118,11 @@ export function AddressForm({ locale, initial, showDefaults = false, headingLeve
     const next: Record<string, string> = {};
     for (const k of ['label', 'recipientName', 'line1'] as const) if (!form[k].trim()) next[k] = t('required');
     if (!isBdMobile(form.phone)) next.phone = t('invalidPhone');
+    for (const k of ['label', 'recipientName', 'line1', 'line2', 'postalCode'] as const) {
+      const tooLong = lengthProblem(locale, form[k], ADDRESS_LIMITS[k]);
+      if (tooLong && !next[k]) next[k] = tooLong;
+    }
+    if (needsUpazilaText && !next.upazila) { const tooLong = lengthProblem(locale, form.upazilaText, ADDRESS_LIMITS.upazila); if (tooLong) next.upazila = tooLong; }
     if (!ids.division) next.division = t('required');
     if (!ids.district) next.district = t('required');
     if (needsUpazilaText ? !form.upazilaText.trim() : !ids.upazila) next.upazila = t('required');
@@ -140,24 +146,40 @@ export function AddressForm({ locale, initial, showDefaults = false, headingLeve
     }
   };
 
+  const fieldNames: Record<string, string> = {
+    label: t('fieldLabel').replace(/\s*\(.*\)\s*$/, ''), recipientName: t('fieldRecipient'), phone: t('fieldPhone'), line1: t('fieldLine1'), line2: t('fieldLine2'),
+    postalCode: t('fieldPostal'), division: t('fieldDivision'), district: t('fieldDistrict'), upazila: t('fieldUpazila')
+  };
+  const problems = Object.entries(errors).filter(([k]) => k !== 'form');
+  /** Helper line under a text field: "12 of 50 characters". */
+  const count = (k: AddressTextField, value: string) => counterText(locale, value.trim().length, ADDRESS_LIMITS[k]);
+
   return (
     <form onSubmit={submit} noValidate aria-labelledby="addr-form-title" className="space-y-4 rounded-lg border border-surface-border bg-bg-muted p-4">
       {React.createElement(`h${headingLevel}`, { id: 'addr-form-title', className: 'font-display text-base font-bold text-text' }, initial ? t('editAddress') : t('addAddress'))}
       {failed && <p role="alert" className="text-sm text-fault">{t('locationsFailed')}</p>}
       {errors.form && <p role="alert" className="text-sm text-fault">{errors.form}</p>}
+      {problems.length > 0 && (
+        <div role="alert" className="rounded-md border border-fault/50 bg-fault/10 p-3 text-sm text-fault">
+          <p className="font-semibold">{saveSummaryTitle(locale)}</p>
+          <ul className="mt-1 list-disc space-y-0.5 pl-5">
+            {problems.map(([k, msg]) => <li key={k}>{fieldNames[k] ? `${fieldNames[k]}: ` : ''}{msg}</li>)}
+          </ul>
+        </div>
+      )}
       <div className="grid gap-4 md:grid-cols-2">
-        <Input label={t('fieldLabel')} value={form.label} onChange={set('label')} error={errors.label} required maxLength={80} />
-        <Input label={t('fieldRecipient')} value={form.recipientName} onChange={set('recipientName')} error={errors.recipientName} required maxLength={120} />
+        <Input label={t('fieldLabel')} value={form.label} onChange={set('label')} helperText={count('label', form.label)} error={errors.label} required />
+        <Input label={t('fieldRecipient')} value={form.recipientName} onChange={set('recipientName')} helperText={count('recipientName', form.recipientName)} error={errors.recipientName} required />
         <Input label={t('fieldPhone')} helperText={t('phoneHint')} type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} error={errors.phone} required />
-        <Input label={t('fieldLine1')} value={form.line1} onChange={set('line1')} error={errors.line1} required maxLength={200} />
-        <Input label={t('fieldLine2')} value={form.line2} onChange={set('line2')} error={errors.line2} maxLength={200} />
-        <Input label={t('fieldPostal')} inputMode="numeric" value={form.postalCode} onChange={set('postalCode')} error={errors.postalCode} maxLength={10} />
+        <Input label={t('fieldLine1')} value={form.line1} onChange={set('line1')} helperText={count('line1', form.line1)} error={errors.line1} required />
+        <Input label={t('fieldLine2')} value={form.line2} onChange={set('line2')} helperText={count('line2', form.line2)} error={errors.line2} />
+        <Input label={t('fieldPostal')} inputMode="numeric" value={form.postalCode} onChange={set('postalCode')} helperText={count('postalCode', form.postalCode)} error={errors.postalCode} />
       </div>
       <div className="grid gap-4 md:grid-cols-3">
         <PlaceSelect id="addr-division" label={t('fieldDivision')} value={ids.division} items={lists.division} locale={locale} error={errors.division} onChange={(id) => choose('division', id)} />
         <PlaceSelect id="addr-district" label={t('fieldDistrict')} value={ids.district} items={lists.district} locale={locale} error={errors.district} onChange={(id) => choose('district', id)} />
         {needsUpazilaText ? (
-          <Input label={t('fieldUpazila')} value={form.upazilaText} onChange={set('upazilaText')} error={errors.upazila} required maxLength={80} />
+          <Input label={t('fieldUpazila')} value={form.upazilaText} onChange={set('upazilaText')} helperText={count('upazila', form.upazilaText)} error={errors.upazila} required />
         ) : (
           <PlaceSelect id="addr-upazila" label={t('fieldUpazila')} value={ids.upazila} items={lists.upazila} locale={locale} error={errors.upazila} onChange={(id) => choose('upazila', id)} />
         )}

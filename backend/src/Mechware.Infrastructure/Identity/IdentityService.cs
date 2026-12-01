@@ -1069,6 +1069,7 @@ public sealed class IdentityService : IIdentityService
         CancellationToken cancellationToken = default)
     {
         var now = DateTime.UtcNow;
+        ValidateAddressTexts(request);
         ValidateBdLocationHierarchy(request.Division, request.District, request.Upazila);
 
         if (request.IsDefaultShipping || request.IsDefaultBilling)
@@ -1112,6 +1113,7 @@ public sealed class IdentityService : IIdentityService
         Address address = await _db.Addresses.FirstOrDefaultAsync(a => a.Id == addressId && a.UserId == userId, cancellationToken)
             ?? throw new KeyNotFoundException("Address not found.");
 
+        ValidateAddressTexts(request);
         ValidateBdLocationHierarchy(request.Division, request.District, request.Upazila);
 
         if (request.IsDefaultShipping || request.IsDefaultBilling)
@@ -1239,6 +1241,29 @@ public sealed class IdentityService : IIdentityService
 
     public async Task<IReadOnlyList<AuditLog>> GetAuditLogsAsync(CancellationToken cancellationToken = default) =>
         await _db.AuditLogs.AsNoTracking().OrderBy(a => a.CreatedAtUtc).ToListAsync(cancellationToken);
+
+    /// <summary>Required texts must be present and every text must fit its column, so a long entry is a field error (400), never a database failure (500).</summary>
+    private static void ValidateAddressTexts(UpsertAddressRequestDto r)
+    {
+        var errors = new List<ValidationError>();
+        void Required(string field, string? value, int max, string name)
+        {
+            if (string.IsNullOrWhiteSpace(value)) errors.Add(new ValidationError(field, $"{name} is required."));
+            else if (value.Trim().Length > max) errors.Add(new ValidationError(field, $"{name} can be at most {max} characters."));
+        }
+        void Optional(string field, string? value, int max, string name)
+        {
+            if (!string.IsNullOrWhiteSpace(value) && value.Trim().Length > max) errors.Add(new ValidationError(field, $"{name} can be at most {max} characters."));
+        }
+        Required("label", r.Label, 50, "The address name");
+        Required("recipientName", r.RecipientName, 150, "The recipient name");
+        Required("phone", r.Phone, 20, "The phone number");
+        Required("line1", r.Line1, 255, "The address line");
+        Optional("line2", r.Line2, 255, "Address line 2");
+        Optional("area", r.Area, 100, "The area");
+        Optional("postalCode", r.PostalCode, 20, "The postal code");
+        if (errors.Count > 0) throw new ValidationException(errors);
+    }
 
     /// <summary>
     /// Validates the full 3-level Bangladesh administrative hierarchy (Division -> District -> Upazila)
