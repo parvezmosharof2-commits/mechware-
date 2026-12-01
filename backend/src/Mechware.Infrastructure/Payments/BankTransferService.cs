@@ -86,8 +86,11 @@ public sealed class BankTransferService(
             .Where(o => o.Status == OrderStatus.PendingPayment && o.PaymentMethod == OrderPaymentMethod.BankTransfer)
             .OrderBy(o => o.PaymentDueAtUtc).Take(200).ToListAsync(ct);
         var ids = orders.Select(o => o.Id).ToList();
-        var recorded = await db.BankTransferReceipts.AsNoTracking()
-            .Where(r => ids.Contains(r.OrderId) && r.Status == BankTransferStatus.Recorded).ToDictionaryAsync(r => r.OrderId, ct);
+        // The open receipt waiting for a second person; failing that, the last rejected one, so Finance sees the order was tried before.
+        var receipts = await db.BankTransferReceipts.AsNoTracking()
+            .Where(r => ids.Contains(r.OrderId) && r.Status != BankTransferStatus.Verified).ToListAsync(ct);
+        var recorded = receipts.GroupBy(r => r.OrderId).ToDictionary(g => g.Key, g =>
+            g.FirstOrDefault(r => r.Status == BankTransferStatus.Recorded) ?? g.OrderByDescending(r => r.RejectedAtUtc).First());
         return [.. orders.Select(o => new BankTransferQueueItem(o.Id, o.OrderNumber, o.GrandTotalMinor, o.Currency, o.PlacedAtUtc, o.PaymentDueAtUtc,
             o.CompanyId, o.PurchaseOrderNumber, recorded.TryGetValue(o.Id, out var r) ? ToDto(r, o.OrderNumber) : null))];
     }

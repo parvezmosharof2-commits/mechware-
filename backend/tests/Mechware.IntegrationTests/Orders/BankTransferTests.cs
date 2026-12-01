@@ -149,6 +149,26 @@ public sealed class BankTransferTests(PostgresDatabaseFixture fixture) : IClassF
     }
 
     [PostgresFact]
+    public async Task TheQueue_ShowsTheLastRejectedReceipt_UntilANewOneIsRecorded()
+    {
+        var o = await BankTransferOrderAsync();
+        var recorder = await TestUsers.CreateAsync(fixture);
+        var checker = await TestUsers.CreateAsync(fixture);
+        var first = await RunAsync(recorder, s => s.RecordAsync(o.Order, Transfer(o.Total, Ref())));
+        await RunAsync(checker, s => s.RejectAsync(first.Transfer.Id, new RejectBankTransferRequest("wrong reference")));
+
+        var afterReject = (await RunAsync(checker, s => s.QueueAsync())).Single(i => i.OrderId == o.Order);
+        afterReject.Recorded!.Id.Should().Be(first.Transfer.Id);
+        afterReject.Recorded.Status.Should().Be("rejected");
+        afterReject.Recorded.DecisionReason.Should().Be("wrong reference");
+
+        var second = await RunAsync(recorder, s => s.RecordAsync(o.Order, Transfer(o.Total, Ref())));
+        var afterNew = (await RunAsync(checker, s => s.QueueAsync())).Single(i => i.OrderId == o.Order);
+        afterNew.Recorded!.Id.Should().Be(second.Transfer.Id);
+        afterNew.Recorded.Status.Should().Be("recorded");
+    }
+
+    [PostgresFact]
     public async Task AWrongAmount_IsRefused_ShortOrOver_AndNothingIsStored()
     {
         var o = await BankTransferOrderAsync();
