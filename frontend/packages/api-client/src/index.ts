@@ -205,6 +205,8 @@ export class MechWareApiClient {
       !isRetry &&
       this.autoRefreshOn401 &&
       !cleanPath.startsWith('api/v1/auth/login') &&
+      // A refused Google ID token (expired, account locked) is an answer, not a lost session: never resend the credential.
+      !cleanPath.startsWith('api/v1/auth/google') &&
       !cleanPath.startsWith('api/v1/auth/refresh') &&
       !cleanPath.startsWith('api/v1/auth/2fa/enroll')
     ) {

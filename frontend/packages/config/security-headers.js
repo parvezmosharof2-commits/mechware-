@@ -10,8 +10,8 @@
  * Everything else is locked down: no plugins, no framing, no foreign forms, and API calls only to this app, the MECHWARE
  * API and, when Google sign-in is configured, Google's sign-in endpoints.
  *
- * With 'strict-dynamic' a host in script-src means nothing, so Google's sign-in library must be loaded with next/script,
- * which Next.js stamps with the nonce.
+ * With 'strict-dynamic' a host in script-src means nothing to modern browsers, so Google's sign-in library is added by
+ * our own nonced code (document.createElement), which 'strict-dynamic' trusts.
  */
 
 const CSP_REPORT_PATH = '/api/csp-report';
@@ -24,18 +24,21 @@ function contentSecurityPolicy(options) {
   const { apiBaseUrl = 'http://localhost:5000', googleSignIn = false, isDev = false, nonce } = options;
   if (!nonce || !/^[A-Za-z0-9+/=_-]{16,}$/.test(nonce)) throw new Error('A random nonce of at least 16 characters is required.');
   const api = new URL(apiBaseUrl).origin;
-  const google = googleSignIn ? ['https://accounts.google.com'] : [];
+  // Google Identity Services, and only its /gsi/ paths (Google's documented CSP for the sign-in button): the script, its
+  // stylesheet, the button iframe and its status calls. Nothing else on accounts.google.com is allowed.
+  const gsi = (path) => (googleSignIn ? [`https://accounts.google.com/gsi/${path}`] : []);
 
   return [
     "default-src 'self'",
-    // 'strict-dynamic' lets the nonced Next.js bootstrap load its chunks; host lists are ignored by modern browsers then.
+    // 'strict-dynamic' lets the nonced Next.js bootstrap load its chunks (and the Google script our code adds); host
+    // lists are then ignored by modern browsers, so the GIS URL only helps browsers without 'strict-dynamic'.
     // 'unsafe-eval' only in development, where React Refresh needs it.
-    [`script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`, isDev ? "'unsafe-eval'" : ''].filter(Boolean).join(' '),
-    ["style-src 'self' 'unsafe-inline'", ...google].join(' '),
+    [`script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`, ...gsi('client'), isDev ? "'unsafe-eval'" : ''].filter(Boolean).join(' '),
+    ["style-src 'self' 'unsafe-inline'", ...gsi('style')].join(' '),
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
-    ["connect-src 'self'", api, isDev ? 'ws:' : '', ...google].filter(Boolean).join(' '),
-    ['frame-src', ...(google.length ? google : ["'none'"])].join(' '),
+    ["connect-src 'self'", api, isDev ? 'ws:' : '', ...gsi('')].filter(Boolean).join(' '),
+    ['frame-src', ...(googleSignIn ? gsi('') : ["'none'"])].join(' '),
     "frame-ancestors 'none'",
     "object-src 'none'",
     "base-uri 'none'",

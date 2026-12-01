@@ -39,6 +39,7 @@
     "test:quick-order": "node tests/quick-order.mjs",
     "test:bank-transfer": "node tests/bank-transfer.mjs",
     "test:addresses": "node tests/addresses.mjs",
+    "test:google-signin": "node tests/google-signin.mjs",
     "test:console-product-panels": "node tests/console-product-panels.mjs"
   },
   "devDependencies": {

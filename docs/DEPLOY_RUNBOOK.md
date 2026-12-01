@@ -233,6 +233,21 @@ What **you** must fill in (each is explained in the file):
 | `BANK_*` | the bank block on invoices (from your `INVOICE.docx`) |
 | `SIGNATORY_NAME`, `SIGNATORY_DESIGNATION` | who signs the invoice PDF |
 | `BACKUP_RCLONE_REMOTE` | the off-site backup place (step 14) |
+| `GOOGLE_CLIENT_ID` (optional) | "Continue with Google" for buyers; empty = the button is shown disabled. One value serves the shop and the API. How to get it: below |
+
+**Google sign-in client id (optional).** In Google Cloud Console (console.cloud.google.com), with a project for MECHWARE:
+1. **APIs & Services → OAuth consent screen:** app name `MECHWARE`, user support e-mail = a mailbox you read, developer
+   contact e-mail; scopes: only the defaults (email, profile, openid). Then **Publish app** (to production): while it is in
+   "Testing" only the test users you list can sign in.
+2. **APIs & Services → Credentials → Create credentials → OAuth client ID → Application type: Web application.**
+   **Authorized JavaScript origins:** `https://mechware.com.bd` (your `DOMAIN`, exactly, with `https://`, no path, no
+   trailing slash; add `https://www.<domain>` only if the shop is also served there), plus `http://localhost:3000` for
+   testing on a PC. **Authorized redirect URIs:** leave empty (the shop uses Google's popup, not a redirect).
+3. Copy the **Client ID** (ends in `.apps.googleusercontent.com`; it is public, not a secret) into `GOOGLE_CLIENT_ID=` in
+   `prod.env`. The client secret is not used: do not put it anywhere.
+4. The shop reads the id when its image is **built**: after changing it, rebuild and restart (step 16), not only restart.
+Check: on `https://<domain>/auth/login` the Google button shows; signing in with a Google account opens your account.
+Staff accounts (with an authenticator) are refused Google sign-in on purpose and must use password + code.
 
 Rules: put names and addresses in single quotes (`INVOICING_REGISTERED_ADDRESS_EN='House 12, Road 3, Dhaka'`);
 the admin password needs upper case, lower case, a digit and a symbol (use 16 or more characters).

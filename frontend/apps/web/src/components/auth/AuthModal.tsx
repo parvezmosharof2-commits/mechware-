@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import type { AuthTokenEnvelope } from '@mechware/api-client';
 import { api, problemCode, problemFieldErrors, problemMessage } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
+import { credentialFrom, googleClientId, googleErrorKey, googleText } from '../../lib/google-signin';
+import { GoogleSignInButton } from './GoogleSignInButton';
 
 export type AuthViewMode = 'signin' | 'signup' | 'otp' | 'forgot' | 'reset';
 
@@ -54,7 +56,7 @@ export const AUTH_COPY_BY_LOCALE: Record<'en' | 'bn', AuthTranslations> = {
     signInButton: 'Sign In to MECHWARE',
     signUpButton: 'Create Account & Send OTP',
     verifyOtpButton: 'Verify & Activate Session',
-    googleSignInButton: 'Continue with Google Workspace OIDC',
+    googleSignInButton: 'Continue with Google',
     forgotPasswordLink: 'Forgot password?',
     switchToSignUp: 'New to MECHWARE? Register factory buyer account',
     switchToSignIn: 'Already registered? Sign in',
@@ -80,7 +82,7 @@ export const AUTH_COPY_BY_LOCALE: Record<'en' | 'bn', AuthTranslations> = {
     signInButton: 'মেকওয়্যারে সাইন ইন করুন',
     signUpButton: 'অ্যাকাউন্ট তৈরি করুন ও ওটিপি পাঠান',
     verifyOtpButton: 'যাচাই করুন ও সেশন চালু করুন',
-    googleSignInButton: 'Google Workspace OIDC দিয়ে চালিয়ে যান',
+    googleSignInButton: 'Google দিয়ে চালিয়ে যান',
     forgotPasswordLink: 'পাসওয়ার্ড ভুলে গেছেন?',
     switchToSignUp: 'মেকওয়্যারে নতুন? ফ্যাক্টরি বায়ার অ্যাকাউন্ট খুলুন',
     switchToSignIn: 'ইতিমধ্যে অ্যাকাউন্ট আছে? সাইন ইন করুন',
@@ -349,12 +351,47 @@ export function AuthFlowSurface({
     }
   };
 
-  /** Google sign-in needs a configured OAuth client. Until then it is disabled instead of faking a session. */
-  const googleConfigured = Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID);
-  const handleGoogleOAuth = () => {
-    setErrorMessage(
-      t('Google sign-in is not configured for this environment.', 'এই পরিবেশে Google সাইন-ইন কনফিগার করা নেই।')
-    );
+  /**
+   * Google sign-in needs a configured OAuth client; without one the button stays disabled instead of faking a session.
+   * The ID token Google hands back goes only to our API (POST /auth/google) and is not kept, logged or shown.
+   */
+  const googleClient = googleClientId(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID);
+  const googleBusy = React.useRef(false);
+  const handleGoogleCredential = async (response: unknown) => {
+    if (googleBusy.current) return;
+    setErrorMessage(null);
+    setStatusMessage(null);
+    const credential = credentialFrom(response);
+    if (!credential) {
+      setErrorMessage(googleText('rejected', locale));
+      return;
+    }
+    googleBusy.current = true;
+    setSubmitting(true);
+    setStatusMessage(googleText('signingIn', locale));
+    try {
+      const res = await api.googleLogin(credential);
+      if (!res.data.accessToken) {
+        // The API never asks a Google sign-in for a second factor (it refuses such accounts), so this is unexpected.
+        setStatusMessage(null);
+        setErrorMessage(googleText('generic', locale));
+        return;
+      }
+      setStatusMessage(null);
+      completeAuthentication(res.data);
+    } catch (err) {
+      const key = googleErrorKey(err);
+      setStatusMessage(null);
+      if (key === 'passwordAndTotp') {
+        // Staff and other accounts with an authenticator: the password form is the way in, so point there.
+        setStatusMessage(googleText(key, locale));
+      } else {
+        setErrorMessage(googleText(key, locale));
+      }
+    } finally {
+      googleBusy.current = false;
+      setSubmitting(false);
+    }
   };
 
   // A full-page auth screen owns the page's level-one heading; inside a dialog it is a sub-heading.
@@ -473,15 +510,12 @@ export function AuthFlowSurface({
             {copy.signInButton}
           </button>
 
-          <button
-            type="button"
-            onClick={handleGoogleOAuth}
-            disabled={!googleConfigured}
-            title={googleConfigured ? undefined : t('Not configured', 'কনফিগার করা নেই')}
-            className="w-full rounded-md border border-border-strong bg-bg-elevated px-4 py-2 text-xs font-semibold text-fg-primary transition-colors hover:bg-bg-canvas disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {copy.googleSignInButton}
-          </button>
+          <GoogleSignInButton
+            clientId={googleClient}
+            locale={locale}
+            label={copy.googleSignInButton}
+            onCredential={handleGoogleCredential}
+          />
 
           <div className="pt-2 text-center">
             <button

@@ -34,7 +34,7 @@
     "signInButton": "Sign In to MECHWARE",
     "signUpButton": "Create Account & Send OTP",
     "verifyOtpButton": "Verify & Activate Session",
-    "googleSignInButton": "Continue with Google Workspace OIDC",
+    "googleSignInButton": "Continue with Google",
     "forgotPasswordLink": "Forgot password?",
     "switchToSignUp": "New to MECHWARE? Register factory buyer account",
     "switchToSignIn": "Already registered? Sign in",

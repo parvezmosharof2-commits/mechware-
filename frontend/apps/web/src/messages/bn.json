@@ -34,7 +34,7 @@
     "signInButton": "মেকওয়্যারে সাইন ইন করুন",
     "signUpButton": "অ্যাকাউন্ট তৈরি করুন ও ওটিপি পাঠান",
     "verifyOtpButton": "যাচাই করুন ও সেশন চালু করুন",
-    "googleSignInButton": "Google Workspace OIDC দিয়ে চালিয়ে যান",
+    "googleSignInButton": "Google দিয়ে চালিয়ে যান",
     "forgotPasswordLink": "পাসওয়ার্ড ভুলে গেছেন?",
     "switchToSignUp": "মেকওয়্যারে নতুন? ফ্যাক্টরি বায়ার অ্যাকাউন্ট খুলুন",
     "switchToSignIn": "ইতিমধ্যে অ্যাকাউন্ট আছে? সাইন ইন করুন",
