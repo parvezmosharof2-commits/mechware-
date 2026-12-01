@@ -219,7 +219,7 @@ const text = (loc) => loc.innerText();
   r.check('queue: our six versions are listed oldest first (the order they were sent)', JSON.stringify(mine) === JSON.stringify([q2, q3, q4, q5, q6, q7].map((q) => q.number)), JSON.stringify(mine));
   const rowOf = (q) => f.getByTestId('approval-row').filter({ hasText: q.number });
   r.check('queue: flags in words, who sent it, the wait, and "You can decide" for the over-authority quote',
-    (await text(rowOf(q2).getByTestId('approval-flags'))).includes("beyond the preparer's price authority") && (await text(rowOf(q2))).includes('Support One') && (await text(rowOf(q2).getByTestId('approval-wait'))).length > 0
+    (await text(rowOf(q2).getByTestId('approval-flags'))).includes("beyond the preparer's price authority") && (await text(rowOf(q2))).includes('Sara Support') && (await text(rowOf(q2).getByTestId('approval-wait'))).length > 0
     && (await rowOf(q2).getAttribute('data-can-approve')) === 'yes');
   r.check('queue: the below-floor quotes say "Not you" for Finance (no below-floor permission), with the reason; the line count is there',
     (await rowOf(q4).getAttribute('data-can-approve')) === 'no' && (await text(rowOf(q4).getByTestId('approval-can'))).includes('below-floor permission') && (await text(rowOf(q4).getByTestId('approval-flags'))).includes('below the margin floor'));

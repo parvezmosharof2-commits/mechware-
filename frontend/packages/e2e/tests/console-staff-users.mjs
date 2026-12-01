@@ -62,12 +62,13 @@ async function signIn(browser, person, width = 1280) {
   r.check('support: not allowed, no sidebar Staff users link', (await sup.getByRole('link', { name: 'Staff users' }).count()) === 0);
 
   const a = await signIn(browser, PEOPLE.admin);
-  await a.getByRole('link', { name: 'Staff users' }).click();
+  await a.getByRole('link', { name: 'Staff users', exact: true }).click();
   await a.waitForURL(`${WEB}/staff/users`);
   await a.getByTestId('users-table').waitFor();
   await a.getByLabel('Role').selectOption('support');
   await a.getByRole('button', { name: 'Apply filters' }).click();
   await a.waitForURL(/role=support/);
+  await a.waitForFunction(() => { const rows = [...document.querySelectorAll('[data-testid="user-row"]')]; return rows.length > 0 && rows.every((e) => e.textContent.includes('Support')); }, null, { timeout: 10000 }).catch(() => undefined);
   r.check('role filter is in the URL and every row is Support', (await a.getByTestId('user-row').allInnerTexts()).every((t) => t.includes('Support')));
   await axeCheck(a, '/staff/users');
 

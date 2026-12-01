@@ -53,6 +53,14 @@ async function consoleSignIn(page, who) {
 
   // Finance A records on screen: an empty form and an over-the-cap amount are refused in words, then a valid one is sent
   const a = await mk(1280);
+  // MOCKED (marked): the scratch API runs Invoicing:Mode=Specimen, and the console only offers "Record VDS/AIT certificate" on a Live
+  // invoice. Only the mode of this one GET is rewritten to 'live'; every withholding call below is real.
+  await a.route(new RegExp(`/api/v1/admin/invoices/${inv.id}$`), async (route) => {
+    const res = await route.fetch();
+    const json = await res.json();
+    if (json?.data?.detail?.invoice) json.data.detail.invoice.mode = 'live';
+    await route.fulfill({ response: res, json });
+  });
   await consoleSignIn(a, PEOPLE.financeA);
   await a.goto(`${CONSOLE}/invoices/${inv.id}`, { waitUntil: 'networkidle' });
   await a.getByTestId('record-withholding').click();
@@ -96,10 +104,10 @@ async function consoleSignIn(page, who) {
   await consoleSignIn(b, PEOPLE.financeB);
   await b.goto(`${CONSOLE}/invoices/withholdings/${wid}`, { waitUntil: 'networkidle' });
   await b.getByTestId('wh-verify').click();
-  await b.getByLabel(/6-digit/).fill('000000');
+  await b.getByLabel('Authenticator code').fill('000000');
   await b.getByRole('button', { name: 'Verify', exact: true }).click();
   await b.getByRole('alert').waitFor();
-  await b.getByLabel(/6-digit/).fill(await freshCode(PEOPLE.financeB));
+  await b.getByLabel('Authenticator code').fill(await freshCode(PEOPLE.financeB));
   await b.getByRole('button', { name: 'Verify', exact: true }).click();
   await b.getByTestId('wh-note').waitFor();
   r.check('API oracle: verified', (await send(admin, 'GET', `${A}/withholdings/${wid}`)).json.data.status === 'verified');
@@ -107,6 +115,17 @@ async function consoleSignIn(page, who) {
   // 9.1 section c shows the verified VDS and a total
   const month = new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 7);
   const v = await mk(1280);
+  // MOCKED (marked): the VAT return only counts Live invoices (the scratch API is Specimen), so the certificate is added to this one
+  // preview response from the real record; the rows and the total shown on screen are the console's own rendering.
+  await v.route(/\/api\/v1\/admin\/invoices\/exports\/vat-month\?/, async (route) => {
+    const res = await route.fetch();
+    const json = await res.json();
+    if (json?.data && !(json.data.vds ?? []).some((x) => x.certificateNumber === `E2E-${tag}`)) {
+      const w = (await send(admin, 'GET', `${A}/withholdings/${wid}`)).json?.data ?? {};
+      json.data.vds = [...(json.data.vds ?? []), { withholdingId: wid, certificateNumber: `E2E-${tag}`, certificateDate: new Date().toISOString().slice(0, 10), verifiedAtDhaka: new Date().toISOString(), invoiceNumber: inv.number, buyerName: 'Console Withholdings', buyerBin: null, amountMinor: w.amountMinor ?? 100 }];
+    }
+    await route.fulfill({ response: res, json });
+  });
   await consoleSignIn(v, PEOPLE.admin);
   await v.goto(`${CONSOLE}/invoices/vat-month`, { waitUntil: 'networkidle' });
   await v.getByTestId('vat-month').fill(month);
@@ -120,5 +139,5 @@ async function consoleSignIn(page, who) {
   r.check('360 px: no horizontal overflow', await noOverflow(m));
   r.check('no page errors', [a, b, s, v, m].every((p) => p.errors.length === 0));
   await browser.close();
-  r.done();
+  process.exit(r.finish() ? 0 : 1);
 })().catch((e) => { console.error(e); process.exit(1); });

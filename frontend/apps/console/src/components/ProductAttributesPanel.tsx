@@ -63,7 +63,7 @@ function ValueInput({ id, row, def, disabled, error, onChange }: { id: string; r
   );
 }
 
-function Editor({ productId, loaded, onSaved, onReload }: { productId: string; loaded: ProductAttributes; onSaved: () => void; onReload: () => void }) {
+function Editor({ productId, loaded, onSaved, onReload }: { productId: string; loaded: ProductAttributes; onSaved: (next: ProductAttributes) => void; onReload: () => void }) {
   const [saved, setSaved] = React.useState(loaded);
   const savedRows = React.useMemo(() => rowsFromAttributes(saved.attributes), [saved]);
   const [rows, setRows] = React.useState<AttributeRow[]>(savedRows);
@@ -98,7 +98,7 @@ function Editor({ productId, loaded, onSaved, onReload }: { productId: string; l
       setSaved(next);
       setRows(rowsFromAttributes(next.attributes));
       setDone(true);
-      onSaved();
+      onSaved(next);
     } catch (err) {
       const fields = problemFieldErrors(err);
       if (problemStatus(err) === 409) setStale(true);
@@ -148,9 +148,10 @@ function Editor({ productId, loaded, onSaved, onReload }: { productId: string; l
 /** Technical attributes of one product (`catalog.manage`, which the whole page already needs). Saving replaces the whole set. */
 export default function ProductAttributesPanel({ productId, onSaved, onReload }: { productId: string; onSaved: () => void; onReload: () => void }) {
   const [state, setState] = React.useState<{ data: ProductAttributes | null; error: unknown; loading: boolean }>({ data: null, error: null, loading: true });
+  const [epoch, setEpoch] = React.useState(0);
   const load = React.useCallback(() => {
     setState((s) => ({ ...s, error: null, loading: true }));
-    productAttributesApi.get(productId).then((data) => setState({ data, error: null, loading: false }), (error) => setState({ data: null, error, loading: false }));
+    productAttributesApi.get(productId).then((data) => { setState({ data, error: null, loading: false }); setEpoch((n) => n + 1); }, (error) => setState({ data: null, error, loading: false }));
   }, [productId]);
   React.useEffect(load, [load]);
   return (
@@ -165,7 +166,7 @@ export default function ProductAttributesPanel({ productId, onSaved, onReload }:
       ) : state.loading && !state.data ? (
         <div role="status"><span className="sr-only">Loading</span><Skeleton className="h-16 w-full" /></div>
       ) : state.data ? (
-        <Editor productId={productId} loaded={state.data} onSaved={onSaved} onReload={onReload} />
+        <Editor key={epoch} productId={productId} loaded={state.data} onSaved={(next) => { setState((s) => ({ ...s, data: next })); onSaved(); }} onReload={() => { load(); onReload(); }} />
       ) : null}
     </section>
   );

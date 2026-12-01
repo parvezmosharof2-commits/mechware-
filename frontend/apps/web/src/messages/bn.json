@@ -1605,7 +1605,7 @@
     "panelLabel": "বিজ্ঞপ্তি",
     "heading": "বিজ্ঞপ্তি",
     "bell": {
-      "label": "বিজ্ঞপ্তি, {count, plural, =0 {অপঠিত নেই} other {# টি অপঠিত}}"
+      "label": "বিজ্ঞপ্তি, {count, plural, =0 {অপঠিত নেই} other {{badge} টি অপঠিত}}"
     },
     "unreadMark": "অপঠিত:",
     "markAll": "সব পঠিত করুন",

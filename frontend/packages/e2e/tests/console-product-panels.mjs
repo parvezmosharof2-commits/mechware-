@@ -78,21 +78,23 @@ const pdf = (name) => ({ name, mimeType: 'application/pdf', buffer: Buffer.from(
   await panel.getByRole('button', { name: 'Save attributes' }).click();
   await panel.getByTestId('attributes-done').waitFor({ timeout: 30000 }).catch(async () => { console.log('save did not finish:', await panel.locator('[role=alert]').allInnerTexts()); throw new Error('attributes save failed'); });
   const afterSave = await attrApi();
-  r.check('[attributes] saved: the API holds both new attributes and the heading count follows', afterSave.attributes.length === base + 2 && afterSave.attributes.some((a) => a.code === numberDef.code) && afterSave.attributes.some((a) => a.code === textDef.code) && (await panel.getByRole('heading', { level: 2 }).innerText()).includes(`(${base + 2})`));
+  await panel.getByRole('heading', { level: 2 }).filter({ hasText: `(${afterSave.attributes.length})` }).waitFor({ timeout: 15000 }).catch(() => undefined); // the panel reloads after the save
+  r.check('[attributes] saved: the API holds both new attributes and the heading count follows', afterSave.attributes.length === base + 2 && afterSave.attributes.some((a) => a.code === numberDef.code) && afterSave.attributes.some((a) => a.code === textDef.code) && (await panel.getByRole('heading', { level: 2 }).innerText()).includes(`(${base + 2})`), `base=${base} api=${afterSave.attributes.length} heading=${await panel.getByRole('heading', { level: 2 }).innerText()}`);
   r.check('[attributes] "Unsaved changes" is gone after the save', (await panel.getByTestId('attributes-unsaved').count()) === 0);
 
   // stale: the set changes through the API, then the screen saves
   const server = await attrApi();
   await panel.getByRole('button', { name: /Remove attribute row/ }).last().click();
   // The API change keeps only the number attribute (value as sent above), so the screen's rows differ from the server's.
-  const staleBody = { expectedVersion: server.rowVersion, attributes: [{ code: numberDef.code, value }] };
+  const staleBody = { expectedVersion: server.rowVersion, attributes: [{ code: numberDef.code, value: numberDef.dataType.toLowerCase() === 'number' && numberDef.unit ? `${value} ${numberDef.unit}` : value }] };
   const forced = await A('PUT', `/api/v1/admin/products/${productId}/attributes`, staleBody);
+  console.log('INFO  forced PUT', forced.status, JSON.stringify(forced.json).slice(0, 900), 'server version', server.rowVersion);
   await panel.getByRole('button', { name: 'Save attributes' }).click();
-  await panel.getByTestId('attributes-stale').waitFor({ timeout: 30000 });
+  await panel.getByTestId('attributes-stale').waitFor({ timeout: 30000 }).catch(async () => { console.log('INFO  no stale notice; alerts:', await panel.locator('[role=alert],[role=status]').allInnerTexts()); throw new Error('stale notice missing'); });
   r.check('[attributes] a stale save is refused with a reload notice (the change through the API succeeded first)', forced.status === 200 && (await panel.getByTestId('attributes-stale').innerText()).includes('Someone else changed this product'), String(forced.status));
   await panel.getByTestId('attributes-stale').getByRole('button', { name: 'Reload' }).click();
   await page.waitForFunction(() => document.querySelectorAll('[data-testid="attribute-row"]').length === 1, null, { timeout: 30000 });
-  r.check('[attributes] reload shows the server state (the API change), no stale notice', (await panel.getByTestId('attribute-row').count()) === 1 && (await panel.getByTestId('attributes-stale').count()) === 0);
+  r.check('[attributes] reload shows the server state (the API change), no stale notice', (await panel.getByTestId('attribute-row').count()) === 1 && (await panel.getByTestId('attributes-stale').count()) === 0, `rows=${await panel.getByTestId('attribute-row').count()} stale=${await panel.getByTestId('attributes-stale').count()}`);
   await panel.getByRole('button', { name: /Remove attribute row/ }).last().click();
   await panel.getByRole('button', { name: 'Save attributes' }).click();
   await panel.getByTestId('attributes-done').waitFor({ timeout: 30000 });

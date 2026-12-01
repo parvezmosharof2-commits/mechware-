@@ -223,8 +223,8 @@ async function newPage(browser, width = 1280) {
   await stepUp.getByLabel('Authenticator code').fill(await freshCode(PEOPLE.finance));
   await stepUp.getByRole('button', { name: 'Approve', exact: true }).click();
   await fin.getByText(/^Approved version 1\./).waitFor();
-  await fin.getByTestId('history').filter({ hasText: 'Approved: Farid Finance' }).waitFor({ timeout: 15000 }).catch(() => undefined); // the page reloads after the notice
-  r.check('approved with a real step-up code: status Approved, who and when in the history', (await fin.getByTestId('status-badge').innerText()) === 'Approved' && (await fin.getByTestId('history').innerText()).includes('Approved: Farid Finance'));
+  await fin.getByTestId('history').filter({ hasText: 'Approved: Finance One' }).waitFor({ timeout: 15000 }).catch(() => undefined); // the page reloads after the notice
+  r.check('approved with a real step-up code: status Approved, who and when in the history', (await fin.getByTestId('status-badge').innerText()) === 'Approved' && (await fin.getByTestId('history').innerText()).includes('Approved: Finance One'), (await fin.getByTestId('history').innerText()).replace(/\s+/g, ' '));
   r.check('the page shows when the price applies', (await fin.getByTestId('effective-from').count()) === 1);
   r.check('no Approve button on an approved list; Withdraw is offered with its warning', (await fin.getByRole('button', { name: 'Approve', exact: true }).count()) === 0 && (await fin.getByText('New orders will no longer get this price; placed orders keep theirs.').first().isVisible()));
   const viaApi = await apiCall(t.admin2, 'GET', `/api/v1/admin/price-lists/${L1.id}`);
@@ -247,8 +247,8 @@ async function newPage(browser, width = 1280) {
   await dlg.getByLabel('Authenticator code').fill(await freshCode(PEOPLE.finance));
   await dlg.getByRole('button', { name: 'Withdraw', exact: true }).click();
   await fin.getByText(/^Withdrawn\. New orders no longer get this price\./).waitFor();
-  await fin.getByTestId('history').filter({ hasText: 'Withdrawn: Farid Finance' }).waitFor({ timeout: 15000 }).catch(() => undefined);
-  r.check('withdrawn: status, reason and who in the history', (await fin.getByTestId('status-badge').innerText()) === 'Withdrawn' && (await fin.getByTestId('history').innerText()).includes('Withdrawn: Farid Finance') && (await fin.getByTestId('history').innerText()).includes('Contract ended early (E2E)'));
+  await fin.getByTestId('history').filter({ hasText: 'Withdrawn: Finance One' }).waitFor({ timeout: 15000 }).catch(() => undefined);
+  r.check('withdrawn: status, reason and who in the history', (await fin.getByTestId('status-badge').innerText()) === 'Withdrawn' && (await fin.getByTestId('history').innerText()).includes('Withdrawn: Finance One') && (await fin.getByTestId('history').innerText()).includes('Contract ended early (E2E)'), (await fin.getByTestId('history').innerText()).replace(/\s+/g, ' '));
 
   // ---- reject L4 (no code)
   await fin.goto(`${WEB}/pricing/price-lists/${L4.id}`);

@@ -1605,7 +1605,7 @@
     "panelLabel": "Notifications",
     "heading": "Notifications",
     "bell": {
-      "label": "Notifications, {count, plural, =0 {none unread} one {1 unread} other {# unread}}"
+      "label": "Notifications, {count, plural, =0 {none unread} other {{badge} unread}}"
     },
     "unreadMark": "Unread:",
     "markAll": "Mark all read",

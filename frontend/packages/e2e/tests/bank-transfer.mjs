@@ -198,7 +198,7 @@ async function panelChecks(page, tag, lname, order, instr) {
   await b.getByTestId('transfer-notice').waitFor({ timeout: 30000 });
   const instrRej = (await call('GET', `/api/v1/orders/${toReject}/payment/bank-transfer`)).json.data;
   await rowOf(b, 'record-queue', numReject).waitFor({ timeout: 15000 }).catch(() => undefined);
-  r.check('[console] rejected: order is unpaid again and is back in the "waiting for a receipt" queue, gone from the verify queue', instrRej.status === 'awaiting_bank_transfer' && (await rowOf(b, 'record-queue', numReject).count()) === 1 && (await rowOf(b, 'verify-queue', numReject).count()) === 0, instrRej.status);
+  r.check('[console] rejected: order is unpaid again and shows "Last receipt rejected" in the record queue, gone from the verify queue', instrRej.status === 'awaiting_bank_transfer' && (await rowOf(b, 'record-queue', numReject).count()) === 1 && (await rowOf(b, 'record-queue', numReject).getByText('Last receipt rejected').count()) >= 1 && (await rowOf(b, 'verify-queue', numReject).count()) === 0, instrRej.status);
 
   r.check('[console] no page errors', errs.length === 0, errs.join(' | '));
   await cancelPlaced();

@@ -60,7 +60,7 @@ export function NotificationBell({ locale }: { locale: 'en' | 'bn' }) {
     );
   };
 
-  const text = badgeText(count);
+  const text = badgeText(count) && (count > 99 ? '99+' : new Intl.NumberFormat(locale === 'bn' ? 'bn-BD' : 'en').format(count));
   return (
     <div ref={root} className="relative">
       <button
@@ -68,7 +68,7 @@ export function NotificationBell({ locale }: { locale: 'en' | 'bn' }) {
         type="button"
         aria-expanded={open}
         aria-controls="notification-panel"
-        aria-label={t('bell.label', { count })}
+        aria-label={t('bell.label', { count, badge: text })}
         onClick={() => setOpen((v) => !v)}
         className="relative inline-flex h-10 w-10 items-center justify-center rounded-md border border-surface-border text-text hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >

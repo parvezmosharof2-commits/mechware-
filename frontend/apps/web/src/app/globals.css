@@ -14,9 +14,9 @@
   --text-subtle: #5B6B7F;
   --primary: #002060;
   --primary-fg: #FFFFFF;
-  --accent: #CC4A00;
+  --accent: #B93E00;
   --accent-fg: #FFFFFF;
-  --accent-hover: #B93E00;
+  --accent-hover: #9E3500;
   --brand-navy: #002060;
   --brand-blue: #215968;
   --deal: #C62828;
@@ -28,7 +28,7 @@
   --status-online: #0F7B4F;
   --status-pending: #A15C00;
   --status-fault: #C62828;
-  --focus-ring: #CC4A00;
+  --focus-ring: #B93E00;
 }
 
 .light {

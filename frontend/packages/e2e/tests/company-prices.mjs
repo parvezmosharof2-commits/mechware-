@@ -117,16 +117,16 @@ const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth > 
   const listId = created.json.data?.id;
   const entries = await apiCall(admin2, 'PUT', `/api/v1/admin/price-lists/${listId}/entries`, {
     entries: [
-      { variantId: vA.id, minQty: 1, unitPriceMinor: CONTRACT_A1 },
-      { variantId: vA.id, minQty: 10, unitPriceMinor: CONTRACT_A10 },
-      { variantId: vB.id, minQty: 1, unitPriceMinor: CONTRACT_B1 }
+      { variantId: vA.id, minQty: 1, unitPriceMinor: CONTRACT_A1, belowFloorReason: 'Agreed contract price for the E2E' },
+      { variantId: vA.id, minQty: 10, unitPriceMinor: CONTRACT_A10, belowFloorReason: 'Agreed contract price for the E2E' },
+      { variantId: vB.id, minQty: 1, unitPriceMinor: CONTRACT_B1, belowFloorReason: 'Agreed contract price for the E2E' }
     ]
   });
   const submitted = await apiCall(admin2, 'POST', `/api/v1/admin/price-lists/${listId}/submit`);
   const hash = submitted.json.data?.contentHash;
-  const approved = await stepUp(admin, ADMIN, 'POST', `/api/v1/admin/price-lists/${listId}/approve`, { expectedContentHash: hash, acknowledgedBelowFloorEntryIds: [] });
+  const approved = await stepUp(admin, ADMIN, 'POST', `/api/v1/admin/price-lists/${listId}/approve`, { expectedContentHash: hash, acknowledgedBelowFloorEntryIds: (submitted.json.data?.entries ?? []).map((e) => e.id) });
   r.check('setup: list created, submitted by one admin and approved by another with a real step-up code',
-    created.status === 201 && entries.status === 200 && submitted.status === 200 && approved.status === 200, `${created.status}/${entries.status}/${submitted.status}/${approved.status} ${approved.status === 200 ? '' : JSON.stringify(approved.json).slice(0, 200)}`);
+    created.status === 201 && entries.status === 200 && submitted.status === 200 && approved.status === 200, `${created.status}/${entries.status}/${submitted.status}/${approved.status} ${submitted.status === 200 && approved.status === 200 ? '' : JSON.stringify(submitted.status === 200 ? approved.json : submitted.json).slice(0, 300)}`);
   const effective = Date.parse(approved.json.data?.effectiveFromUtc ?? '') || Date.now() + 61_000;
   while (Date.now() < effective + 1500) await sleep(1000);
   const direct = await bcall('GET', `/api/v1/companies/${companyId}/prices?items=${vA.id}:1`);

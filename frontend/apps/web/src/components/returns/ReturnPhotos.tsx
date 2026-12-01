@@ -66,7 +66,7 @@ export function ReturnPhotos({ returnId, orderNumber, status }: { returnId: stri
       {failure && <ReturnAlert>{t(`error.${failure}`)}</ReturnAlert>}
       {canAdd && (
         <div className="space-y-1">
-          <input ref={input} type="file" accept={RETURN_PHOTO_ACCEPT} onChange={(e) => void pick(e)} className="sr-only" id="return-photo-input" data-testid="photo-input" disabled={progress !== null || photos.length >= RETURN_PHOTO_MAX} />
+          <input ref={input} type="file" accept={RETURN_PHOTO_ACCEPT} onChange={(e) => void pick(e)} className="sr-only" id="return-photo-input" aria-label={t('add')} data-testid="photo-input" disabled={progress !== null || photos.length >= RETURN_PHOTO_MAX} />
           <Button type="button" variant="outline" onClick={() => input.current?.click()} disabled={progress !== null || photos.length >= RETURN_PHOTO_MAX}>{t('add')}</Button>
           <p className="text-xs text-text-muted">{t('help', { max: RETURN_PHOTO_MAX })}</p>
           {progress !== null && <progress className="block h-2 w-full" max={1} value={progress} aria-label={t('uploading')} data-testid="photo-progress" />}
