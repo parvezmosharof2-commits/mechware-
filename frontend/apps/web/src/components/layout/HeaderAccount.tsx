@@ -27,7 +27,7 @@ function SignInButton({ locale, hidden }: { locale: 'en' | 'bn'; hidden?: boolea
       onClick={() => window.location.assign(signInUrl(locale))}
       className={`rounded-md bg-brand-primary px-4 py-2 text-xs font-semibold text-fg-on-accent transition-colors hover:bg-brand-primary-hover${hidden ? ' invisible' : ''}`}
     >
-      {locale === 'bn' ? 'সাইন ইন / নিবন্ধন' : 'Sign In / Register'}
+      {locale === 'bn' ? 'সাইন ইন' : 'Sign in'}
     </button>
   );
 }

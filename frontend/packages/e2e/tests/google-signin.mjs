@@ -1,4 +1,4 @@
-// A1 "Continue with Google" on the full-page sign-in (/auth/login), EN and BN, each at 1280 px and 360 px.
+// A1 "Sign in with Google" on the full-page sign-in (/auth/login), EN and BN, each at 1280 px and 360 px.
 // Real Google cannot be reached from a test: Google's script (accounts.google.com/gsi/client) is replaced by a STUB through
 // page.route, whose fake google.accounts.id renders a button that hands the page a FAKE credential. POST /api/v1/auth/google
 // is MOCKED too (success, GOOGLE_ACCOUNT_MISMATCH, network failure), so no database and no real Google account is involved.
@@ -26,7 +26,7 @@ const MSG = {
   en: JSON.parse(readFileSync(resolve(here, '../../../apps/web/src/messages/en.json'), 'utf8')),
   bn: JSON.parse(readFileSync(resolve(here, '../../../apps/web/src/messages/bn.json'), 'utf8'))
 };
-const GSI = 'https://accounts.google.com/gsi/client';
+const GSI = 'https://accounts.google.com/gsi/client**';
 const FAKE_CREDENTIAL = 'fakeheader.fakepayload-e2e.fakesignature';
 const FAKE_USER = { id: '00000000-0000-0000-0000-0000000000e2', email: 'google.e2e@example.com', phone: null, fullName: 'Google E2E Buyer', roles: ['buyer'], permissions: [], locale: 'en', twoFactorEnabled: false, sellerId: null };
 
@@ -38,7 +38,7 @@ window.google = { accounts: { id: {
     window.__gsi.renders.push(o);
     var b = document.createElement('button');
     b.type = 'button';
-    b.textContent = o.locale === 'bn' ? 'Google দিয়ে চালিয়ে যান' : 'Continue with Google';
+    b.textContent = o.locale === 'bn' ? 'Google দিয়ে সাইন ইন' : 'Sign in with Google';
     b.setAttribute('data-fake-gsi', '1');
     b.style.cssText = 'min-height:44px;width:' + o.width + 'px;max-width:100%;border:1px solid #747775;border-radius:4px;background:#fff;color:#1f1f1f;font:500 14px sans-serif';
     b.onclick = function () { window.__gsi.init.callback({ credential: '${FAKE_CREDENTIAL}', select_by: 'btn' }); };
@@ -117,12 +117,12 @@ const credentialKept = (page) => page.evaluate((c) => {
       const res = await page.goto(loginUrl, { waitUntil: 'networkidle', timeout: 120000 });
       const csp = res.headers()['content-security-policy'] ?? '';
       r.check(`[${tag}] CSP allows only Google's /gsi/ paths`, /script-src[^;]*https:\/\/accounts\.google\.com\/gsi\/client/.test(csp) && /frame-src https:\/\/accounts\.google\.com\/gsi\/(;|$)/.test(csp) && /connect-src[^;]*https:\/\/accounts\.google\.com\/gsi\//.test(csp) && !/https:\/\/accounts\.google\.com(?!\/gsi\/)/.test(csp), csp.slice(0, 300));
-      r.check(`[${tag}] label is "${label}" (no "Workspace OIDC")`, !/Workspace|OIDC/.test(label) && label.normalize('NFC') === (lname === 'bn' ? 'Google দিয়ে চালিয়ে যান' : 'Continue with Google').normalize('NFC'));
+      r.check(`[${tag}] label is "${label}" (no "Workspace OIDC")`, !/Workspace|OIDC/.test(label) && label.normalize('NFC') === (lname === 'bn' ? 'Google দিয়ে সাইন ইন' : 'Sign in with Google').normalize('NFC'));
       const fake = page.locator('[data-fake-gsi]');
       await fake.waitFor({ timeout: 30000 });
       const init = await page.evaluate(() => ({ ...window.__gsi.init, callback: typeof window.__gsi.init.callback, renders: window.__gsi.renders }));
       r.check(`[${tag}] Google script loaded once and initialised with the configured client id, popup, no auto-select`, seen.gsiLoads === 1 && /\.apps\.googleusercontent\.com$/.test(init.client_id) && init.ux_mode === 'popup' && init.auto_select === false && init.callback === 'function', JSON.stringify(init).slice(0, 200));
-      r.check(`[${tag}] Google button asked for "continue with" in ${lname}, width within 200-400 px`, init.renders.length >= 1 && init.renders.at(-1).text === 'continue_with' && init.renders.at(-1).locale === lname && init.renders.at(-1).width >= 200 && init.renders.at(-1).width <= 400, JSON.stringify(init.renders.at(-1)));
+      r.check(`[${tag}] Google button asked for "sign in with" in ${lname}, width within 200-400 px`, init.renders.length >= 1 && init.renders.at(-1).text === 'signin_with' && init.renders.at(-1).locale === lname && init.renders.at(-1).width >= 200 && init.renders.at(-1).width <= 400, JSON.stringify(init.renders.at(-1)));
       r.check(`[${tag}] no horizontal overflow`, await noOverflow(page));
       await axeCheck(page, `${tag} sign-in with Google button`);
 

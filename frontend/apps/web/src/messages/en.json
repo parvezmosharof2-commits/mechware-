@@ -1,11 +1,11 @@
 {
   "Common": {
     "brandName": "MECHWARE",
-    "tagline": "YOUR GATEWAY TO INDUSTRY 4.0",
-    "subtitle": "Technology for Smarter Systems | Made in Bangladesh Machinery",
-    "exploreCatalog": "Explore Industrial Machinery",
-    "requestQuote": "Request Engineering Quote",
-    "systemHealthy": "All Systems Operational"
+    "tagline": "Industrial parts, priced in taka",
+    "subtitle": "Drives, PLCs, motors and sensors for factories in Bangladesh",
+    "exploreCatalog": "Browse parts",
+    "requestQuote": "Ask for a quote",
+    "systemHealthy": "Everything is working"
   },
   "Navigation": {
     "home": "Home",
@@ -16,36 +16,36 @@
     "sellOnMechWare": "Sell on MECHWARE"
   },
   "Auth": {
-    "signInTitle": "Procurement & Engineer Sign In",
-    "signInSubtitle": "Access verified BDT industrial pricing, RFQ quotes, and factory order tracking.",
-    "signUpTitle": "Register Industrial Buyer Account",
-    "signUpSubtitle": "Create your enterprise MECHWARE account with Bangladesh mobile OTP verification.",
-    "otpTitle": "Verify 6-Digit Security Code",
-    "otpSubtitle": "Enter the passcode sent to your registered Bangladesh phone or email.",
-    "forgotTitle": "Reset Account Password",
-    "forgotSubtitle": "We will send a bound 6-digit recovery code to your verified email or mobile.",
-    "emailOrPhoneLabel": "Corporate Email or BD Phone (+880)",
-    "emailLabel": "Corporate Email Address",
-    "phoneLabel": "Bangladesh Mobile Number (+8801XXXXXXXXX)",
-    "fullNameLabel": "Full Name / Engineer Designation",
-    "passwordLabel": "Security Password",
-    "totpCodeLabel": "6-Digit Authenticator (TOTP) or Recovery Code",
-    "otpCodeLabel": "6-Digit OTP Verification Code",
-    "signInButton": "Sign In to MECHWARE",
-    "signUpButton": "Create Account & Send OTP",
-    "verifyOtpButton": "Verify & Activate Session",
-    "googleSignInButton": "Continue with Google",
+    "signInTitle": "Sign in",
+    "signInSubtitle": "See your orders, quotes and saved addresses.",
+    "signUpTitle": "Create an account",
+    "signUpSubtitle": "We will send a code to your phone or email to confirm it is you.",
+    "otpTitle": "Enter the code",
+    "otpSubtitle": "We sent a 6-digit code to your phone or email.",
+    "forgotTitle": "Reset your password",
+    "forgotSubtitle": "Enter your email or phone and we will send you a 6-digit code.",
+    "emailOrPhoneLabel": "Email or phone",
+    "emailLabel": "Email",
+    "phoneLabel": "Mobile number (+8801XXXXXXXXX)",
+    "fullNameLabel": "Your name",
+    "passwordLabel": "Password",
+    "totpCodeLabel": "Authenticator code or recovery code",
+    "otpCodeLabel": "6-digit code",
+    "signInButton": "Sign in",
+    "signUpButton": "Create account and send code",
+    "verifyOtpButton": "Confirm code",
+    "googleSignInButton": "Sign in with Google",
     "forgotPasswordLink": "Forgot password?",
-    "switchToSignUp": "New to MECHWARE? Register factory buyer account",
-    "switchToSignIn": "Already registered? Sign in",
-    "inMemoryTokenNotice": "Zero-Storage Security: Access JWT lives strictly in memory (15m TTL); Refresh Token is isolated in an httpOnly, Secure, SameSite=Lax cookie.",
-    "addressBookTitle": "Bangladesh Industrial Delivery Addresses",
+    "switchToSignUp": "New here? Create an account",
+    "switchToSignIn": "Already have an account? Sign in",
+    "inMemoryTokenNotice": "You stay signed in until you sign out or close this tab.",
+    "addressBookTitle": "Saved addresses",
     "divisionLabel": "Division",
     "districtLabel": "District",
-    "upazilaLabel": "Upazila / EPZ Industrial Zone",
-    "gdprExportButton": "Export Personal Data (GDPR JSON)",
-    "gdprDeleteButton": "Anonymize & Delete Account",
-    "signOutButton": "Revoke Session & Sign Out"
+    "upazilaLabel": "Upazila",
+    "gdprExportButton": "Download my data",
+    "gdprDeleteButton": "Delete my account",
+    "signOutButton": "Sign out"
   },
   "Company": {
     "title": "Company account",
@@ -425,7 +425,7 @@
     "metaTitle": "MECHWARE | Industrial automation parts for Bangladesh",
     "metaDescription": "Search drives, PLCs, motors, sensors and switchgear by part number or brand. Prices in BDT, built for engineers and procurement teams in Bangladesh.",
     "heroTitle": "Industrial parts, found by part number",
-    "heroSubtitle": "Drives, PLCs, motors, sensors and switchgear from trusted brands, priced in BDT for Bangladesh.",
+    "heroSubtitle": "Drives, PLCs, motors, sensors and switchgear from brands you know. Prices in BDT.",
     "searchLabel": "Search by part number, brand or product",
     "searchPlaceholder": "Search by part number, brand or product",
     "searchButton": "Search",
@@ -435,24 +435,24 @@
     "brandsTitle": "Brands",
     "bestSellersTitle": "Best sellers",
     "viewAll": "View all",
-    "whyTitle": "Built for engineers and procurement",
+    "whyTitle": "Made for engineers and buyers",
     "comingSoon": "Coming soon",
     "value": {
       "search": {
-        "title": "Part-number search",
-        "body": "Find an exact manufacturer part number, or a close match, in one search."
+        "title": "Search by part number",
+        "body": "Type a manufacturer part number and get the exact part, or the closest match."
       },
       "company": {
         "title": "Company accounts",
-        "body": "Add your team, sites and cost centres, with approval rules for purchases."
+        "body": "Add your team, sites and cost centres, and set approval rules for purchases."
       },
       "quotes": {
         "title": "Quotes (RFQ)",
-        "body": "Request a quote for larger or repeat orders and get a priced response."
+        "body": "Need a bigger or repeat order? Ask for a quote and we reply with prices."
       },
       "credit": {
         "title": "Credit terms and VAT invoices",
-        "body": "Credit terms for approved companies and VAT invoices for your accounts team."
+        "body": "Credit terms for approved companies, and VAT invoices for your accounts team."
       }
     }
   },
@@ -592,7 +592,7 @@
     "err_budget": "This order would take the cost centre over its monthly budget and no approval rule covers it.",
     "err_costCentre": "You are not assigned to this cost centre. Choose another.",
     "err_companyNotVerified": "This company has not been verified by MECHWARE yet.",
-    "err_accountNotVerified": "Verify your e-mail address or phone number before placing an order.",
+    "err_accountNotVerified": "Verify your email address or phone number before placing an order.",
     "err_tooManyUnpaid": "You have too many unpaid orders. Pay or cancel one first.",
     "err_coupon": "A coupon on this order is not valid.",
     "err_invalid": "Some order details are not valid.",
@@ -1022,7 +1022,7 @@
     "language": "Language",
     "cart": "Cart",
     "cartItems": "{count, plural, one {Cart, # item} other {Cart, # items}}",
-    "footerTagline": "Industrial automation parts for engineers and procurement teams in Bangladesh.",
+    "footerTagline": "Industrial automation parts for factories in Bangladesh.",
     "legalNav": "Legal",
     "legalHeading": "Legal",
     "legal": {
@@ -1039,7 +1039,7 @@
     "helpCentre": "Help centre",
     "browseParts": "Browse all parts",
     "contactHeading": "Contact",
-    "contactPlaceholder": "Contact details coming soon.",
+    "contactPlaceholder": "Contact details are coming soon.",
     "copyright": "© {year} MECHWARE. All rights reserved.",
     "searchLabelHeader": "Search MECHWARE",
     "quickOrder": "Quick order"
@@ -1056,7 +1056,7 @@
     "intro": "Short answers to common questions. Some features are still being built; they are marked \"Coming soon\".",
     "comingSoon": "Coming soon",
     "contactTitle": "Contact us",
-    "contactPlaceholder": "Contact details coming soon.",
+    "contactPlaceholder": "Contact details are coming soon.",
     "groups": [
       {
         "id": "search",
@@ -1413,7 +1413,7 @@
     "loadError": "We could not load the quotes. Please try again.",
     "retry": "Try again",
     "notFoundTitle": "We could not find this quote",
-    "notFoundBody": "It may belong to another company, may not have been sent to you, or the link may be wrong. Check your e-mail or your list of quotes.",
+    "notFoundBody": "It may belong to another company, may not have been sent to you, or the link may be wrong. Check your email or your list of quotes.",
     "filter": "Show",
     "filterAll": "All quotes",
     "status_sent": "Open",

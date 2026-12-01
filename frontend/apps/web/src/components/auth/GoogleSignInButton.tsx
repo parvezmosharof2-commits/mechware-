@@ -33,7 +33,7 @@ let activeHandler: ((response: unknown) => void) | null = null;
  * Loads Google's script once, only when the sign-in screen asks for it. A script added from our own (nonced) code is
  * trusted under the CSP's 'strict-dynamic'; nothing else from Google can run.
  */
-function loadGsi(): Promise<GsiId> {
+function loadGsi(locale: 'en' | 'bn'): Promise<GsiId> {
   const ready = () => window.google?.accounts?.id;
   const existing = ready();
   if (existing) return Promise.resolve(existing);
@@ -47,7 +47,7 @@ function loadGsi(): Promise<GsiId> {
       reject(new Error('Google sign-in script did not load'));
     };
     const timer = window.setTimeout(fail, LOAD_TIMEOUT_MS);
-    script.src = GSI_SCRIPT_SRC;
+    script.src = `${GSI_SCRIPT_SRC}?hl=${locale}`; // hl: the language of Google's own button and popup
     script.async = true;
     script.onload = () => {
       window.clearTimeout(timer);
@@ -83,12 +83,13 @@ export function GoogleSignInButton({ clientId, locale, label, onCredential }: Go
   }, [onCredential]);
   const failedId = React.useId();
 
+  const pageLocale = React.useRef(locale); // only the first load picks the script language; a language switch is a new page
   React.useEffect(() => {
     if (!clientId) return;
     let cancelled = false;
     const handler = (response: unknown) => onCredentialRef.current(response);
     activeHandler = handler;
-    loadGsi().then(
+    loadGsi(pageLocale.current).then(
       (gsi) => {
         if (cancelled) return;
         if (initializedFor !== clientId) {
@@ -124,7 +125,7 @@ export function GoogleSignInButton({ clientId, locale, label, onCredential }: Go
       type: 'standard',
       theme: 'outline',
       size: 'large',
-      text: 'continue_with',
+      text: 'signin_with',
       shape: 'rectangular',
       logo_alignment: 'left',
       width: gsiButtonWidth(boxRef.current?.clientWidth ?? 0),

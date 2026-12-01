@@ -46,51 +46,51 @@ export function credentialFrom(response: unknown): string | null {
 
 export const GOOGLE_TEXT = {
   notConfigured: { en: 'Not configured', bn: 'কনফিগার করা নেই' },
-  loading: { en: 'Loading Google sign-in…', bn: 'Google সাইন-ইন লোড হচ্ছে…' },
+  loading: { en: 'Loading Google sign-in…', bn: 'Google সাইন ইন লোড হচ্ছে…' },
   scriptFailed: {
-    en: 'Google sign-in could not load. Check your connection, or sign in with your password.',
-    bn: 'Google সাইন-ইন লোড হয়নি। ইন্টারনেট সংযোগ দেখুন, অথবা পাসওয়ার্ড দিয়ে সাইন ইন করুন।'
+    en: 'Google sign-in did not load. Check your internet, or sign in with your password.',
+    bn: 'Google সাইন ইন লোড হয়নি। ইন্টারনেট ঠিক আছে কিনা দেখুন, অথবা পাসওয়ার্ড দিয়ে সাইন ইন করুন।'
   },
   signingIn: { en: 'Signing you in with Google…', bn: 'Google দিয়ে সাইন ইন করা হচ্ছে…' },
   disabled: {
-    en: 'Google sign-in is not available right now. Please sign in with your password.',
-    bn: 'এই মুহূর্তে Google সাইন-ইন চালু নেই। অনুগ্রহ করে পাসওয়ার্ড দিয়ে সাইন ইন করুন।'
+    en: 'Google sign-in is not working right now. Sign in with your password instead.',
+    bn: 'এখন Google দিয়ে সাইন ইন করা যাচ্ছে না। পাসওয়ার্ড দিয়ে সাইন ইন করুন।'
   },
   mismatch: {
-    en: 'This e-mail is already linked to a different Google account. Sign in with your password or with that Google account.',
-    bn: 'এই ইমেইলটি অন্য একটি Google অ্যাকাউন্টের সাথে যুক্ত। পাসওয়ার্ড দিয়ে বা সেই Google অ্যাকাউন্ট দিয়ে সাইন ইন করুন।'
+    en: 'This email is already linked to another Google account. Sign in with your password, or with that Google account.',
+    bn: 'এই ইমেইল অন্য একটি Google অ্যাকাউন্টের সাথে যুক্ত। পাসওয়ার্ড দিয়ে, অথবা সেই Google অ্যাকাউন্ট দিয়ে সাইন ইন করুন।'
   },
   inProgress: {
-    en: 'Your account is still being set up. Please wait a moment and try again.',
-    bn: 'আপনার অ্যাকাউন্ট এখনও তৈরি হচ্ছে। একটু অপেক্ষা করে আবার চেষ্টা করুন।'
+    en: 'We are still setting up your account. Wait a moment and try again.',
+    bn: 'আপনার অ্যাকাউন্ট এখনও তৈরি হচ্ছে। একটু পরে আবার চেষ্টা করুন।'
   },
   passwordAndTotp: {
-    en: 'This account signs in with its password and authenticator code, not with Google.',
-    bn: 'এই অ্যাকাউন্টে Google নয়, পাসওয়ার্ড ও অথেন্টিকেটর কোড দিয়ে সাইন ইন করতে হয়।'
+    en: 'This account uses a password and an authenticator code, not Google.',
+    bn: 'এই অ্যাকাউন্টে Google নয়, পাসওয়ার্ড আর অথেন্টিকেটর কোড দিয়ে সাইন ইন করতে হয়।'
   },
   emailNotVerified: {
-    en: 'An account with this e-mail exists but its e-mail is not verified yet. Sign in with your password and verify your e-mail first.',
-    bn: 'এই ইমেইলে একটি অ্যাকাউন্ট আছে, কিন্তু ইমেইলটি এখনও যাচাই হয়নি। আগে পাসওয়ার্ড দিয়ে সাইন ইন করে ইমেইল যাচাই করুন।'
+    en: 'There is an account with this email, but the email is not confirmed yet. Sign in with your password and confirm it first.',
+    bn: 'এই ইমেইলে একটি অ্যাকাউন্ট আছে, কিন্তু ইমেইলটি এখনও নিশ্চিত করা হয়নি। আগে পাসওয়ার্ড দিয়ে সাইন ইন করে ইমেইল নিশ্চিত করুন।'
   },
   accountDisabled: {
-    en: 'This account is not active. Please contact MECHWARE support.',
-    bn: 'এই অ্যাকাউন্টটি সক্রিয় নেই। অনুগ্রহ করে মেকওয়্যার সাপোর্টে যোগাযোগ করুন।'
+    en: 'This account is switched off. Contact MECHWARE support.',
+    bn: 'এই অ্যাকাউন্টটি বন্ধ আছে। মেকওয়্যার সাপোর্টের সাথে কথা বলুন।'
   },
   rejected: {
-    en: 'Google sign-in did not work. Please try again, or sign in with your password.',
-    bn: 'Google সাইন-ইন সফল হয়নি। আবার চেষ্টা করুন, অথবা পাসওয়ার্ড দিয়ে সাইন ইন করুন।'
+    en: 'Google sign-in did not work. Try again, or sign in with your password.',
+    bn: 'Google দিয়ে সাইন ইন হয়নি। আবার চেষ্টা করুন, অথবা পাসওয়ার্ড দিয়ে সাইন ইন করুন।'
   },
   tooMany: {
-    en: 'Too many sign-in attempts. Please wait a minute and try again.',
-    bn: 'অনেকবার সাইন-ইনের চেষ্টা হয়েছে। এক মিনিট অপেক্ষা করে আবার চেষ্টা করুন।'
+    en: 'Too many tries. Wait a minute and try again.',
+    bn: 'অনেকবার চেষ্টা করা হয়েছে। এক মিনিট পর আবার চেষ্টা করুন।'
   },
   network: {
-    en: 'Could not reach MECHWARE. Check your connection and try again.',
-    bn: 'মেকওয়্যারের সাথে সংযোগ করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।'
+    en: 'Could not reach MECHWARE. Check your internet and try again.',
+    bn: 'মেকওয়্যারের সাথে যোগাযোগ করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।'
   },
   generic: {
-    en: 'Something went wrong with Google sign-in. Please try again.',
-    bn: 'Google সাইন-ইনে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।'
+    en: 'Something went wrong with Google sign-in. Try again.',
+    bn: 'Google দিয়ে সাইন ইন করতে গিয়ে কিছু একটা গোলমাল হয়েছে। আবার চেষ্টা করুন।'
   }
 } satisfies Record<string, Text>;
 

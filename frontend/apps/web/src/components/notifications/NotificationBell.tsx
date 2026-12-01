@@ -39,11 +39,11 @@ export function NotificationBell({ locale }: { locale: 'en' | 'bn' }) {
     if (!open) return;
     setFailed(false);
     notificationsApi.list(false, 1).then((p) => setItems(p.items.slice(0, BELL_ITEMS)), () => setFailed(true));
-    const away = (e: MouseEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
+    const away = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); button.current?.focus(); } };
-    document.addEventListener('mousedown', away);
+    document.addEventListener('pointerdown', away);
     document.addEventListener('keydown', esc);
-    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
+    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
   }, [open]);
 
   const opened = (n: BuyerNotification) => {
