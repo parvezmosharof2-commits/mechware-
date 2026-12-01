@@ -12,7 +12,7 @@ import { useAuth } from '../lib/auth';
 import { useResource } from '../lib/useResource';
 import { ConsoleShell } from './ConsoleShell';
 import { BasicsPanel, LifecyclePanel, SECTION, SaveBar, VariantCommercial, useSaver } from './ProductPanels';
-import { NoAccess } from './ShippingZonesView';
+import { NoAccess } from './NoAccess';
 
 const ProductDocumentsPanel = React.lazy(() => import('./ProductDocumentsPanel'));
 const ProductAttributesPanel = React.lazy(() => import('./ProductAttributesPanel'));

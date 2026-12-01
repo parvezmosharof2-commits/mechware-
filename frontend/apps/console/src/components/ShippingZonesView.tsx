@@ -9,13 +9,8 @@ import { useAuth } from '../lib/auth';
 import { useResource } from '../lib/useResource';
 import { ConsoleShell } from './ConsoleShell';
 
-export function NoAccess({ permission }: { permission: string }) {
-  return (
-    <p role="alert" className="rounded-md border border-surface-border bg-surface p-4 text-sm text-text-muted">
-      Your role does not allow this action ({permission}).
-    </p>
-  );
-}
+import { NoAccess } from './NoAccess';
+export { NoAccess };
 
 export function LoadFailure({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const f = shippingError(error);
