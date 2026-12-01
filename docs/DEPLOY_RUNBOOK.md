@@ -228,7 +228,7 @@ What **you** must fill in (each is explained in the file):
 | `EMAIL_FROM_ADDRESS` | the sender buyers see, e.g. `noreply@<domain>` |
 | `SALES_INBOX_EMAIL` | the mailbox that gets "RFQ received / accepted / rejected / expired" |
 | `BOOTSTRAP_ADMIN_EMAIL`, `_FULL_NAME`, `_PASSWORD`, `_TOTP_SECRET` | your first admin account (step 12) |
-| `INVOICING_MODE` | keep `Off` until the BIN and the facts below are known (decision O1) |
+| `INVOICING_MODE` | `Live` (owner decision 2026-12-02): fill the BIN and every fact below first, or the API and Worker refuse to start |
 | `INVOICING_BIN`, `INVOICING_REGISTERED_ADDRESS_EN/_BN`, legal names, responsible person | for Mushak-6.3 invoices (`Live` only) |
 | `BANK_*` | the bank block on invoices (from your `INVOICE.docx`) |
 | `SIGNATORY_NAME`, `SIGNATORY_DESIGNATION` | who signs the invoice PDF |
