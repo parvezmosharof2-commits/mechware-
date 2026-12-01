@@ -5,10 +5,10 @@ export function BrandLockup({ size = 'md', priority = false }: { size?: 'md' | '
   const lg = size === 'lg';
   return (
     <span className="flex items-center gap-2">
-      <Image src="/brand/mechware-logo.svg" alt="" width={lg ? 76 : 82} height={lg ? 48 : 52} unoptimized priority={priority} className={lg ? 'h-12 w-auto' : 'h-[52px] w-auto'} />
+      <Image src="/brand/mechware-logo.svg" alt="" width={lg ? 76 : 63} height={lg ? 48 : 40} unoptimized priority={priority} className={lg ? 'h-12 w-auto' : 'h-10 w-auto'} />
       <span className="flex flex-col leading-none" style={{ fontFamily: '"Times New Roman", Times, serif' }}>
-        <span className="font-bold tracking-[0.08em] text-xl text-[#0B2545]">MECHWARE</span>
-        <span aria-hidden="true" className={`mt-1 whitespace-nowrap font-bold uppercase tracking-[0.14em] text-[#1F6F78] ${lg ? 'text-[9px]' : 'hidden text-[9px] sm:block'}`}>Your gateway to Industry 4.0</span>
+        <span className={`font-bold tracking-[0.08em] text-[#0B2545] ${lg ? 'text-xl' : 'text-lg'}`}>MECHWARE</span>
+        <span aria-hidden="true" className={`mt-0.5 whitespace-nowrap font-bold uppercase tracking-[0.14em] text-[#1F6F78] ${lg ? 'text-[9px]' : 'hidden text-[8px] sm:block'}`}>Your gateway to Industry 4.0</span>
       </span>
     </span>
   );

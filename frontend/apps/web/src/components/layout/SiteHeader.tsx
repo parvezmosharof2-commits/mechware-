@@ -51,7 +51,7 @@ export async function SiteHeader() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg">
         {t('skipToContent')}
       </a>
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-1.5">
         <Link prefetch={false} href={prefix || '/'} className="shrink-0">
           <BrandLockup priority />
         </Link>
@@ -87,8 +87,8 @@ export async function SiteHeader() {
           <HeaderAccount locale={loc} initialSignedIn={signedIn} />
         </div>
       </div>
-      <div aria-hidden className="h-[3px] bg-[#0B2545]" />
-      <div aria-hidden className="mt-[3px] h-px bg-[#1F6F78]" />
+      <div aria-hidden className="h-0.5 bg-[#0B2545]" />
+      <div aria-hidden className="mt-0.5 h-px bg-[#1F6F78]" />
     </header>
   );
 }
