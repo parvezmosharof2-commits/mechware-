@@ -13,6 +13,8 @@ import { ResultsTable } from '../../../components/search/ResultsTable';
 import { ResultsList } from '../../../components/search/ResultsList';
 
 // Public, anonymous call made on the server: no session token, no refresh, so it never touches the browser token vault.
+// Pictures are fetched by the browser, so their relative URLs resolve against the public API address.
+const PUBLIC_API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:5000';
 const API_BASE_URL = process.env.API_INTERNAL_BASE_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:5000';
 const storefront = createStorefrontApi(
   new MechWareApiClient({ baseUrl: API_BASE_URL, getAccessToken: () => null, autoRefreshOn401: false })
@@ -57,8 +59,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     const highlight = result?.meta.matchedBy === 'partNumber';
     results = (
       <>
-        <ResultsTable hits={hits} locale={locale} query={params.q} highlight={highlight} t={t} />
-        <ResultsList hits={hits} locale={locale} query={params.q} highlight={highlight} t={t} />
+        <ResultsTable hits={hits} locale={locale} query={params.q} highlight={highlight} t={t} mediaBase={PUBLIC_API_BASE_URL} />
+        <ResultsList hits={hits} locale={locale} query={params.q} highlight={highlight} t={t} mediaBase={PUBLIC_API_BASE_URL} />
       </>
     );
   }

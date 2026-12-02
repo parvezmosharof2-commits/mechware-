@@ -15,6 +15,7 @@ import { BasicsPanel, LifecyclePanel, SECTION, SaveBar, VariantCommercial, useSa
 import { NoAccess } from './NoAccess';
 
 const ProductDocumentsPanel = React.lazy(() => import('./ProductDocumentsPanel'));
+const ProductImagesPanel = React.lazy(() => import('./ProductImagesPanel'));
 const ProductAttributesPanel = React.lazy(() => import('./ProductAttributesPanel'));
 const SupplyAndAlternatives = React.lazy(() => import('./ProductSupplyPanels'));
 
@@ -110,6 +111,7 @@ function Editor({ id }: { id: string }) {
           <React.Suspense fallback={<Skeleton className="h-24 w-full" />}><SupplyAndAlternatives pim={pim} onSaved={afterPim} onReload={reload} /></React.Suspense>
           <Variants detail={detail} pim={pim} onDetail={setDetail} onPim={afterPim} onReload={reload} />
           <React.Suspense fallback={<Skeleton className="h-24 w-full" />}><ProductAttributesPanel productId={id} onSaved={refreshDetail} onReload={reload} /></React.Suspense>
+          <React.Suspense fallback={<Skeleton className="h-24 w-full" />}><ProductImagesPanel productId={id} /></React.Suspense>
           <React.Suspense fallback={<Skeleton className="h-24 w-full" />}><ProductDocumentsPanel productId={id} /></React.Suspense>
         </div>
       )}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { absoluteMediaUrl, clampQuantity, formatFileSize, galleryFor, specBoolean, specGroups, localePath, minQuantity, pickLocalized, pickVariant, productPath } from './product-ui.ts';
+import { absoluteMediaUrl, clampQuantity, formatFileSize, galleryFor, galleryKeyIndex, mediaAlt, specBoolean, specGroups, localePath, minQuantity, pickLocalized, pickVariant, productPath } from './product-ui.ts';
 
 const variant = (sku: string, isDefault = false, id = sku) =>
   ({ id, sku, isDefault, options: {}, minOrderQty: 1, packSize: 1 }) as never;
@@ -47,6 +47,24 @@ test('quantity respects MOQ and pack size', () => {
 test('media urls', () => {
   assert.equal(absoluteMediaUrl('/m/1.svg', 'http://api/'), 'http://api/m/1.svg');
   assert.equal(absoluteMediaUrl('https://cdn/x.png', 'http://api'), 'https://cdn/x.png');
+  assert.equal(absoluteMediaUrl('/seed-media/products/a/1.svg', 'http://api'), '/seed-media/products/a/1.svg');
+  assert.equal(absoluteMediaUrl('/api/v1/storefront/product-images/ab', 'http://api/'), 'http://api/api/v1/storefront/product-images/ab');
+});
+
+test('alt text follows the page language', () => {
+  assert.equal(mediaAlt({ alt: 'Front', altBn: 'সামনে' }, 'bn', 'T'), 'সামনে');
+  assert.equal(mediaAlt({ alt: 'Front', altBn: 'সামনে' }, 'en', 'T'), 'Front');
+  assert.equal(mediaAlt({ alt: 'Front', altBn: null }, 'bn', 'T'), 'Front');
+  assert.equal(mediaAlt({ alt: ' ', altBn: undefined }, 'en', 'Title'), 'Title');
+});
+
+test('thumbnail keys move and wrap', () => {
+  assert.equal(galleryKeyIndex('ArrowRight', 2, 3), 0);
+  assert.equal(galleryKeyIndex('ArrowLeft', 0, 3), 2);
+  assert.equal(galleryKeyIndex('Home', 2, 3), 0);
+  assert.equal(galleryKeyIndex('End', 0, 3), 2);
+  assert.equal(galleryKeyIndex('Enter', 0, 3), null);
+  assert.equal(galleryKeyIndex('ArrowRight', 0, 0), null);
 });
 
 test('spec helpers', () => {

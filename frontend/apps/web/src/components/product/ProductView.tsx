@@ -12,10 +12,13 @@ import { Availability } from '../search/hit-parts';
 import { CopyPartNumber } from '../search/CopyPartNumber';
 import { CompanyPriceGate } from './CompanyPriceGate';
 import { QuoteEntry } from '../quotes/QuoteEntry';
+import { ImagePlaceholder } from './ProductThumb';
 import {
   absoluteMediaUrl,
   clampQuantity,
   galleryFor,
+  galleryKeyIndex,
+  mediaAlt,
   minQuantity,
   pickLocalized,
   pickVariant,
@@ -36,54 +39,75 @@ export interface ProductViewProps {
 
 type Translate = ReturnType<typeof useTranslations>;
 
-function Gallery({ images, title, mediaBase, t }: { images: MediaDto[]; title: string; mediaBase: string; t: Translate }) {
+function Gallery({ images, title, mediaBase, locale, t }: { images: MediaDto[]; title: string; mediaBase: string; locale: string; t: Translate }) {
   const [index, setIndex] = React.useState(0);
+  // Pictures that failed to load (a dead demo link): they show the neutral placeholder instead of a broken image.
+  const [broken, setBroken] = React.useState<ReadonlySet<string>>(() => new Set());
+  const thumbs = React.useRef<(HTMLButtonElement | null)[]>([]);
   React.useEffect(() => setIndex(0), [images]);
   if (images.length === 0) {
-    return (
-      <div className="flex aspect-square items-center justify-center rounded-lg border border-surface-border bg-bg-muted text-sm text-text-muted">
-        {t('noImage')}
-      </div>
-    );
+    return <ImagePlaceholder className="aspect-square w-full rounded-lg border border-surface-border" label={t('noImage')} />;
   }
   const current = images[Math.min(index, images.length - 1)]!;
+  const markBroken = (url: string) => setBroken((prev) => new Set(prev).add(url));
+  const onThumbKey = (e: React.KeyboardEvent, i: number) => {
+    const next = galleryKeyIndex(e.key, i, images.length);
+    if (next === null) return;
+    e.preventDefault();
+    setIndex(next);
+    thumbs.current[next]?.focus();
+  };
   return (
     <div>
-      <div className="overflow-hidden rounded-lg border border-surface-border bg-bg-muted">
-        {/* unoptimized: product media is served by the API/CDN as-is (often SVG or already sized), so no optimizer hop. */}
-        <Image
-          src={absoluteMediaUrl(current.url, mediaBase)}
-          alt={current.alt || title}
-          width={current.width || 1200}
-          height={current.height || 1200}
-          sizes="(min-width: 1024px) 560px, 100vw"
-          className="aspect-square w-full object-contain"
-          priority
-          unoptimized
-        />
+      <div className="overflow-hidden rounded-lg border border-surface-border bg-surface">
+        {broken.has(current.url) ? (
+          <ImagePlaceholder className="aspect-square w-full" label={t('noImage')} />
+        ) : (
+          /* unoptimized: product media is served by the API as a sized JPEG (or a demo SVG), so no optimizer hop. */
+          <Image
+            key={current.url}
+            src={absoluteMediaUrl(current.url, mediaBase)}
+            alt={mediaAlt(current, locale, title)}
+            width={current.width || 1200}
+            height={current.height || 1200}
+            sizes="(min-width: 1024px) 560px, 100vw"
+            className="aspect-square w-full object-contain"
+            priority
+            unoptimized
+            onError={() => markBroken(current.url)}
+          />
+        )}
       </div>
       {images.length > 1 && (
-        <ul className="mt-3 flex gap-2 overflow-x-auto" aria-label={t('thumbnails')}>
+        <ul className="mt-3 flex gap-2 overflow-x-auto p-0.5" aria-label={t('thumbnails')}>
           {images.map((m, i) => (
             <li key={m.url}>
               <button
                 type="button"
+                ref={(el) => { thumbs.current[i] = el; }}
                 onClick={() => setIndex(i)}
+                onKeyDown={(e) => onThumbKey(e, i)}
                 aria-label={t('showImage', { n: i + 1, total: images.length })}
                 aria-current={i === index}
-                className={`block h-16 w-16 overflow-hidden rounded-md border bg-bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                tabIndex={i === index ? 0 : -1}
+                className={`block h-16 w-16 overflow-hidden rounded-md border-2 bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   i === index ? 'border-accent' : 'border-surface-border'
                 }`}
               >
-                <Image
-                  src={absoluteMediaUrl(m.url, mediaBase)}
-                  alt=""
-                  width={64}
-                  height={64}
-                  loading="lazy"
-                  className="h-full w-full object-contain"
-                  unoptimized
-                />
+                {broken.has(m.url) ? (
+                  <ImagePlaceholder className="h-full w-full" />
+                ) : (
+                  <Image
+                    src={absoluteMediaUrl(m.thumbUrl || m.url, mediaBase)}
+                    alt=""
+                    width={64}
+                    height={64}
+                    loading="lazy"
+                    className="h-full w-full object-contain"
+                    unoptimized
+                    onError={() => markBroken(m.url)}
+                  />
+                )}
               </button>
             </li>
           ))}
@@ -148,7 +172,7 @@ export function ProductView({ product, initialSku, mediaBase, banner, sections }
     <>
       {banner}
       <div className="grid gap-8 lg:grid-cols-2">
-      <Gallery images={images} title={title} mediaBase={mediaBase} t={t} />
+      <Gallery images={images} title={title} mediaBase={mediaBase} locale={locale} t={t} />
 
       <div>
         <h1 className="font-display text-2xl font-bold text-text md:text-3xl">{title}</h1>

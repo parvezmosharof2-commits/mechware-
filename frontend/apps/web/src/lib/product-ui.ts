@@ -41,6 +41,22 @@ export function galleryFor(media: MediaDto[], variant: VariantDto | undefined): 
   return shared.length > 0 ? shared : images;
 }
 
+/** The alt text in the page language: the Bangla one on /bn when staff wrote it, else the English one, else the title. */
+export function mediaAlt(m: Pick<MediaDto, 'alt' | 'altBn'>, locale: string, title: string): string {
+  if (locale === 'bn' && m.altBn && m.altBn.trim()) return m.altBn;
+  return m.alt && m.alt.trim() ? m.alt : title;
+}
+
+/** Index after an arrow, Home or End key in a row of thumbnails (wraps around); null for any other key. */
+export function galleryKeyIndex(key: string, index: number, count: number): number | null {
+  if (count <= 0) return null;
+  if (key === 'ArrowRight' || key === 'ArrowDown') return (index + 1) % count;
+  if (key === 'ArrowLeft' || key === 'ArrowUp') return (index - 1 + count) % count;
+  if (key === 'Home') return 0;
+  if (key === 'End') return count - 1;
+  return null;
+}
+
 /** Smallest valid quantity: the MOQ rounded up to a whole number of packs. */
 export function minQuantity(v: Pick<VariantDto, 'minOrderQty' | 'packSize'>): number {
   const pack = Math.max(1, v.packSize);
@@ -61,9 +77,13 @@ export function variantLabel(v: VariantDto): string {
   return parts.length ? parts.join(', ') : v.sku;
 }
 
-/** Media URLs from the API may be relative to it; make them absolute against the public API base. */
+/**
+ * Media URLs from the API may be relative to it; make them absolute against the public API base. Demo pictures (`/seed-media/...`)
+ * are files of this site, not of the API, so they stay relative.
+ */
 export function absoluteMediaUrl(url: string, apiBase: string): string {
   if (/^(https?:)?\/\//i.test(url) || url.startsWith('data:')) return url;
+  if (url.startsWith('/seed-media/')) return url;
   return `${apiBase.replace(/\/$/, '')}${url.startsWith('/') ? '' : '/'}${url}`;
 }
 

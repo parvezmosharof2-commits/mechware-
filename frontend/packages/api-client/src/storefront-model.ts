@@ -42,6 +42,8 @@ export interface SearchHit {
   inStock: boolean;
   supplyStatus: string;
   ratingAvg: number;
+  /** The main picture for a listing card (a small copy); null or missing when the product has none. */
+  imageUrl?: string | null;
 }
 
 export interface SearchMeta {
@@ -69,7 +71,8 @@ export interface AutocompleteSuggestion {
 export interface BrandDto { name: string; slug: string; logoUrl: string | null; isVerified: boolean }
 export interface SellerSummaryDto { storeName: string; slug: string; logoUrl: string | null; ratingAvg: number; ratingCount: number }
 export interface BreadcrumbDto { nameEn: string; nameBn: string; slug: string }
-export interface MediaDto { url: string; alt: string; type: string; width: number; height: number; blurDataUrl: string | null; variantId: string | null }
+/** One gallery item in order (the first is the main image). `altBn` when staff wrote one; `thumbUrl` is a small copy (uploaded pictures). */
+export interface MediaDto { url: string; alt: string; type: string; width: number; height: number; blurDataUrl: string | null; variantId: string | null; altBn?: string | null; thumbUrl?: string | null }
 export interface StockDto { available: number; status: 'in_stock' | 'low_stock' | 'out_of_stock' | string }
 export interface VariantPriceDto {
   price: StorefrontMoney;

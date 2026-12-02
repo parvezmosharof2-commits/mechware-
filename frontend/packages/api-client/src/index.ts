@@ -508,6 +508,8 @@ export * from "./catalog-admin-model";
 export * from "./catalog-admin";
 export * from "./product-documents-model";
 export * from "./product-documents";
+export * from "./product-images-model";
+export * from "./product-images";
 export * from "./product-attributes-model";
 export * from "./product-attributes";
 export * from "./credit-payments-model";

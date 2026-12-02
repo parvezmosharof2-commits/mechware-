@@ -2,6 +2,8 @@ import * as React from 'react';
 import Link from 'next/link';
 import type { SearchHit } from '@mechware/api-client';
 import { CopyPartNumber } from './CopyPartNumber';
+import { ProductThumb } from '../product/ProductThumb';
+import { absoluteMediaUrl } from '../../lib/product-ui';
 import { Availability, PartNumberText, hitPrice, hitTitle, type T } from './hit-parts';
 
 export interface ResultsProps {
@@ -11,10 +13,15 @@ export interface ResultsProps {
   /** True when the server matched the query as a part number: the matching part number is marked. */
   highlight: boolean;
   t: T;
+  /** Public API base the pictures' relative URLs resolve against. */
+  mediaBase: string;
 }
 
+/** The card picture's address, or null when the product has none. */
+export const hitImage = (h: SearchHit, mediaBase: string) => (h.imageUrl ? absoluteMediaUrl(h.imageUrl, mediaBase) : null);
+
 /** Desktop (>= 768 px) results table. Rows keep the server's order; no client sorting. */
-export function ResultsTable({ hits, locale, query, highlight, t }: ResultsProps) {
+export function ResultsTable({ hits, locale, query, highlight, t, mediaBase }: ResultsProps) {
   const prefix = locale === 'bn' ? '/bn' : '';
   const th = 'px-4 py-3 text-xs font-semibold uppercase tracking-wide text-text-muted';
   return (
@@ -31,16 +38,21 @@ export function ResultsTable({ hits, locale, query, highlight, t }: ResultsProps
           </tr>
         </thead>
         <tbody className="divide-y divide-surface-border">
-          {hits.map((h) => {
+          {hits.map((h, i) => {
             const title = hitTitle(h, locale);
             const href = `${prefix}/products/${h.slug}`;
             return (
               <tr key={h.id} className="even:bg-bg-muted/40 hover:bg-bg-muted">
                 <td className="px-4 py-3 align-top">
+                  <div className="flex items-start gap-3">
+                  <ProductThumb src={hitImage(h, mediaBase)} eager={i < 4} className="h-14 w-14" />
+                  <div className="min-w-0">
                   <Link href={href} className="rounded-sm font-medium text-text hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
                     {title}
                   </Link>
                   <p className="text-xs text-text-muted">{h.brandName}</p>
+                  </div>
+                  </div>
                 </td>
                 <td className="px-4 py-3 align-top">
                   <div className="flex items-center gap-1">
