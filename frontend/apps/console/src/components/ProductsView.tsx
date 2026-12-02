@@ -41,6 +41,7 @@ function Products() {
           <Input label="Search title, SKU or part number" type="search" value={draft} onChange={(e) => setDraft(e.target.value)} autoComplete="off" />
         </div>
         <Button type="submit" disabled={res.loading}>Search</Button>
+        <Link href="/catalog/products/new" className="inline-flex min-h-[44px] items-center rounded-md border border-surface-border px-4 py-2 text-sm font-semibold text-brand-accent hover:bg-bg-subtle" data-testid="new-product">New product</Link>
         <div className="basis-40">
           <label className="mb-1 block text-sm font-medium" htmlFor="status-filter">Status</label>
           <select id="status-filter" className={SELECT} value={status} onChange={(e) => narrow(setStatus)(e.target.value)}>

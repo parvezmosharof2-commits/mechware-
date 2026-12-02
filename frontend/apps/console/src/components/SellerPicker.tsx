@@ -16,7 +16,7 @@ function loadErrorText(err: unknown): string {
  * Searchable list of approved sellers (store names). The list is a native listbox, so arrow keys, Home/End and type-ahead work
  * without extra code. Reports the chosen seller id (or '' when nothing is chosen).
  */
-export function SellerPicker({ onChange }: { onChange: (sellerId: string, storeName: string) => void }) {
+export function SellerPicker({ onChange, error: fieldError }: { onChange: (sellerId: string, storeName: string) => void; error?: string }) {
   const [search, setSearch] = React.useState('');
   const [term, setTerm] = React.useState('');
   const [items, setItems] = React.useState<SellerPick[]>([]);
@@ -67,6 +67,7 @@ export function SellerPicker({ onChange }: { onChange: (sellerId: string, storeN
         type="search"
         placeholder="Search by store name"
         helperText="Choose the approved seller the products will belong to."
+        error={fieldError}
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         autoComplete="off"

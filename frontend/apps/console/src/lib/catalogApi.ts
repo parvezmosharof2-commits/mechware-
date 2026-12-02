@@ -1,5 +1,5 @@
 import {
-  catalogAdminErrorText, createCatalogAdminApi, createCatalogTaxonomyApi, problemCode, problemFieldErrors, problemMessage, problemStatus, taxonomyErrorText
+  catalogAdminErrorText, createCatalogAdminApi, createCatalogTaxonomyApi, createProductCreateApi, problemCode, problemFieldErrors, problemMessage, problemStatus, taxonomyErrorText
 } from '@mechware/api-client';
 import { api } from './api';
 
@@ -26,3 +26,6 @@ export function taxonomyError(err: unknown): { text: string; fields: Record<stri
   const text = taxonomyErrorText({ status, code, message: problemMessage(err, ''), fields });
   return { text, fields, reload: status === 404 || (status === 409 && !!code && code.endsWith('_STALE')) };
 }
+
+/** "New product" (C1.9). Pure, so the product list and edit screens that import this file do not keep it. */
+export const productCreateApi = /* @__PURE__ */ createProductCreateApi(api);

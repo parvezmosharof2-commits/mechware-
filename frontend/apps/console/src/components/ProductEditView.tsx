@@ -92,9 +92,19 @@ function Editor({ id }: { id: string }) {
   const refreshDetail = () => void catalogAdminApi.productGet(id).then((d) => setDetail(d.data), () => undefined);
   const afterPim = (p: ProductPim) => { setPim(p); void catalogAdminApi.productGet(id).then((d) => setDetail(d.data), () => undefined); };
   const failure = res.error ? catalogError(res.error) : null;
+  // Arriving from the New product form (the text is kept here, not in the form model, so that module stays out of this route): say what to do next, once (the mark leaves the address so a reload does not repeat it).
+  const [justCreated, setJustCreated] = React.useState(false);
+  React.useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('created') !== '1') return;
+    setJustCreated(true);
+    url.searchParams.delete('created');
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+  }, []);
   return (
     <div className="space-y-5">
       <Link href="/catalog/products" className="inline-block text-sm font-semibold text-brand-accent underline">All products</Link>
+      {justCreated && <p role="status" className="rounded-md border border-success bg-bg-subtle p-3 text-sm font-medium text-success" data-testid="created-note">Draft created. Add pictures, specs and documents, then publish.</p>}
       {failure && (
         <div role="alert" className="flex flex-wrap items-center gap-3 rounded-md border border-fault bg-bg-subtle p-3 text-sm font-medium text-fault">
           <span>{failure.text}</span>
