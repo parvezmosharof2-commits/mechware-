@@ -6,7 +6,12 @@ public sealed record MoneyDto(string Amount, long AmountMinor, string Currency, 
 public sealed record BrandDto(string Name, string Slug, string? LogoUrl, bool IsVerified);
 public sealed record SellerSummaryDto(string StoreName, string Slug, string? LogoUrl, decimal RatingAvg, int RatingCount);
 public sealed record BreadcrumbDto(string NameEn, string NameBn, string Slug);
-public sealed record MediaDto(string Url, string Alt, string Type, int Width, int Height, string? BlurDataUrl, Guid? VariantId);
+/// <summary>
+/// One gallery item in order (the first is the main image). <c>AltBn</c> is the Bangla alt text when staff gave one; <c>ThumbUrl</c>
+/// is a small copy for listings and thumbnails (uploaded pictures only).
+/// </summary>
+public sealed record MediaDto(string Url, string Alt, string Type, int Width, int Height, string? BlurDataUrl, Guid? VariantId,
+    string? AltBn = null, string? ThumbUrl = null);
 
 /// <summary>Stock presentation: <c>in_stock</c>, <c>low_stock</c> or <c>out_of_stock</c>.</summary>
 public sealed record StockDto(int Available, string Status)

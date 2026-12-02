@@ -20,7 +20,8 @@ public sealed record StorefrontSearchRequest
 /// <summary>One product in a search answer. Only what a listing shows; index-internal fields (keys, sales counts) stay inside.</summary>
 public sealed record StorefrontSearchHit(
     Guid Id, string Slug, string TitleEn, string TitleBn, string BrandName, string BrandSlug,
-    IReadOnlyList<string> PartNumbers, long PriceMinor, string Currency, bool InStock, string SupplyStatus, double RatingAvg);
+    IReadOnlyList<string> PartNumbers, long PriceMinor, string Currency, bool InStock, string SupplyStatus, double RatingAvg,
+    string? ImageUrl = null);
 
 /// <summary>How the hits were found: <c>partNumber</c> (exact key, any formatting) or <c>measure</c> (a value with a unit in the text, e.g. "750 W") or <c>text</c> (free-text search).</summary>
 public sealed record StorefrontSearchResult(

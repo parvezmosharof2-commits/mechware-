@@ -114,6 +114,6 @@ public sealed class StorefrontSearchService(ISearchProvider search) : IStorefron
     private static StorefrontSearchResult Map(SearchResultDto<ProductSearchDocument> result, string matchedBy) => new(
         result.Hits.Select(d => new StorefrontSearchHit(
             d.Id, d.Slug, d.TitleEn, d.TitleBn, d.BrandName, d.BrandSlug, d.PartNumbers,
-            d.PriceMinor, d.Currency, d.InStock, d.SupplyStatus, d.RatingAvg)).ToList(),
+            d.PriceMinor, d.Currency, d.InStock, d.SupplyStatus, d.RatingAvg, d.ImageUrl)).ToList(),
         result.Total, result.Page, result.PageSize, matchedBy, result.ProcessingMs, result.Facets);
 }

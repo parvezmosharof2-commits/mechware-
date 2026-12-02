@@ -234,12 +234,27 @@ internal sealed class ProductMediaConfiguration : IEntityTypeConfiguration<Produ
 {
     public void Configure(EntityTypeBuilder<ProductMedia> b)
     {
-        b.ToTable("product_media");
+        b.ToTable("product_media", t =>
+        {
+            // C10.4a: an uploaded image's key is the one the server builds (ProductImageRules.KeyPattern), never a client path.
+            t.HasCheckConstraint("ck_product_media_storage_key",
+                "storage_key IS NULL OR storage_key ~ '^products/[0-9a-f]{32}/images/[0-9a-f]{32}\\.jpg$'");
+            t.HasCheckConstraint("ck_product_media_upload_complete",
+                "(storage_key IS NULL AND sha256 IS NULL AND size_bytes IS NULL) OR (storage_key IS NOT NULL AND sha256 IS NOT NULL AND size_bytes > 0)");
+        });
         b.MapAudit(updated: false);
         b.Property(m => m.ProductId).HasColumnName("product_id");
         b.Property(m => m.VariantId).HasColumnName("variant_id");
         b.Property(m => m.Url).HasColumnName("url").IsRequired();
         b.Property(m => m.AltText).HasColumnName("alt_text").HasMaxLength(255);
+        b.Property(m => m.AltTextBn).HasColumnName("alt_text_bn").HasMaxLength(255);
+        b.Property(m => m.StorageKey).HasColumnName("storage_key").HasMaxLength(200);
+        b.Property(m => m.Sha256).HasColumnName("sha256").HasMaxLength(64).IsFixedLength();
+        b.Property(m => m.SizeBytes).HasColumnName("size_bytes");
+        b.Property(m => m.UploadedBy).HasColumnName("uploaded_by");
+        b.Ignore(m => m.IsUploaded);
+        b.HasIndex(m => m.StorageKey).IsUnique().HasFilter("storage_key IS NOT NULL").HasDatabaseName("ux_product_media_storage_key");
+        b.HasIndex(m => new { m.ProductId, m.Sha256 }).IsUnique().HasFilter("sha256 IS NOT NULL").HasDatabaseName("ux_product_media_product_sha256");
         b.Property(m => m.Type).HasColumnName("media_type").HasMaxLength(20).HasConversion(new SnakeCaseEnumConverter<MediaType>());
         b.Property(m => m.Position).HasColumnName("position");
         b.Property(m => m.Width).HasColumnName("width");

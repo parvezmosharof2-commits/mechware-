@@ -150,6 +150,8 @@ public static class DependencyInjection
             ? new ClamAvScanner(antivirus.Host!, antivirus.Port, TimeSpan.FromSeconds(Math.Clamp(antivirus.TimeoutSeconds, 1, 600)))
             : new DevelopmentSignatureScanner());
         services.TryAddScoped<IProductDocumentService, ProductDocumentService>();
+        // C10.4a product pictures: same store and scanner (keys products/{id}/images/...).
+        services.TryAddScoped<IProductImageService, ProductImageService>();
         // F2.2 return photos use the same store and scanner (keys uploads/rma/...).
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddScoped<Mechware.Application.Orders.IReturnPhotoService, Orders.ReturnPhotoService>();

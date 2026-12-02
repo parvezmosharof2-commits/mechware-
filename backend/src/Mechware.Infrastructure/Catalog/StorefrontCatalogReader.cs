@@ -197,7 +197,8 @@ public sealed class StorefrontCatalogReader : IStorefrontCatalogReader
                 .Select(d => new PublicDocumentDto(d.Id, d.Kind.ToString().ToLowerInvariant(), d.FileName, d.ContentType, d.SizeBytes,
                     $"/api/v1/storefront/products/{product.Slug}/documents/{d.Id}"))],
             Media = product.Media.OrderBy(m => m.Position)
-                .Select(m => new MediaDto(m.Url, m.AltText, m.Type == MediaType.Video ? "video" : "image", m.Width, m.Height, m.BlurDataUrl, m.VariantId))
+                .Select(m => new MediaDto(m.Url, m.AltText, m.Type == MediaType.Video ? "video" : "image", m.Width, m.Height, m.BlurDataUrl, m.VariantId,
+                    m.AltTextBn, m.StorageKey == null ? null : ProductImageRules.PublicThumbUrl(m.Id)))
                 .ToList(),
             Variants = product.Variants.Where(v => v.Status == VariantStatus.Active)
                 .OrderByDescending(v => v.IsDefault).ThenBy(v => v.PriceMinor).ThenBy(v => v.Sku, StringComparer.Ordinal)
@@ -388,7 +389,7 @@ public sealed class StorefrontCatalogReader : IStorefrontCatalogReader
                 p.RatingCount,
                 p.CategoryId,
                 Brand = p.BrandId == null ? null : _db.Brands.Where(b => b.Id == p.BrandId).Select(b => b.Name).FirstOrDefault(),
-                Image = p.Media.OrderBy(m => m.Position).Select(m => new { m.Url, m.AltText }).FirstOrDefault(),
+                Image = p.Media.Where(m => m.Type == MediaType.Image).OrderBy(m => m.Position).Select(m => new { m.Id, m.Url, m.AltText, Uploaded = m.StorageKey != null }).FirstOrDefault(),
                 Variant = p.Variants.Where(v => v.Status == VariantStatus.Active).OrderByDescending(v => v.IsDefault).ThenBy(v => v.PriceMinor).FirstOrDefault(),
                 // Only active warehouses, the same set checkout reserves from, so the listing never promises stock it cannot sell.
                 Available = _db.InventoryItems.Where(i => p.Variants.Select(v => v.Id).Contains(i.VariantId)
@@ -415,7 +416,7 @@ public sealed class StorefrontCatalogReader : IStorefrontCatalogReader
                 SaleStartsAtUtc = v.SaleStartsAtUtc,
                 SaleEndsAtUtc = v.SaleEndsAtUtc
             }, vatByCategory.GetValueOrDefault(r.CategoryId, 0.05m), now);
-            return new ProductCardDto(r.Id, r.Slug, r.TitleEn, r.TitleBn, r.Brand, r.Image?.Url, r.Image?.AltText,
+            return new ProductCardDto(r.Id, r.Slug, r.TitleEn, r.TitleBn, r.Brand, r.Image is null ? null : r.Image.Uploaded ? ProductImageRules.PublicThumbUrl(r.Image.Id) : r.Image.Url, r.Image?.AltText,
                 price.Price, price.CompareAt, price.DiscountPercent, r.RatingAvg, r.RatingCount, ToStock(r.Available).Status);
         }).ToList();
 

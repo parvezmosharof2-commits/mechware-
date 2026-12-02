@@ -31,6 +31,8 @@ public sealed record ProductSearchDocument
     /// <summary><c>active</c>, <c>nrnd</c> or <c>obsolete</c>.</summary>
     public string SupplyStatus { get; init; } = "active";
     public double RatingAvg { get; init; }
+    /// <summary>The main picture for a listing card (the small copy of an uploaded one); null when the product has none.</summary>
+    public string? ImageUrl { get; init; }
     public int SoldCount { get; init; }
     /// <summary>Numeric attributes by code, each in its own unit (see <c>Units</c>). Filtering on them arrives with the facet step.</summary>
     public IReadOnlyDictionary<string, double> NumericAttributes { get; init; } = new Dictionary<string, double>();

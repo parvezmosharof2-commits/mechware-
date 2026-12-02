@@ -24,6 +24,7 @@ public sealed partial class AuditRedactionTests
     [
         "address.created", "address.deleted", "address.updated",
         "audit.searched", "audit.viewed",
+        "catalog.image.added", "catalog.image.alt_changed", "catalog.image.removed", "catalog.image.reordered",
         "catalog.import.committed", "catalog.product.edited", "catalog.product.attributes_set", "catalog.product.{action}", "catalog.variant.price_changed", "catalog.variant.updated",
         "company.withholding_entity_changed",
         "credit.adjustment_approved", "credit.adjustment_rejected", "credit.adjustment_requested", "credit.aging_exported", "credit.charge_reduced",

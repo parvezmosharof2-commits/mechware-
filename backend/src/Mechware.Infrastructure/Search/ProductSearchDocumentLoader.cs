@@ -35,7 +35,7 @@ public sealed class ProductSearchDocumentLoader(MechwareDbContext db, TimeProvid
     }
 
     private IQueryable<Product> Indexable() => db.Products.AsNoTracking().AsSplitQuery()
-        .Include(p => p.Variants).Include(p => p.AttributeValues)
+        .Include(p => p.Variants).Include(p => p.AttributeValues).Include(p => p.Media)
         .Where(p => p.Status == ProductStatus.Active && p.DeletedAtUtc == null);
 
     private async Task<IReadOnlyList<ProductSearchDocument>> BuildAsync(List<Product> products, CancellationToken ct)
@@ -118,6 +118,7 @@ public sealed class ProductSearchDocumentLoader(MechwareDbContext db, TimeProvid
                 InStock = variants.Any(v => stock.TryGetValue(v.Id, out var available) && available > 0),
                 SupplyStatus = p.SupplyStatus.ToString().ToLowerInvariant(),
                 RatingAvg = (double)p.RatingAvg,
+                ImageUrl = p.Media.Where(m => m.Type == MediaType.Image).OrderBy(m => m.Position).Select(m => m.StorageKey == null ? m.Url : ProductImageRules.PublicThumbUrl(m.Id)).FirstOrDefault(),
                 SoldCount = p.SoldCount,
                 NumericAttributes = attributes,
                 Measures = measures.ToDictionary(kv => kv.Key, kv => (IReadOnlyList<double>)kv.Value),

@@ -792,6 +792,11 @@ namespace Mechware.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(255)")
                         .HasColumnName("alt_text");
 
+                    b.Property<string>("AltTextBn")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("alt_text_bn");
+
                     b.Property<string>("BlurDataUrl")
                         .HasColumnType("text")
                         .HasColumnName("blur_data_url");
@@ -812,11 +817,30 @@ namespace Mechware.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("product_id");
 
+                    b.Property<string>("Sha256")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("sha256")
+                        .IsFixedLength();
+
+                    b.Property<long?>("SizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size_bytes");
+
+                    b.Property<string>("StorageKey")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("storage_key");
+
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("media_type");
+
+                    b.Property<Guid?>("UploadedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uploaded_by");
 
                     b.Property<string>("Url")
                         .IsRequired()
@@ -833,12 +857,27 @@ namespace Mechware.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("StorageKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_product_media_storage_key")
+                        .HasFilter("storage_key IS NOT NULL");
+
                     b.HasIndex("VariantId");
 
                     b.HasIndex("ProductId", "Position")
                         .HasDatabaseName("ix_product_media_product_position");
 
-                    b.ToTable("product_media", (string)null);
+                    b.HasIndex("ProductId", "Sha256")
+                        .IsUnique()
+                        .HasDatabaseName("ux_product_media_product_sha256")
+                        .HasFilter("sha256 IS NOT NULL");
+
+                    b.ToTable("product_media", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_product_media_storage_key", "storage_key IS NULL OR storage_key ~ '^products/[0-9a-f]{32}/images/[0-9a-f]{32}\\.jpg$'");
+
+                            t.HasCheckConstraint("ck_product_media_upload_complete", "(storage_key IS NULL AND sha256 IS NULL AND size_bytes IS NULL) OR (storage_key IS NOT NULL AND sha256 IS NOT NULL AND size_bytes > 0)");
+                        });
                 });
 
             modelBuilder.Entity("Mechware.Domain.Catalog.ProductVariant", b =>
