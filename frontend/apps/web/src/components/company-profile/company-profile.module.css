@@ -1,0 +1,289 @@
+/*
+ * Company profile motion. Rules:
+ * - Only transform and opacity are animated (no layout shift, no repaint-heavy properties).
+ * - Without JavaScript everything is visible: reveal-on-scroll only hides content after RevealOnScroll marks the root.
+ * - prefers-reduced-motion: every animation and transition is switched off at the bottom of this file.
+ */
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  background: linear-gradient(135deg, #0b2545 0%, #002060 55%, #123d55 100%);
+}
+
+/* Blueprint grid drifting slowly behind the hero (the layer is larger than the hero, so the drift never shows an edge). */
+.heroGrid {
+  position: absolute;
+  inset: -64px;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+  animation: gridDrift 24s linear infinite;
+}
+
+.heroGlow {
+  position: absolute;
+  z-index: -1;
+  right: -10%;
+  top: -30%;
+  width: 60%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(31, 111, 120, 0.55) 0%, rgba(31, 111, 120, 0) 65%);
+  animation: glowBreath 9s ease-in-out infinite;
+}
+
+@keyframes gridDrift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(32px, 32px, 0); }
+}
+
+@keyframes glowBreath {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+/* Hero text enters once on load. */
+.enter {
+  animation: enterUp 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+@keyframes enterUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Hero diagram (sensor -> PLC -> SCADA -> dashboard) ---------- */
+.diagram {
+  /* display comes from the Tailwind classes (which layout shows at which width) */
+  width: 100%;
+  height: auto;
+}
+
+.dot {
+  transform-box: view-box;
+  animation: dataFlow 4.8s linear infinite;
+  animation-delay: calc(var(--d, 0) * -1.2s);
+  opacity: 0;
+}
+
+@keyframes dataFlow {
+  0% { transform: translateX(0); opacity: 0; }
+  6% { opacity: 1; }
+  94% { opacity: 1; }
+  100% { transform: translateX(var(--lane, 420px)); opacity: 0; }
+}
+
+.ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ringPulse 4.8s ease-out infinite;
+  animation-delay: calc(var(--d, 0) * 1.6s); /* the lead dot covers 140 units (one node gap) every 1.6s */
+  opacity: 0;
+}
+
+@keyframes ringPulse {
+  0% { transform: scale(0.85); opacity: 0.7; }
+  40% { transform: scale(1.35); opacity: 0; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+
+.bar {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: barGrow 2.4s ease-in-out infinite alternate;
+  animation-delay: calc(var(--d, 0) * -0.6s);
+}
+
+@keyframes barGrow {
+  from { transform: scaleY(0.45); }
+  to { transform: scaleY(1); }
+}
+
+.blink {
+  animation: blink 1.6s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+/* ---------- Reveal on scroll ---------- */
+.root [data-reveal] {
+  transition:
+    opacity 600ms ease,
+    transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+.root[data-reveal-ready] [data-reveal]:not([data-shown]) {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+/* ---------- Process timeline ---------- */
+.stepNumber {
+  position: relative;
+  z-index: 1;
+}
+
+/* Connector from one step to the next: vertical on small screens, horizontal in the 4-column layout. */
+.connector {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--border);
+  left: 21px;
+  top: 44px;
+  bottom: -20px;
+  width: 2px;
+}
+
+.connector::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 0%, #1f6f78 45%, #b93e00 55%, transparent 100%);
+  transform: translateY(-100%);
+  animation: flowDown 4s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 0.5s);
+}
+
+@keyframes flowDown {
+  0% { transform: translateY(-100%); }
+  25%, 100% { transform: translateY(100%); }
+}
+
+@keyframes flowRight {
+  0% { transform: translateX(-100%); }
+  25%, 100% { transform: translateX(100%); }
+}
+
+.lastStep .connector {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .connector {
+    left: 52px;
+    right: -12px;
+    top: 21px;
+    bottom: auto;
+    width: auto;
+    height: 2px;
+  }
+
+  .connector::after {
+    background: linear-gradient(to right, transparent 0%, #1f6f78 45%, #b93e00 55%, transparent 100%);
+    transform: translateX(-100%);
+    animation-name: flowRight;
+  }
+
+  .rowEnd .connector {
+    display: none;
+  }
+}
+
+/* ---------- Roadmap track ---------- */
+.track {
+  position: relative;
+  overflow: hidden;
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--border);
+}
+
+.track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, transparent, #b93e00 50%, transparent);
+  transform: translateX(-100%);
+  animation: trackRun 3.6s ease-in-out infinite;
+}
+
+@keyframes trackRun {
+  0% { transform: translateX(-100%); }
+  70%, 100% { transform: translateX(100%); }
+}
+
+/* ---------- Project filter ---------- */
+.filterRoot[data-filter='siemens'] [data-tech]:not([data-tech='siemens']),
+.filterRoot[data-filter='mitsubishi'] [data-tech]:not([data-tech='mitsubishi']),
+.filterRoot[data-filter='delta'] [data-tech]:not([data-tech='delta']),
+.filterRoot[data-filter='yaskawa'] [data-tech]:not([data-tech='yaskawa']) {
+  display: none;
+}
+
+.filterRoot[data-pass='a'] [data-tech] {
+  animation: cardInA 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.filterRoot[data-pass='b'] [data-tech] {
+  animation: cardInB 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes cardInA {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cardInB {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Cards lift a little on hover (pointer devices only). */
+@media (hover: hover) {
+  .lift {
+    transition: transform 200ms ease, box-shadow 200ms ease;
+  }
+  .lift:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* ---------- Reduced motion: everything static and fully visible ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .heroGrid,
+  .heroGlow,
+  .enter,
+  .ring,
+  .bar,
+  .blink,
+  .connector::after,
+  .track::after,
+  .filterRoot[data-pass] [data-tech] {
+    animation: none !important;
+  }
+
+  /* Data dots would sit frozen at the start of the line, so they are hidden; the lines and nodes tell the story. */
+  .dot {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  .ring {
+    opacity: 0 !important;
+  }
+
+  .root [data-reveal],
+  .root[data-reveal-ready] [data-reveal]:not([data-shown]) {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .lift,
+  .lift:hover {
+    transition: none;
+    transform: none;
+  }
+}

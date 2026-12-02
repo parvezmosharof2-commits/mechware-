@@ -1659,5 +1659,461 @@
     "confirmTitle": "Delete address",
     "confirmBody": "Delete \"{label}\"? This cannot be undone.",
     "confirmDelete": "Yes, delete"
+  },
+  "CompanyProfile": {
+    "metaTitle": "Company profile — MECHWARE industrial automation, Bangladesh",
+    "metaDescription": "MECHWARE designs, programs and commissions industrial automation in Bangladesh: PLC and HMI, SCADA and IIoT, instrumentation, drives, custom machines and retrofits. 100+ projects for 30+ clients since 2024.",
+    "footerLink": "Company profile",
+    "helpLink": "Read our company profile",
+    "hero": {
+      "eyebrow": "Industrial automation · Dhaka, Bangladesh · Since 2024",
+      "tagline": "Your gateway to Industry 4.0",
+      "lead": "We design, program and commission the automation that keeps factories in Bangladesh running — from a single sensor to a complete production line.",
+      "ctaProjects": "See our projects",
+      "ctaContact": "Talk to us",
+      "diagramTitle": "How data moves in a plant we automate",
+      "diagramDesc": "A sensor measures the process, the PLC controls the machine, SCADA shows the whole plant, and a dashboard puts the numbers in front of managers anywhere.",
+      "nodes": {
+        "sensor": "Sensor",
+        "plc": "PLC",
+        "scada": "SCADA",
+        "cloud": "Dashboard"
+      }
+    },
+    "numbers": {
+      "title": "MechWare in numbers",
+      "items": [
+        {
+          "value": 100,
+          "suffix": "+",
+          "label": "Projects delivered",
+          "body": "Automation, retrofit and custom machine projects."
+        },
+        {
+          "value": 30,
+          "suffix": "+",
+          "label": "Clients served",
+          "body": "Industrial groups, exporters and manufacturers."
+        },
+        {
+          "value": 12,
+          "suffix": "",
+          "label": "Industries",
+          "body": "From textile and food to pharma, steel and power."
+        },
+        {
+          "value": 5,
+          "suffix": "+",
+          "label": "Automation platforms",
+          "body": "Siemens, Mitsubishi Electric, Delta, Omron and Yaskawa."
+        }
+      ]
+    },
+    "about": {
+      "eyebrow": "Who we are",
+      "title": "Engineers for real factory floors",
+      "body": "MechWare is an industrial automation and smart manufacturing company based in Dhaka. We design control systems, integrate automation, fit instruments, build SCADA and IIoT systems, and make custom machines. The goal is simple: more output, less downtime, and a clear view of what every machine is doing.",
+      "visionTitle": "Vision",
+      "vision": "To build Bangladesh’s first advanced machine manufacturing plant, so local industry depends less on imports.",
+      "missionTitle": "Mission",
+      "mission": "To design and build reliable, affordable industrial machinery here at home.",
+      "servicesTitle": "What we do",
+      "services": [
+        {
+          "title": "Industrial automation and control",
+          "body": "PLC, HMI, drives, machine control, sequencing, electrical control and system integration."
+        },
+        {
+          "title": "Instrumentation and process control",
+          "body": "Sensors, measurement, control loops, process instruments and field wiring."
+        },
+        {
+          "title": "Industrial cooling and HVAC",
+          "body": "Industrial cooling, HVAC automation, temperature monitoring and control."
+        },
+        {
+          "title": "SCADA and IIoT",
+          "body": "SCADA systems, data collection, live screens and connected machines."
+        },
+        {
+          "title": "Custom machines and retrofits",
+          "body": "New machine automation, control upgrades and PLC/HMI modernisation of older machines."
+        },
+        {
+          "title": "Smart manufacturing",
+          "body": "Connected machines, smart sensors and production data, step by step towards Industry 4.0."
+        }
+      ]
+    },
+    "process": {
+      "eyebrow": "How we work",
+      "title": "Eight steps from first visit to long-term support",
+      "intro": "Every project follows the same path, so you always know what happens next.",
+      "steps": [
+        {
+          "title": "Consultation",
+          "body": "We learn your process, your problems and what you want to achieve."
+        },
+        {
+          "title": "Site survey",
+          "body": "We check the existing machines, electrical system and instruments."
+        },
+        {
+          "title": "Engineering",
+          "body": "We plan the architecture, the control logic and the design."
+        },
+        {
+          "title": "Programming",
+          "body": "PLC, HMI, SCADA, drives, sensors and communication."
+        },
+        {
+          "title": "Panel and system",
+          "body": "We build, wire and test the control panel before it ships."
+        },
+        {
+          "title": "Commissioning",
+          "body": "We install, set up, test and fine-tune on site."
+        },
+        {
+          "title": "Training",
+          "body": "Documents, operator training and a proper handover."
+        },
+        {
+          "title": "Support",
+          "body": "Maintenance, troubleshooting, upgrades and optimisation."
+        }
+      ]
+    },
+    "tech": {
+      "eyebrow": "Technology",
+      "title": "We work across the major platforms",
+      "intro": "We pick the platform that suits your machine and your team — and we can work with what is already installed.",
+      "platforms": [
+        {
+          "name": "Siemens",
+          "detail": "PLC · HMI · drives · SCADA · networking · servo"
+        },
+        {
+          "name": "Mitsubishi Electric",
+          "detail": "PLC · HMI · drives · motion · servo"
+        },
+        {
+          "name": "Delta",
+          "detail": "PLC · HMI · drives · motion · automation"
+        },
+        {
+          "name": "Omron",
+          "detail": "Servo, sensing and automation"
+        },
+        {
+          "name": "Yaskawa",
+          "detail": "Servo drives and motion"
+        }
+      ],
+      "stackTitle": "What we put together",
+      "stack": [
+        "PLC",
+        "HMI",
+        "VFD / drives",
+        "Servo and motion",
+        "SCADA",
+        "Industrial networking",
+        "Smart sensors",
+        "Edge connectivity",
+        "OPC UA / MQTT",
+        "Digital dashboards"
+      ]
+    },
+    "industries": {
+      "eyebrow": "Industries",
+      "title": "12 industries, one engineering team",
+      "intro": "Automation, control, monitoring and engineering support, shaped to each plant.",
+      "items": [
+        "Manufacturing",
+        "Textile and garments",
+        "Food and beverage",
+        "Packaging",
+        "Pharmaceutical",
+        "Chemical processing",
+        "Plastic and rubber",
+        "Steel and metal",
+        "Cement",
+        "Power and energy",
+        "Water and wastewater",
+        "HVAC and cooling"
+      ]
+    },
+    "projects": {
+      "eyebrow": "Selected projects",
+      "title": "18 projects we are proud of",
+      "intro": "A cross-section of our work for manufacturers across Bangladesh. Machines marked “Made in Bangladesh” were built here.",
+      "filterLabel": "Show projects by technology",
+      "all": "All",
+      "showing": "{count, plural, one {# project shown} other {# projects shown}}",
+      "madeInBd": "Made in Bangladesh",
+      "client": "Client",
+      "industry": "Industry",
+      "technology": "Technology",
+      "items": [
+        {
+          "title": "Web-based ETP SCADA",
+          "summary": "Effluent treatment plant control you can open from anywhere in the world.",
+          "client": "Naturub Accessories Bangladesh (Pvt) Ltd",
+          "industry": "Garment exporter",
+          "technology": "Siemens",
+          "techKey": "siemens",
+          "madeInBd": true
+        },
+        {
+          "title": "Washing machine production plant",
+          "summary": "Installation, commissioning and programming.",
+          "client": "Fair Electronics, Hisense",
+          "industry": "Electronics",
+          "technology": "Mitsubishi",
+          "techKey": "mitsubishi",
+          "madeInBd": false
+        },
+        {
+          "title": "Refrigerator back-panel sheet cutting machine",
+          "summary": "Machine automation.",
+          "client": "Rangs Electronics",
+          "industry": "Electronics",
+          "technology": "Mitsubishi",
+          "techKey": "mitsubishi",
+          "madeInBd": false
+        },
+        {
+          "title": "High-speed duplex paper cutting plant",
+          "summary": "Plant commissioned at 300 pieces per minute.",
+          "client": "Jamuna Paper Mills Ltd",
+          "industry": "Paper",
+          "technology": "Siemens",
+          "techKey": "siemens",
+          "madeInBd": false
+        },
+        {
+          "title": "Automatic carpet ageing machine",
+          "summary": "A locally built machine, automated end to end.",
+          "client": "Mamun Group of Industries",
+          "industry": "Textile",
+          "technology": "Siemens",
+          "techKey": "siemens",
+          "madeInBd": true
+        },
+        {
+          "title": "Ammonia cracker machine",
+          "summary": "Reprogrammed and retrofitted for better performance.",
+          "client": "Bangladesh Blade Factory Limited",
+          "industry": "Blade manufacturing",
+          "technology": "Siemens",
+          "techKey": "siemens",
+          "madeInBd": false
+        },
+        {
+          "title": "Detergent packaging machine",
+          "summary": "Installation and commissioning.",
+          "client": "Kallol Chemicals Limited",
+          "industry": "Chemicals",
+          "technology": "Mitsubishi",
+          "techKey": "mitsubishi",
+          "madeInBd": false
+        },
+        {
+          "title": "Air conditioner production line",
+          "summary": "Automation of the full production line.",
+          "client": "Singer / Beko",
+          "industry": "Electronics",
+          "technology": "Siemens",
+          "techKey": "siemens",
+          "madeInBd": true
+        },
+        {
+          "title": "CNC foam cutting machine",
+          "summary": "A machine developed here in Bangladesh.",
+          "client": "Bengal Group of Industries",
+          "industry": "Foam",
+          "technology": "Siemens",
+          "techKey": "siemens",
+          "madeInBd": true
+        },
+        {
+          "title": "Industrial chemical dosing system",
+          "summary": "Designed and built in Bangladesh.",
+          "client": "RFL, BBML",
+          "industry": "Artificial leather",
+          "technology": "Siemens",
+          "techKey": "siemens",
+          "madeInBd": true
+        },
+        {
+          "title": "Booster pump automation",
+          "summary": "Pump control and monitoring.",
+          "client": "Mondol Group",
+          "industry": "Textile",
+          "technology": "Siemens",
+          "techKey": "siemens",
+          "madeInBd": true
+        },
+        {
+          "title": "Chiller retrofit",
+          "summary": "Upgraded to a new PLC and SCADA.",
+          "client": "HAMKO Group",
+          "industry": "Plastic",
+          "technology": "Siemens",
+          "techKey": "siemens",
+          "madeInBd": true
+        },
+        {
+          "title": "Pouch machine retrofit",
+          "summary": "New controls and mechanical changes.",
+          "client": "Bombay Sweets & Co. Ltd.",
+          "industry": "Food",
+          "technology": "Mitsubishi",
+          "techKey": "mitsubishi",
+          "madeInBd": true
+        },
+        {
+          "title": "Powder milk packaging machine",
+          "summary": "Servo-driven packaging automation.",
+          "client": "MH Group",
+          "industry": "Food",
+          "technology": "Vigor & Yaskawa Servopack",
+          "techKey": "yaskawa",
+          "madeInBd": false
+        },
+        {
+          "title": "ETP automation",
+          "summary": "Fully automatic, with monitoring.",
+          "client": "Square Food & Beverage Ltd.",
+          "industry": "Food & Beverage",
+          "technology": "Delta",
+          "techKey": "delta",
+          "madeInBd": true
+        },
+        {
+          "title": "Flexo printing machine",
+          "summary": "Control system retrofitted.",
+          "client": "Chaity Group",
+          "industry": "Paper",
+          "technology": "Delta",
+          "techKey": "delta",
+          "madeInBd": false
+        },
+        {
+          "title": "Robotic blister packaging",
+          "summary": "Packaging automation for medicines.",
+          "client": "Getwell",
+          "industry": "Pharmaceutical",
+          "technology": "Siemens",
+          "techKey": "siemens",
+          "madeInBd": false
+        },
+        {
+          "title": "Smart utility saving in injection moulding",
+          "summary": "Automation that cuts power and utility use.",
+          "client": "RFL Stationery",
+          "industry": "Injection moulding",
+          "technology": "Siemens",
+          "techKey": "siemens",
+          "madeInBd": false
+        }
+      ]
+    },
+    "why": {
+      "eyebrow": "Why MechWare",
+      "title": "Why factories work with us",
+      "items": [
+        {
+          "title": "Built around your process",
+          "body": "Every solution starts from your machine, your process and how your team works."
+        },
+        {
+          "title": "One team, start to finish",
+          "body": "Engineering, programming, integration, commissioning and support from the same people."
+        },
+        {
+          "title": "Many platforms",
+          "body": "Hands-on experience with Siemens, Mitsubishi Electric, Delta and Omron."
+        },
+        {
+          "title": "We upgrade old machines",
+          "body": "Modern controls for existing machinery, so your past investment keeps paying off."
+        },
+        {
+          "title": "Modern technology",
+          "body": "Automation together with IIoT, smart sensors, SCADA and Industry 4.0 ideas."
+        },
+        {
+          "title": "We stay after handover",
+          "body": "Troubleshooting, maintenance and optimisation for as long as you need us."
+        }
+      ],
+      "quote": "Good automation is not just installing technology. It makes a plant more reliable, easier to see into, and smarter to run."
+    },
+    "lifecycle": {
+      "eyebrow": "After handover",
+      "title": "Training, maintenance and support",
+      "intro": "We aim to be your engineering partner for the whole life of the system, not only on installation day.",
+      "items": [
+        {
+          "title": "Preventive maintenance",
+          "body": "Planned checks that stop avoidable breakdowns."
+        },
+        {
+          "title": "Retrofits",
+          "body": "New controls for outdated machines, with better performance."
+        },
+        {
+          "title": "Training",
+          "body": "Practical training for operators, technicians and engineers."
+        },
+        {
+          "title": "Troubleshooting",
+          "body": "Help with PLC, HMI, drive, instrument and control faults."
+        },
+        {
+          "title": "System optimisation",
+          "body": "Tuning sequences, control logic and monitoring."
+        },
+        {
+          "title": "Documentation",
+          "body": "Project documents, manuals and knowledge transfer."
+        }
+      ]
+    },
+    "roadmap": {
+      "eyebrow": "Where we are going",
+      "title": "From automation today to machines made at home",
+      "stages": [
+        {
+          "tag": "Now",
+          "title": "Automation and control",
+          "body": "PLC, HMI, SCADA, drives, instrumentation, retrofits and custom machine automation."
+        },
+        {
+          "tag": "Next",
+          "title": "Smart manufacturing",
+          "body": "IIoT, edge connectivity, energy monitoring and data dashboards for connected factories."
+        },
+        {
+          "tag": "Vision",
+          "title": "A machine manufacturing plant",
+          "body": "An advanced machine factory in Bangladesh: local machines, global standards."
+        }
+      ],
+      "goal": "Our goal is not just to automate. It is to help industry get smarter."
+    },
+    "contact": {
+      "eyebrow": "Let’s build smarter industries",
+      "title": "Tell us about your machine or plant",
+      "body": "A short call or visit is usually enough for us to tell you what is possible, how long it takes and roughly what it costs.",
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Office",
+      "linkedin": "LinkedIn",
+      "none": "Our phone and email will appear here soon. Meanwhile you can send us a request for quote.",
+      "requestQuote": "Request a quote",
+      "browseParts": "Browse parts"
+    }
   }
 }

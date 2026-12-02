@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { jsonLdString } from '../../../lib/json-ld';
 
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HelpPage() {
-  const t = await getTranslations('Help');
+  const [t, tp, locale] = await Promise.all([getTranslations('Help'), getTranslations('CompanyProfile'), getLocale()]);
   const groups = t.raw('groups') as Group[];
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -49,6 +50,11 @@ export default async function HelpPage() {
       <section aria-labelledby="faq-contact" className="mt-10">
         <h2 id="faq-contact" className="text-xl font-bold text-text">{t('contactTitle')}</h2>
         <p className="mt-3 text-text-muted">{t('contactPlaceholder')}</p>
+        <p className="mt-2">
+          <Link prefetch={false} href={locale === 'bn' ? '/bn/company-profile' : '/company-profile'} className="font-semibold text-accent hover:underline">
+            {tp('helpLink')}
+          </Link>
+        </p>
       </section>
     </main>
   );

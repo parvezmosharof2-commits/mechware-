@@ -1,0 +1,428 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { getLocale, getTranslations } from 'next-intl/server';
+import {
+  ArrowRight,
+  BadgeCheck,
+  BrickWall,
+  CalendarCheck,
+  Cpu,
+  Droplets,
+  Factory,
+  Fan,
+  FileText,
+  FlaskConical,
+  Gauge,
+  Headset,
+  History,
+  Layers,
+  MonitorDot,
+  Network,
+  Package,
+  Pill,
+  Quote,
+  RefreshCw,
+  Shirt,
+  SlidersHorizontal,
+  Snowflake,
+  Target,
+  UtensilsCrossed,
+  Workflow,
+  Wrench,
+  Zap,
+  Anvil,
+  Cylinder,
+  GraduationCap,
+  type LucideIcon
+} from 'lucide-react';
+import { HeroDiagram } from '../../../components/company-profile/HeroDiagram';
+import { CountUp, ProjectFilter, RevealOnScroll } from '../../../components/company-profile/motion';
+import styles from '../../../components/company-profile/company-profile.module.css';
+import { ContactLines } from '../../../components/layout/ContactLines';
+import { contactEnv, contactLines, countByTech, formatCount, type ProjectTech } from '../../../lib/company-profile';
+import { jsonLdString } from '../../../lib/json-ld';
+import { absoluteUrl } from '../../../lib/site-url';
+
+type Item = { title: string; body: string };
+type Stat = { value: number; suffix: string; label: string; body: string };
+type Project = { title: string; summary: string; client: string; industry: string; technology: string; techKey: ProjectTech; madeInBd: boolean };
+type Stage = { tag: string; title: string; body: string };
+type Platform = { name: string; detail: string };
+
+const SERVICE_ICONS: LucideIcon[] = [Cpu, Gauge, Snowflake, MonitorDot, Wrench, Factory];
+const INDUSTRY_ICONS: LucideIcon[] = [Factory, Shirt, UtensilsCrossed, Package, Pill, FlaskConical, Cylinder, Anvil, BrickWall, Zap, Droplets, Fan];
+const WHY_ICONS: LucideIcon[] = [Target, Workflow, Layers, History, Network, Headset];
+const LIFECYCLE_ICONS: LucideIcon[] = [CalendarCheck, RefreshCw, GraduationCap, Wrench, SlidersHorizontal, FileText];
+const TECH_LABEL: Record<ProjectTech, string> = { siemens: 'Siemens', mitsubishi: 'Mitsubishi', delta: 'Delta', yaskawa: 'Yaskawa' };
+
+const vars = (i: number) => ({ '--i': i }) as React.CSSProperties;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const [t, locale] = await Promise.all([getTranslations('CompanyProfile'), getLocale()]);
+  const path = locale === 'bn' ? '/bn/company-profile' : '/company-profile';
+  return {
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+    alternates: { canonical: path, languages: { en: '/company-profile', bn: '/bn/company-profile', 'x-default': '/company-profile' } },
+    openGraph: {
+      type: 'website',
+      siteName: 'MECHWARE',
+      title: t('metaTitle'),
+      description: t('metaDescription'),
+      url: path,
+      locale: locale === 'bn' ? 'bn_BD' : 'en_US'
+    }
+  };
+}
+
+function SectionHead({ id, eyebrow, title, intro, center = false }: { id: string; eyebrow: string; title: string; intro?: string; center?: boolean }) {
+  return (
+    <div data-reveal className={center ? 'mx-auto max-w-3xl text-center' : 'max-w-3xl'}>
+      <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent">{eyebrow}</p>
+      <h2 id={id} className="mt-2 font-display text-2xl font-extrabold tracking-tight text-text md:text-4xl">{title}</h2>
+      {intro && <p className="mt-3 text-base leading-relaxed text-text-muted md:text-lg">{intro}</p>}
+    </div>
+  );
+}
+
+export default async function CompanyProfilePage() {
+  const [t, locale] = await Promise.all([getTranslations('CompanyProfile'), getLocale()]);
+  const loc = locale === 'bn' ? 'bn' : 'en';
+  const prefix = loc === 'bn' ? '/bn' : '';
+
+  const stats = t.raw('numbers.items') as Stat[];
+  const services = t.raw('about.services') as Item[];
+  const steps = t.raw('process.steps') as Item[];
+  const platforms = t.raw('tech.platforms') as Platform[];
+  const stack = t.raw('tech.stack') as string[];
+  const industries = t.raw('industries.items') as string[];
+  const projects = t.raw('projects.items') as Project[];
+  const why = t.raw('why.items') as Item[];
+  const lifecycle = t.raw('lifecycle.items') as Item[];
+  const stages = t.raw('roadmap.stages') as Stage[];
+
+  const techCounts = countByTech(projects);
+  const chips = [
+    { key: 'all', label: t('projects.all'), count: formatCount(projects.length, loc) },
+    ...techCounts.map((c) => ({ key: c.key, label: TECH_LABEL[c.key], count: formatCount(c.count, loc) }))
+  ];
+  const showing: Record<string, string> = Object.fromEntries([
+    ['all', t('projects.showing', { count: projects.length })],
+    ...techCounts.map((c) => [c.key, t('projects.showing', { count: c.count })])
+  ]);
+
+  const contact = contactLines(contactEnv(), loc);
+  const contactLabels = { phone: t('contact.phone'), email: t('contact.email'), address: t('contact.address'), linkedin: t('contact.linkedin') };
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'MECHWARE',
+    url: absoluteUrl('/'),
+    logo: absoluteUrl('/brand/mechware-logo.svg'),
+    foundingDate: '2024',
+    slogan: t('hero.tagline'),
+    description: t('metaDescription'),
+    areaServed: 'BD',
+    address: { '@type': 'PostalAddress', addressLocality: 'Dhaka', addressCountry: 'BD' }
+  };
+
+  const btnPrimary =
+    'inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-accent px-6 font-semibold text-accent-fg shadow-md transition-colors duration-base hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+  const btnGhost =
+    'inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-white/50 px-6 font-semibold text-white transition-colors duration-base hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+
+  return (
+    <main id="main" className={styles.root}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
+      <RevealOnScroll rootId="main" />
+
+      {/* 1. Hero */}
+      <section aria-labelledby="cp-hero" className={styles.hero}>
+        <div aria-hidden className={styles.heroGrid} />
+        <div aria-hidden className={styles.heroGlow} />
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 md:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
+          <div>
+            <p className={`${styles.enter} text-sm font-semibold uppercase tracking-[0.14em] text-[#9FDDE2]`} style={vars(0)}>{t('hero.eyebrow')}</p>
+            <h1 id="cp-hero" className={`${styles.enter} mt-4 font-display text-4xl font-extrabold tracking-tight md:text-6xl`} style={vars(1)}>
+              MECHWARE
+              <span className="mt-2 block text-2xl font-bold text-[#F4B48C] md:text-4xl">{t('hero.tagline')}</span>
+            </h1>
+            <p className={`${styles.enter} mt-5 max-w-xl text-base leading-relaxed text-white/85 md:text-lg`} style={vars(2)}>{t('hero.lead')}</p>
+            <div className={`${styles.enter} mt-8 flex flex-col gap-3 min-[420px]:flex-row`} style={vars(3)}>
+              <a href="#projects" className={btnPrimary}>
+                {t('hero.ctaProjects')}
+                <ArrowRight aria-hidden className="h-4 w-4" />
+              </a>
+              <a href="#contact" className={btnGhost}>{t('hero.ctaContact')}</a>
+            </div>
+          </div>
+          <div className={`${styles.enter} mx-auto w-full max-w-xl`} style={vars(4)}>
+            <HeroDiagram
+              labels={{
+                title: t('hero.diagramTitle'),
+                desc: t('hero.diagramDesc'),
+                sensor: t('hero.nodes.sensor'),
+                plc: t('hero.nodes.plc'),
+                scada: t('hero.nodes.scada'),
+                cloud: t('hero.nodes.cloud')
+              }}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Numbers */}
+      <section aria-labelledby="cp-numbers" className="border-b border-surface-border bg-bg-subtle">
+        <div className="mx-auto max-w-7xl px-4 py-12 md:py-16">
+          <h2 id="cp-numbers" className="sr-only">{t('numbers.title')}</h2>
+          <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {stats.map((s, i) => (
+              <li key={s.label} data-reveal style={vars(i)} className="rounded-xl border border-surface-border bg-surface p-5 shadow-sm md:p-6">
+                <p className="font-display text-4xl font-extrabold text-primary md:text-5xl">
+                  <CountUp value={s.value} suffix={s.suffix} locale={loc} />
+                </p>
+                <p className="mt-2 font-semibold text-text">{s.label}</p>
+                <p className="mt-1 text-sm leading-relaxed text-text-muted">{s.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 3. Who we are + services */}
+      <section aria-labelledby="cp-about" className="mx-auto max-w-7xl px-4 py-14 md:py-20">
+        <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr]">
+          <div>
+            <SectionHead id="cp-about" eyebrow={t('about.eyebrow')} title={t('about.title')} />
+            <p data-reveal className="mt-4 max-w-2xl leading-relaxed text-text-muted md:text-lg">{t('about.body')}</p>
+          </div>
+          <div className="grid gap-4 self-start">
+            {(['vision', 'mission'] as const).map((k, i) => (
+              <div key={k} data-reveal style={vars(i)} className="rounded-xl border-s-4 border-[#1F6F78] bg-bg-subtle p-5">
+                <p className="text-sm font-bold uppercase tracking-wider text-[#1F6F78]">{t(`about.${k}Title`)}</p>
+                <p className="mt-1 leading-relaxed text-text">{t(`about.${k}`)}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <h3 data-reveal className="mt-14 font-display text-xl font-bold text-text md:text-2xl">{t('about.servicesTitle')}</h3>
+        <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {services.map((s, i) => {
+            const Icon = SERVICE_ICONS[i] ?? Cpu;
+            return (
+              <li key={s.title} data-reveal style={vars(i % 3)} className={`${styles.lift} rounded-xl border border-surface-border bg-surface p-5 shadow-sm hover:shadow-md`}>
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-[#002060] text-white">
+                  <Icon aria-hidden className="h-5 w-5" />
+                </span>
+                <h4 className="mt-4 font-semibold text-text">{s.title}</h4>
+                <p className="mt-1 text-sm leading-relaxed text-text-muted">{s.body}</p>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {/* 4. How we work: the 8 steps */}
+      <section aria-labelledby="cp-process" className="border-y border-surface-border bg-bg-subtle">
+        <div className="mx-auto max-w-7xl px-4 py-14 md:py-20">
+          <SectionHead id="cp-process" eyebrow={t('process.eyebrow')} title={t('process.title')} intro={t('process.intro')} />
+          <ol className="mt-10 grid gap-5 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10">
+            {steps.map((s, i) => (
+              <li
+                key={s.title}
+                data-reveal
+                style={vars(i)}
+                className={`relative flex gap-4 lg:block ${i === steps.length - 1 ? styles.lastStep : ''} ${i % 4 === 3 ? styles.rowEnd : ''}`}
+              >
+                <span aria-hidden className={styles.connector} />
+                <span className={`${styles.stepNumber} inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#002060] font-display text-base font-bold text-white ring-4 ring-bg-subtle`}>
+                  {formatCount(i + 1, loc)}
+                </span>
+                <div className="pb-1 lg:mt-4">
+                  <h3 className="font-semibold text-text">{s.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-text-muted">{s.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* 5. Technology */}
+      <section aria-labelledby="cp-tech" className="mx-auto max-w-7xl px-4 py-14 md:py-20">
+        <SectionHead id="cp-tech" eyebrow={t('tech.eyebrow')} title={t('tech.title')} intro={t('tech.intro')} />
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {platforms.map((p, i) => (
+            <li key={p.name} data-reveal style={vars(i)} className={`${styles.lift} rounded-xl border border-surface-border bg-surface p-5 shadow-sm`}>
+              <p className="font-display text-lg font-extrabold tracking-tight text-primary">{p.name}</p>
+              <p className="mt-2 text-sm leading-relaxed text-text-muted">{p.detail}</p>
+            </li>
+          ))}
+        </ul>
+        <h3 data-reveal className="mt-10 font-semibold text-text">{t('tech.stackTitle')}</h3>
+        <ul data-reveal className="mt-3 flex flex-wrap gap-2">
+          {stack.map((s) => (
+            <li key={s} className="rounded-full border border-[#1F6F78]/40 bg-[#1F6F78]/10 px-3 py-1.5 text-sm font-medium text-text">{s}</li>
+          ))}
+        </ul>
+      </section>
+
+      {/* 6. Industries */}
+      <section aria-labelledby="cp-industries" className="border-y border-surface-border bg-bg-subtle">
+        <div className="mx-auto max-w-7xl px-4 py-14 md:py-20">
+          <SectionHead id="cp-industries" eyebrow={t('industries.eyebrow')} title={t('industries.title')} intro={t('industries.intro')} />
+          <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {industries.map((name, i) => {
+              const Icon = INDUSTRY_ICONS[i] ?? Factory;
+              return (
+                <li key={name} data-reveal style={vars(i % 4)} className="flex items-center gap-3 rounded-lg border border-surface-border bg-surface p-3 md:p-4">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#1F6F78]/10 text-[#1F6F78]">
+                    <Icon aria-hidden className="h-5 w-5" />
+                  </span>
+                  <span className="text-sm font-semibold leading-snug text-text md:text-base">{name}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
+      {/* 7. Projects */}
+      <section id="projects" aria-labelledby="cp-projects" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-14 md:py-20">
+        <SectionHead id="cp-projects" eyebrow={t('projects.eyebrow')} title={t('projects.title')} intro={t('projects.intro')} />
+        <div className="mt-8">
+          <ProjectFilter chips={chips} groupLabel={t('projects.filterLabel')} showing={showing}>
+            <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {projects.map((p, i) => (
+                <li
+                  key={p.title}
+                  data-tech={p.techKey}
+                  className={`${styles.lift} flex flex-col rounded-xl border border-surface-border bg-surface p-5 shadow-sm hover:shadow-md`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="font-mono text-xs font-semibold text-text-muted">{formatCount(i + 1, loc).padStart(2, loc === 'bn' ? '০' : '0')}</span>
+                    {p.madeInBd && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#0F7B4F]/10 px-2.5 py-1 text-xs font-semibold text-[#0B6B44]">
+                        <BadgeCheck aria-hidden className="h-3.5 w-3.5" />
+                        {t('projects.madeInBd')}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="mt-3 font-display text-lg font-bold leading-snug text-text">{p.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-text-muted">{p.summary}</p>
+                  <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-t border-surface-border pt-3 text-sm">
+                    <dt className="text-text-muted">{t('projects.client')}</dt>
+                    <dd className="font-semibold text-text">{p.client}</dd>
+                    <dt className="text-text-muted">{t('projects.industry')}</dt>
+                    <dd className="text-text">{p.industry}</dd>
+                    <dt className="text-text-muted">{t('projects.technology')}</dt>
+                    <dd className="text-text">{p.technology}</dd>
+                  </dl>
+                </li>
+              ))}
+            </ul>
+          </ProjectFilter>
+        </div>
+      </section>
+
+      {/* 8. Why MechWare */}
+      <section aria-labelledby="cp-why" className="border-y border-surface-border bg-bg-subtle">
+        <div className="mx-auto max-w-7xl px-4 py-14 md:py-20">
+          <SectionHead id="cp-why" eyebrow={t('why.eyebrow')} title={t('why.title')} />
+          <ul className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+            {why.map((w, i) => {
+              const Icon = WHY_ICONS[i] ?? Target;
+              return (
+                <li key={w.title} data-reveal style={vars(i % 3)} className="flex gap-4">
+                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent">
+                    <Icon aria-hidden className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <h3 className="font-semibold text-text">{w.title}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-text-muted">{w.body}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <figure data-reveal className="mt-12 rounded-xl bg-[#002060] p-6 text-white md:p-8">
+            <Quote aria-hidden className="h-7 w-7 text-[#F4B48C]" />
+            <blockquote className="mt-3 font-display text-lg font-semibold leading-relaxed md:text-2xl">{t('why.quote')}</blockquote>
+          </figure>
+        </div>
+      </section>
+
+      {/* 9. Lifecycle support */}
+      <section aria-labelledby="cp-lifecycle" className="mx-auto max-w-7xl px-4 py-14 md:py-20">
+        <SectionHead id="cp-lifecycle" eyebrow={t('lifecycle.eyebrow')} title={t('lifecycle.title')} intro={t('lifecycle.intro')} />
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {lifecycle.map((l, i) => {
+            const Icon = LIFECYCLE_ICONS[i] ?? Wrench;
+            return (
+              <li key={l.title} data-reveal style={vars(i % 3)} className="flex gap-4 rounded-xl border border-surface-border bg-surface p-5">
+                <Icon aria-hidden className="mt-0.5 h-6 w-6 shrink-0 text-[#1F6F78]" />
+                <div>
+                  <h3 className="font-semibold text-text">{l.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-text-muted">{l.body}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {/* 10. Roadmap */}
+      <section aria-labelledby="cp-roadmap" className="border-y border-surface-border bg-bg-subtle">
+        <div className="mx-auto max-w-7xl px-4 py-14 md:py-20">
+          <SectionHead id="cp-roadmap" eyebrow={t('roadmap.eyebrow')} title={t('roadmap.title')} />
+          <div aria-hidden className={`${styles.track} mt-10 hidden md:block`} />
+          <ol className="mt-6 grid gap-4 md:grid-cols-3">
+            {stages.map((s, i) => (
+              <li
+                key={s.tag}
+                data-reveal
+                style={vars(i)}
+                className={`rounded-xl border p-6 ${i === 0 ? 'border-[#002060] bg-[#002060] text-white' : 'border-surface-border bg-surface text-text'}`}
+              >
+                <p className={`inline-block rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${i === 0 ? 'bg-accent text-accent-fg' : 'bg-bg-muted text-text'}`}>
+                  {s.tag}
+                </p>
+                <h3 className="mt-4 font-display text-xl font-bold">{s.title}</h3>
+                <p className={`mt-2 text-sm leading-relaxed ${i === 0 ? 'text-white/85' : 'text-text-muted'}`}>{s.body}</p>
+              </li>
+            ))}
+          </ol>
+          <p data-reveal className="mt-8 text-center font-display text-lg font-bold text-primary md:text-xl">{t('roadmap.goal')}</p>
+        </div>
+      </section>
+
+      {/* 11. Closing call to action + contact */}
+      <section id="contact" aria-labelledby="cp-contact" className={`${styles.hero} scroll-mt-24`}>
+        <div aria-hidden className={styles.heroGrid} />
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:py-20 lg:grid-cols-[1.2fr_1fr]">
+          <div data-reveal>
+            <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#F4B48C]">{t('contact.eyebrow')}</p>
+            <h2 id="cp-contact" className="mt-2 font-display text-3xl font-extrabold tracking-tight md:text-4xl">{t('contact.title')}</h2>
+            <p className="mt-4 max-w-xl leading-relaxed text-white/85 md:text-lg">{t('contact.body')}</p>
+            <div className="mt-8 flex flex-col gap-3 min-[420px]:flex-row">
+              <Link prefetch={false} href={`${prefix}/request-quote`} className={btnPrimary}>
+                {t('contact.requestQuote')}
+                <ArrowRight aria-hidden className="h-4 w-4" />
+              </Link>
+              <Link prefetch={false} href={`${prefix}/search`} className={btnGhost}>{t('contact.browseParts')}</Link>
+            </div>
+          </div>
+          <div data-reveal style={vars(1)} className="self-center rounded-xl border border-white/20 bg-white/5 p-6">
+            {contact.length > 0 ? (
+              <ContactLines lines={contact} labels={contactLabels} variant="page" />
+            ) : (
+              <p className="leading-relaxed text-white/85">{t('contact.none')}</p>
+            )}
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}

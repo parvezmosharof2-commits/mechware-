@@ -5,5 +5,5 @@ import { LEGAL_APPROVED, LEGAL_SLUGS } from '../content/legal';
  * and must not be advertised to crawlers. They join automatically once `LEGAL_APPROVED` is set after the lawyer's sign-off.
  */
 export function staticPagePaths(): string[] {
-  return ['/', '/help', ...(LEGAL_APPROVED ? LEGAL_SLUGS.map((s) => `/legal/${s}`) : [])];
+  return ['/', '/help', '/company-profile', ...(LEGAL_APPROVED ? LEGAL_SLUGS.map((s) => `/legal/${s}`) : [])];
 }

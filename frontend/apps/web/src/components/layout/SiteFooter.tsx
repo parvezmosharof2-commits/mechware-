@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { contactEnv, contactLines } from '../../lib/company-profile';
 import { BrandLockup } from './BrandLockup';
+import { ContactLines } from './ContactLines';
 
 const LEGAL = [
   ['terms', '/legal/terms'],
@@ -13,8 +15,11 @@ const LEGAL = [
 ] as const;
 
 export async function SiteFooter() {
-  const [locale, t] = await Promise.all([getLocale(), getTranslations('Layout')]);
+  const [locale, t, tp] = await Promise.all([getLocale(), getTranslations('Layout'), getTranslations('CompanyProfile')]);
   const prefix = locale === 'bn' ? '/bn' : '';
+  // Phone, e-mail and address come from NEXT_PUBLIC_CONTACT_* (kept out of the repository); empty values are hidden.
+  const contact = contactLines(contactEnv(), locale);
+  const contactLabels = { phone: tp('contact.phone'), email: tp('contact.email'), address: tp('contact.address'), linkedin: tp('contact.linkedin') };
   const link = 'text-sm text-text-muted hover:text-text hover:underline';
 
   return (
@@ -41,7 +46,16 @@ export async function SiteFooter() {
         </nav>
         <div>
           <h2 className="text-sm font-semibold text-text">{t('contactHeading')}</h2>
-          <p className="mt-3 text-sm text-text-muted">{t('contactPlaceholder')}</p>
+          <div className="mt-3">
+            {contact.length > 0 ? (
+              <ContactLines lines={contact} labels={contactLabels} />
+            ) : (
+              <p className="text-sm text-text-muted">{t('contactPlaceholder')}</p>
+            )}
+          </div>
+          <p className="mt-3">
+            <Link prefetch={false} href={`${prefix}/company-profile`} className={`${link} font-semibold`}>{tp('footerLink')}</Link>
+          </p>
         </div>
       </div>
       <div className="border-t border-surface-border px-4 py-4 text-center text-xs text-text-muted">
