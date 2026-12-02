@@ -512,6 +512,8 @@ export * from "./product-images-model";
 export * from "./product-images";
 export * from "./product-attributes-model";
 export * from "./product-attributes";
+export * from "./catalog-taxonomy-model";
+export * from "./catalog-taxonomy";
 export * from "./credit-payments-model";
 export * from "./credit-payments";
 export * from "./bank-transfers-model";

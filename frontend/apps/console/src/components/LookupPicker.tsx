@@ -53,7 +53,7 @@ export function BrandLookupPicker(p: { value: Picked | null; onChange: (v: Picke
   return (
     <LookupPicker label={p.label ?? 'Brand'} idPrefix={`${p.idPrefix}-brand`} value={p.value} onChange={p.onChange} error={p.error} disabled={p.disabled}
       clearLabel={p.allowClear === false ? undefined : 'Clear brand'} noneText="No brand"
-      search={async (q) => (await catalogAdminApi.brands(q)).data.items.map((b) => ({ id: b.id, label: b.nameEn }))} />
+      search={async (q) => (await catalogAdminApi.brands(q)).data.items.map((b) => ({ id: b.id, label: b.isActive ? b.nameEn : `${b.nameEn} (hidden in the shop)` }))} />
   );
 }
 
@@ -61,6 +61,6 @@ export function CategoryLookupPicker(p: { value: Picked | null; onChange: (v: Pi
   return (
     <LookupPicker label={p.label ?? 'Category'} idPrefix={`${p.idPrefix}-category`} value={p.value} onChange={p.onChange} error={p.error} disabled={p.disabled}
       clearLabel={p.clearable ? 'Clear category' : undefined} noneText="No category chosen"
-      search={async (q) => (await catalogAdminApi.categories(q)).data.items.map((c) => ({ id: c.id, label: categoryLabel(c) }))} />
+      search={async (q) => (await catalogAdminApi.categories(q)).data.items.map((c) => ({ id: c.id, label: c.isActive ? categoryLabel(c) : `${categoryLabel(c)} (hidden in the shop)` }))} />
   );
 }

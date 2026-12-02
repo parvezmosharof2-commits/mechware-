@@ -121,6 +121,20 @@ export const CONSOLE_NAV_ITEMS: ConsoleNavItem[] = [
     group: 'Catalogue'
   },
   {
+    id: 'catalog-categories',
+    label: 'Categories',
+    requiredPermission: 'catalog.manage',
+    href: '/catalog/categories',
+    group: 'Catalogue'
+  },
+  {
+    id: 'catalog-brands',
+    label: 'Brands',
+    requiredPermission: 'catalog.manage',
+    href: '/catalog/brands',
+    group: 'Catalogue'
+  },
+  {
     id: 'catalog-import',
     label: 'Bulk catalogue import',
     requiredPermission: 'catalog.manage',
