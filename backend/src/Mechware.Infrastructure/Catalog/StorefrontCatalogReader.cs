@@ -315,7 +315,8 @@ public sealed class StorefrontCatalogReader : IStorefrontCatalogReader
         if (cached.HasValue)
             return JsonSerializer.Deserialize<List<CategoryNodeDto>>((string)cached!, CacheJson.Options) ?? [];
 
-        var all = await _db.Categories.AsNoTracking().OrderBy(c => c.SortOrder).ThenBy(c => c.NameEn).ToListAsync(ct);
+        // Hidden categories (and everything under them) are left out of the menus.
+        var all = await _db.Categories.AsNoTracking().Where(c => !c.IsHidden).OrderBy(c => c.SortOrder).ThenBy(c => c.NameEn).ToListAsync(ct);
         var byParent = all.ToLookup(c => c.ParentId);
         CategoryNodeDto Build(Category c) => new(c.Id, c.NameEn, c.NameBn, c.Slug, c.MaterializedPath, c.Depth, c.ImageUrl,
             byParent[c.Id].Select(Build).ToList());
@@ -333,7 +334,7 @@ public sealed class StorefrontCatalogReader : IStorefrontCatalogReader
             return JsonSerializer.Deserialize<List<BrandListItemDto>>((string)cached!, CacheJson.Options) ?? [];
 
         var brands = await _db.Brands.AsNoTracking()
-            .Where(b => _db.Products.Any(p => p.BrandId == b.Id && p.Status == ProductStatus.Active && p.DeletedAtUtc == null))
+            .Where(b => !b.IsHidden && _db.Products.Any(p => p.BrandId == b.Id && p.Status == ProductStatus.Active && p.DeletedAtUtc == null))
             .OrderBy(b => b.Name).ThenBy(b => b.Slug)
             .Select(b => new BrandListItemDto(b.Slug, b.Name, b.LogoUrl))
             .ToListAsync(ct);
@@ -367,6 +368,11 @@ public sealed class StorefrontCatalogReader : IStorefrontCatalogReader
             return movedTo is null ? SlugLookupResult<PagedResult<ProductCardDto>>.NotFound()
                 : SlugLookupResult<PagedResult<ProductCardDto>>.MovedTo(movedTo);
         }
+
+        // A hidden category, or one under a hidden category, has no storefront page.
+        var path = category.MaterializedPath;
+        if (await _db.Categories.AsNoTracking().AnyAsync(c => c.IsHidden && (c.Id == category.Id || path.StartsWith(c.MaterializedPath + ".")), ct))
+            return SlugLookupResult<PagedResult<ProductCardDto>>.NotFound();
 
         var prefix = category.MaterializedPath + ".";
         var basis = _db.Products.AsNoTracking()

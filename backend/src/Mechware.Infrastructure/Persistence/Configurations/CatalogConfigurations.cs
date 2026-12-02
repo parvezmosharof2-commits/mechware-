@@ -51,6 +51,9 @@ internal sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
         b.Property(c => c.AttributeSchemaJson).HasColumnName("attribute_schema").HasColumnType("jsonb");
         b.Property(c => c.SeoTitle).HasColumnName("seo_title").HasMaxLength(255);
         b.Property(c => c.SeoDescription).HasColumnName("seo_description");
+        b.Property(c => c.DescriptionEn).HasColumnName("description_en").HasMaxLength(Category.MaxDescriptionLength);
+        b.Property(c => c.DescriptionBn).HasColumnName("description_bn").HasMaxLength(Category.MaxDescriptionLength);
+        b.Property(c => c.IsHidden).HasColumnName("is_hidden");
 
         b.HasIndex(c => c.Slug).IsUnique().HasDatabaseName("ux_categories_slug");
         b.HasIndex(c => c.MaterializedPath).HasDatabaseName("ix_categories_path").HasOperators("varchar_pattern_ops");
@@ -64,11 +67,16 @@ internal sealed class BrandConfiguration : IEntityTypeConfiguration<Brand>
     public void Configure(EntityTypeBuilder<Brand> b)
     {
         b.ToTable("brands");
-        b.MapAudit(updated: false);
-        b.Property(x => x.Name).HasColumnName("name").HasMaxLength(100).IsRequired();
-        b.Property(x => x.Slug).HasColumnName("slug").HasMaxLength(100).IsRequired();
+        b.MapAudit();
+        b.Property<uint>("xmin").HasColumnName("xmin").HasColumnType("xid").ValueGeneratedOnAddOrUpdate().IsConcurrencyToken();   // optimistic concurrency
+        b.Property(x => x.Name).HasColumnName("name").HasMaxLength(Brand.MaxNameLength).IsRequired();
+        b.Property(x => x.Slug).HasColumnName("slug").HasMaxLength(Brand.MaxSlugLength).IsRequired();
         b.Property(x => x.LogoUrl).HasColumnName("logo_url");
         b.Property(x => x.IsVerified).HasColumnName("is_verified");
+        b.Property(x => x.WebsiteUrl).HasColumnName("website_url").HasMaxLength(Brand.MaxWebsiteLength);
+        b.Property(x => x.DescriptionEn).HasColumnName("description_en").HasMaxLength(Brand.MaxDescriptionLength);
+        b.Property(x => x.DescriptionBn).HasColumnName("description_bn").HasMaxLength(Brand.MaxDescriptionLength);
+        b.Property(x => x.IsHidden).HasColumnName("is_hidden");
         b.HasIndex(x => x.Name).IsUnique().HasDatabaseName("ux_brands_name");
         b.HasIndex(x => x.Slug).IsUnique().HasDatabaseName("ux_brands_slug");
     }

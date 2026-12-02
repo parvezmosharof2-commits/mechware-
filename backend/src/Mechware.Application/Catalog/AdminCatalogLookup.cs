@@ -1,9 +1,11 @@
 namespace Mechware.Application.Catalog;
 
-/// <summary>A brand as staff pick it (margin floors). The brand table has no Bangla name and no active flag yet, so <see cref="NameBn"/> is null and <see cref="IsActive"/> is true.</summary>
+/// <summary>A brand as staff pick it (margin floors, product editor). The brand table has no Bangla name, so <see cref="NameBn"/> is null;
+/// <see cref="IsActive"/> is false for a brand hidden from the storefront (it can still be chosen).</summary>
 public sealed record AdminBrandDto(Guid Id, string NameEn, string? NameBn, string Slug, bool IsActive);
 
-/// <summary>A category as staff pick it. <see cref="Path"/> is the English names from the root down to and including this node.</summary>
+/// <summary>A category as staff pick it. <see cref="Path"/> is the English names from the root down to and including this node;
+/// <see cref="IsActive"/> is false when the category itself is hidden from the storefront.</summary>
 public sealed record AdminCategoryDto(Guid Id, string NameEn, string? NameBn, string Slug, Guid? ParentId, IReadOnlyList<string> Path, bool IsActive);
 
 public interface IAdminCatalogLookup

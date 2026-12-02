@@ -44,6 +44,8 @@ public static class DependencyInjection
         services.TryAddScoped<IProductAdminService, ProductAdminService>();
         services.TryAddScoped<IAdminVariantLookup, AdminVariantLookup>();
         services.TryAddScoped<IAdminCatalogLookup, AdminCatalogLookup>();
+        services.TryAddScoped<ICategoryAdminService, CategoryAdminService>();
+        services.TryAddScoped<IBrandAdminService, BrandAdminService>();
         services.TryAddSingleton(new Mechware.Application.Catalog.CatalogImportOptions());
         services.TryAddScoped<Mechware.Application.Catalog.ICatalogImportLookup, CatalogImportLookup>();
         services.TryAddScoped<Mechware.Application.Catalog.ICatalogImportValidator, CatalogImportValidator>();

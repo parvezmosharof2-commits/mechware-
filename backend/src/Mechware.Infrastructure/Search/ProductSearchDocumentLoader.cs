@@ -43,8 +43,10 @@ public sealed class ProductSearchDocumentLoader(MechwareDbContext db, TimeProvid
         if (products.Count == 0) return [];
 
         var brandIds = products.Where(p => p.BrandId != null).Select(p => p.BrandId!.Value).Distinct().ToList();
+        // A hidden brand keeps its name on the card but has no slug in the index, so it is not offered as a filter.
         var brands = await db.Brands.AsNoTracking().Where(b => brandIds.Contains(b.Id))
-            .ToDictionaryAsync(b => b.Id, b => (b.Name, b.Slug), ct);
+            .ToDictionaryAsync(b => b.Id, b => (b.Name, Slug: b.IsHidden ? "" : b.Slug), ct);
+        var hiddenCategorySlugs = (await db.Categories.AsNoTracking().Where(c => c.IsHidden).Select(c => c.Slug).ToListAsync(ct)).ToHashSet(StringComparer.Ordinal);
 
         var categoryIds = products.Select(p => p.CategoryId).Distinct().ToList();
         var categories = await db.Categories.AsNoTracking().Where(c => categoryIds.Contains(c.Id))
@@ -106,7 +108,8 @@ public sealed class ProductSearchDocumentLoader(MechwareDbContext db, TimeProvid
                 BrandName = brand.Name,
                 BrandSlug = brand.Slug,
                 // "root.automation.plc" → ["automation", "plc"]: a filter on any ancestor finds the product.
-                CategoryPath = path.Split('.', StringSplitOptions.RemoveEmptyEntries).Skip(1).ToList(),
+                // From the first hidden category down, the path is left out: a hidden category is no facet and no filter.
+                CategoryPath = path.Split('.', StringSplitOptions.RemoveEmptyEntries).Skip(1).TakeWhile(slug => !hiddenCategorySlugs.Contains(slug)).ToList(),
                 PartNumbers = variants.SelectMany(v => new[] { v.ManufacturerPartNumber, v.Sku })
                     .Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s!).Distinct().ToList(),
                 PartNumberKeys = variants.SelectMany(v => new[] { v.PartNumberKey, v.PartNumberFuzzyKey, PartNumbers.Normalise(v.Sku), PartNumbers.Fuzzy(PartNumbers.Normalise(v.Sku)) })

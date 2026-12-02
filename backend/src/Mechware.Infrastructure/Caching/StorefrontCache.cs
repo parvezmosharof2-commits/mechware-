@@ -51,6 +51,8 @@ public sealed class RedisStorefrontCacheInvalidator : IStorefrontCacheInvalidato
         await DeleteListingsAsync();
     }
 
+    public async Task InvalidateBrandsAsync(CancellationToken ct = default) => await _redis.GetDatabase().KeyDeleteAsync(StorefrontCacheKeys.Brands);
+
     private async Task DeleteListingsAsync()
     {
         var db = _redis.GetDatabase();

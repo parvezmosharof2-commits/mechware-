@@ -128,4 +128,5 @@ public interface IStorefrontCacheInvalidator
     Task InvalidateProductAsync(string slug, CancellationToken ct = default);
     Task InvalidateStockAsync(IEnumerable<Guid> productIds, CancellationToken ct = default);
     Task InvalidateCategoriesAsync(CancellationToken ct = default);
+    Task InvalidateBrandsAsync(CancellationToken ct = default);
 }

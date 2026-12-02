@@ -19,8 +19,8 @@ public sealed class AdminCatalogLookup(MechwareDbContext db) : IAdminCatalogLook
 
         var total = await query.CountAsync(ct);
         var rows = await query.OrderBy(b => b.Name).ThenBy(b => b.Id).Skip((page - 1) * pageSize).Take(pageSize)
-            .Select(b => new { b.Id, b.Name, b.Slug }).ToListAsync(ct);
-        return new PagedResult<AdminBrandDto>(rows.Select(b => new AdminBrandDto(b.Id, b.Name, null, b.Slug, true)).ToList(), page, pageSize, total);
+            .Select(b => new { b.Id, b.Name, b.Slug, b.IsHidden }).ToListAsync(ct);
+        return new PagedResult<AdminBrandDto>(rows.Select(b => new AdminBrandDto(b.Id, b.Name, null, b.Slug, !b.IsHidden)).ToList(), page, pageSize, total);
     }
 
     public async Task<PagedResult<AdminCategoryDto>> SearchCategoriesAsync(string? q, int page, int pageSize, CancellationToken ct = default)
@@ -33,7 +33,7 @@ public sealed class AdminCatalogLookup(MechwareDbContext db) : IAdminCatalogLook
 
         var total = await query.CountAsync(ct);
         var rows = await query.OrderBy(c => c.NameEn).ThenBy(c => c.Id).Skip((page - 1) * pageSize).Take(pageSize)
-            .Select(c => new { c.Id, c.NameEn, c.NameBn, c.Slug, c.ParentId }).ToListAsync(ct);
+            .Select(c => new { c.Id, c.NameEn, c.NameBn, c.Slug, c.ParentId, c.IsHidden }).ToListAsync(ct);
 
         // The tree is small (three levels): one query gives every name, the paths are built in memory.
         var tree = rows.Count == 0 ? [] : await db.Categories.AsNoTracking().Select(c => new { c.Id, c.ParentId, c.NameEn }).ToDictionaryAsync(c => c.Id, ct);
@@ -47,7 +47,7 @@ public sealed class AdminCatalogLookup(MechwareDbContext db) : IAdminCatalogLook
                 parent = node.ParentId;
             }
 
-            return new AdminCategoryDto(r.Id, r.NameEn, r.NameBn, r.Slug, r.ParentId, path, true);
+            return new AdminCategoryDto(r.Id, r.NameEn, r.NameBn, r.Slug, r.ParentId, path, !r.IsHidden);
         }).ToList();
         return new PagedResult<AdminCategoryDto>(items, page, pageSize, total);
     }
