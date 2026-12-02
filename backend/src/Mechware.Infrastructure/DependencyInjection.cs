@@ -50,6 +50,7 @@ public static class DependencyInjection
         services.TryAddScoped<Mechware.Application.Catalog.ICatalogImportLookup, CatalogImportLookup>();
         services.TryAddScoped<Mechware.Application.Catalog.ICatalogImportValidator, CatalogImportValidator>();
         services.TryAddScoped<Mechware.Application.Catalog.ICatalogImportCommitter, CatalogImportCommitter>();
+        services.TryAddScoped<IProductCreateService, ProductCreateService>();
         services.TryAddScoped<ICompanyService, CompanyService>();
         services.TryAddScoped<IApprovalService, ApprovalService>();
         // Legal delivery periods: defaults unless the host registered options read (and validated) from Delivery:* first (the API does).

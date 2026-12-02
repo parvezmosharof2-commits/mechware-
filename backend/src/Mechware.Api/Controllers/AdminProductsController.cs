@@ -11,8 +11,21 @@ namespace Mechware.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v1/admin/products")]
-public sealed class AdminProductsController(ICatalogAdminService catalog, IProductAdminService products) : ControllerBase
+public sealed class AdminProductsController(ICatalogAdminService catalog, IProductAdminService products, IProductCreateService creator) : ControllerBase
 {
+    /// <summary>
+    /// C1.9: one new DRAFT product with its first SKU, checked by the CSV import's rules (400 with the refused fields). The
+    /// <c>Idempotency-Key</c> header is required: the same key and body again is 200 with the first product, another body 409.
+    /// </summary>
+    [HttpPost]
+    [RequirePermission(Permissions.CatalogManage)]
+    [RequestSizeLimit(20_000)]
+    public async Task<IActionResult> Create([FromBody] CreateProductRequest request, [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey, CancellationToken ct)
+    {
+        var created = await creator.CreateAsync(request, idempotencyKey, ct);
+        return created.Replayed ? Ok(new { data = created }) : Created($"/api/v1/admin/products/{created.Id}", new { data = created });
+    }
+
     /// <summary>Staff product list (drafts and archived included; deleted excluded). At most 50 per page.</summary>
     [HttpGet]
     [RequirePermission(Permissions.CatalogManage)]

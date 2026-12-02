@@ -70,3 +70,25 @@ public interface IProductAdminService
     Task<ProductAttributesDto> GetAttributesAsync(Guid productId, CancellationToken ct = default);
     Task<ProductAttributesDto> SetAttributesAsync(Guid productId, SetProductAttributesRequest request, CancellationToken ct = default);
 }
+
+/// <summary>
+/// C1.9: one new product from the console form, as a draft with its first SKU. The same rules as a CSV import row
+/// (docs/catalog/IMPORT_FORMAT.md): a blank <c>Slug</c> is made from the English title ("-2", "-3" … while taken); the SKU is
+/// stored in capitals; <c>PriceBdt</c> is the VAT-inclusive price in taka with at most 2 decimals; <c>MinOrderQty</c> must be a
+/// whole number of <c>PackSize</c> (both default to 1); <c>SupplyStatus</c> is active (default), nrnd or obsolete.
+/// </summary>
+public sealed record CreateProductRequest(
+    string? TitleEn, string? TitleBn, string? Slug, Guid? CategoryId, Guid? BrandId, Guid? SellerId,
+    string? Sku, string? ManufacturerPartNumber, decimal? PriceBdt, int? MinOrderQty, int? PackSize, string? SupplyStatus);
+
+/// <summary><c>Replayed</c>: the same person sent the same Idempotency-Key and body again; nothing new was stored.</summary>
+public sealed record ProductCreatedDto(Guid Id, string Slug, Guid VariantId, bool Replayed);
+
+public interface IProductCreateService
+{
+    /// <summary>
+    /// Creates the draft (not public until published). Every refused field is a 400 with that field; the same Idempotency-Key
+    /// (8-100 printable characters, per staff member) and body returns the first product, another body 409 <c>IDEMPOTENCY_KEY_REUSED</c>.
+    /// </summary>
+    Task<ProductCreatedDto> CreateAsync(CreateProductRequest request, string? idempotencyKey, CancellationToken ct = default);
+}

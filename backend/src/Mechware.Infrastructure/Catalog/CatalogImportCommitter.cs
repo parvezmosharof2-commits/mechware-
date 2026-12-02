@@ -25,7 +25,8 @@ namespace Mechware.Infrastructure.Catalog;
 public sealed class CatalogImportCommitter(MechwareDbContext db, ICatalogImportValidator validator, ICurrentUserService currentUser)
     : ICatalogImportCommitter
 {
-    private const string LockKey = "catalog-import";
+    /// <summary>Held (per transaction) by every write that creates catalogue products, so imports and single creates run one at a time.</summary>
+    internal const string LockKey = "catalog-import";
     private const int BatchProducts = 500;
 
     private sealed class Totals
@@ -36,7 +37,7 @@ public sealed class CatalogImportCommitter(MechwareDbContext db, ICatalogImportV
     public async Task<CatalogImportCommitOutcome> CommitAsync(Stream csv, string sha256, Guid sellerId, CancellationToken ct = default)
     {
         if (!await db.Sellers.AnyAsync(s => s.Id == sellerId && s.Status == SellerStatus.Approved, ct))
-            throw new ValidationException("sellerId", "The seller does not exist or is not approved.");
+            throw new ValidationException("sellerId", CatalogProductRules.SellerNotApproved);
 
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         await db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock(hashtextextended({LockKey}, 0))", ct);
@@ -132,9 +133,7 @@ public sealed class CatalogImportCommitter(MechwareDbContext db, ICatalogImportV
 
         if (product is null)
         {
-            product = new Product(Guid.NewGuid(), sellerId, categoryId, brandId, first.TitleEn, first.TitleBn, first.Slug, "", "", "");
-            if (datasheet is not null) product.SetContent("[]", "{}", datasheet, null);
-            if (supply is { } s && s != SupplyStatus.Active) product.SetSupply(s, null);
+            product = CatalogProductRules.NewDraft(Guid.NewGuid(), sellerId, categoryId, brandId, first.TitleEn, first.TitleBn, first.Slug, supply, datasheet);
         }
         else
         {
@@ -168,14 +167,9 @@ public sealed class CatalogImportCommitter(MechwareDbContext db, ICatalogImportV
         foreach (var row in group)
         {
             var variant = product.Variants.FirstOrDefault(v => v.PartNumberKey == row.PartKey || v.Sku == row.Sku);
-            var price = Money.FromMinorUnits(row.PriceMinor, Currency.BDT);
             if (variant is null)
             {
-                variant = product.AddVariant(Guid.NewGuid(), row.Sku, null, new Dictionary<string, string> { ["Model"] = row.PartNumber },
-                    price, null, null, 0.5m, false);
-                variant.SetManufacturerPartNumber(row.PartNumber);
-                if (row.MinOrderQty is not null || row.PackSize is not null)
-                    product.SetOrderUnits(variant.Id, row.MinOrderQty ?? 1, row.PackSize ?? 1);
+                variant = CatalogProductRules.AddSku(product, row.Sku, row.PartNumber, row.PriceMinor, row.MinOrderQty, row.PackSize);
                 if (!isNew) db.ProductVariants.Add(variant);
                 totals.CreatedVariants++;
                 variantsChanged = true;
@@ -191,7 +185,7 @@ public sealed class CatalogImportCommitter(MechwareDbContext db, ICatalogImportV
 
             if (variant.PriceMinor != row.PriceMinor)
             {
-                variant.ChangePrice(price, variant.CompareAtPrice);
+                variant.ChangePrice(Money.FromMinorUnits(row.PriceMinor, Currency.BDT), variant.CompareAtPrice);
                 product.RequestReindex();   // a price change raises no product event by itself
                 changed = true;
             }

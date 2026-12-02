@@ -14,7 +14,6 @@ namespace Mechware.Infrastructure.Catalog;
 public sealed class CatalogImportValidator(ICatalogImportLookup lookup, CatalogImportOptions options) : ICatalogImportValidator
 {
     public const string AttributePrefix = "attr:";
-    public const string FormulaStarts = "=+-@\t\r";
 
     private static readonly string[] Required =
         ["product_slug", "product_title_en", "product_title_bn", "category", "sku", "manufacturer_part_number", "price_bdt"];
@@ -86,23 +85,21 @@ public sealed class CatalogImportValidator(ICatalogImportLookup lookup, CatalogI
                     continue;
                 }
 
-                var cells = columns.ToDictionary(c => c.Key, c => Clean(record[c.Value], c.Key, row, run));
+                void Flag(ProductRuleError e) => run.Add(row, e.Column, e.Code, e.Message);
+                var cells = columns.ToDictionary(c => c.Key, c => CatalogProductRules.Clean(c.Key, record[c.Value], Numeric.Contains(c.Key), Flag));
                 string slug = cells["product_slug"], titleEn = cells["product_title_en"], titleBn = cells["product_title_bn"];
                 string brand = cells.GetValueOrDefault("brand", ""), category = cells["category"];
-                string sku = cells["sku"].ToUpperInvariant(), pn = cells["manufacturer_part_number"];
+                string sku = CatalogProductRules.NormaliseSku(cells["sku"]), pn = cells["manufacturer_part_number"];
 
-                foreach (var name in Required)
-                    if (cells[name].Length == 0) run.Add(row, name, "REQUIRED", $"{name} is required.");
-                if (slug.Length > 0 && !Slug.IsValid(slug))
-                    run.Add(row, "product_slug", "INVALID_SLUG", "The slug must be lower-case letters, digits and single hyphens (at most 255 characters).");
-                if (titleEn.Length > 255) run.Add(row, "product_title_en", "TOO_LONG", "The title is at most 255 characters.");
-                if (titleBn.Length > 255) run.Add(row, "product_title_bn", "TOO_LONG", "The title is at most 255 characters.");
+                foreach (var name in Required) CatalogProductRules.Required(name, cells[name], name, Flag);
+                CatalogProductRules.CheckSlug(slug, Flag);
+                CatalogProductRules.CheckTitle("product_title_en", titleEn, Flag);
+                CatalogProductRules.CheckTitle("product_title_bn", titleBn, Flag);
                 if (brand.Length > 0 && !brandKeys.Contains(brand)) run.Add(row, "brand", "UNKNOWN_BRAND", $"No brand '{brand}' (use its slug or name).");
                 if (category.Length > 0 && !categoryKeys.Contains(category)) run.Add(row, "category", "UNKNOWN_CATEGORY", $"No category '{category}' (use its slug or path).");
-                if (sku.Length > 100 || sku.Any(c => char.IsWhiteSpace(c) || char.IsControl(c)))
-                    run.Add(row, "sku", "INVALID_SKU", "A SKU is at most 100 characters, without spaces or control characters.");
+                CatalogProductRules.CheckSku(sku, Flag);
 
-                string? key = CheckPartNumber(pn, row, partKeys, run);
+                string? key = CheckPartNumber(pn, row, partKeys, run, Flag);
                 if (sku.Length > 0 && !skus.TryAdd(sku, row)) run.Add(row, "sku", "DUPLICATE_SKU", $"The SKU is already in row {skus[sku]}.");
 
                 if (slug.Length > 0)
@@ -112,11 +109,10 @@ public sealed class CatalogImportValidator(ICatalogImportLookup lookup, CatalogI
                         run.Add(row, "product_slug", "PRODUCT_MISMATCH", "Rows of one product must agree on titles, brand and category.");
                 }
 
-                CheckPrice(cells["price_bdt"], row, run);
-                CheckOrderUnits(cells.GetValueOrDefault("min_order_qty", ""), cells.GetValueOrDefault("pack_size", ""), row, run);
-                string supply = cells.GetValueOrDefault("supply_status", "");
-                if (supply.Length > 0 && !(supply.All(char.IsLetter) && Enum.TryParse<SupplyStatus>(supply, true, out _)))
-                    run.Add(row, "supply_status", "INVALID_SUPPLY_STATUS", "Use active, nrnd or obsolete.");
+                CheckPrice(cells["price_bdt"], row, run, Flag);
+                CatalogProductRules.CheckOrderUnits(CatalogProductRules.ParseCount(cells.GetValueOrDefault("min_order_qty", "")),
+                    CatalogProductRules.ParseCount(cells.GetValueOrDefault("pack_size", "")), Flag);
+                CatalogProductRules.CheckSupplyStatus(cells.GetValueOrDefault("supply_status", ""), Flag);
                 foreach (var url in new[] { "datasheet_url", "image_url" })
                     if (cells.GetValueOrDefault(url, "") is { Length: > 0 } u && !(u.StartsWith("https://", StringComparison.OrdinalIgnoreCase) && SafeUrl.IsSafe(u)))
                         run.Add(row, url, "INVALID_URL", "The URL must be https://, without spaces or special characters.");
@@ -160,11 +156,11 @@ public sealed class CatalogImportValidator(ICatalogImportLookup lookup, CatalogI
     private static CatalogImportRow ToRow(int row, Dictionary<string, string> cells, string sku, string key)
     {
         string Cell(string name) => cells.GetValueOrDefault(name, "");
-        decimal price = decimal.Parse(cells["price_bdt"], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture);
+        CatalogProductRules.TryParsePrice(cells["price_bdt"], out decimal price);
         return new CatalogImportRow(
             row, cells["product_slug"], cells["product_title_en"], cells["product_title_bn"],
             Cell("brand") is { Length: > 0 } b ? b : null, cells["category"], sku, cells["manufacturer_part_number"], key,
-            (long)(price * 100m),
+            CatalogProductRules.ToMinor(price),
             Cell("min_order_qty") is { Length: > 0 } m ? int.Parse(m, CultureInfo.InvariantCulture) : null,
             Cell("pack_size") is { Length: > 0 } p ? int.Parse(p, CultureInfo.InvariantCulture) : null,
             Cell("supply_status") is { Length: > 0 } s ? Enum.Parse<SupplyStatus>(s, true) : null,
@@ -205,31 +201,12 @@ public sealed class CatalogImportValidator(ICatalogImportLookup lookup, CatalogI
         return run.ErrorCount == 0 ? columns : null;
     }
 
-    /// <summary>NFC-normalises and trims; flags a value that starts like a spreadsheet formula (text columns only).</summary>
-    private static string Clean(string raw, string column, int row, Run run)
-    {
-        if (raw.Length > 0 && FormulaStarts.Contains(raw[0]) && !Numeric.Contains(column))
-            run.Add(row, column, "FORMULA_INJECTION", "A value may not start with = + - @ or a tab or carriage return (spreadsheet formula risk).");
-        try
-        {
-            return raw.Trim().Normalize(NormalizationForm.FormC);
-        }
-        catch (ArgumentException)
-        {
-            run.Add(row, column, "INVALID_TEXT", "The text contains invalid Unicode.");
-            return "";
-        }
-    }
-
-    private static string? CheckPartNumber(string pn, int row, Dictionary<string, (int Row, string Raw)> seen, Run run)
+    private static string? CheckPartNumber(string pn, int row, Dictionary<string, (int Row, string Raw)> seen, Run run, Action<ProductRuleError> report)
     {
         if (pn.Length == 0) return null;
         string key = PartNumbers.Normalise(pn);
-        if (pn.Length > PartNumbers.MaxLength)
-            run.Add(row, "manufacturer_part_number", "TOO_LONG", $"A part number is at most {PartNumbers.MaxLength} characters.");
-        else if (pn.Any(c => char.IsControl(c) || char.GetUnicodeCategory(c) == UnicodeCategory.Format) || key.Length < 2)
-            run.Add(row, "manufacturer_part_number", "INVALID_PART_NUMBER", "A part number needs at least two letters or digits and no control or invisible characters.");
-        else if (seen.TryGetValue(key, out var first))
+        if (!CatalogProductRules.CheckPartNumber(pn, report)) return key.Length > 0 ? key : null;
+        if (seen.TryGetValue(key, out var first))
         {
             bool same = string.Equals(first.Raw, pn, StringComparison.OrdinalIgnoreCase);
             run.Add(row, "manufacturer_part_number", same ? "DUPLICATE_PART_NUMBER" : "NORMALISED_COLLISION",
@@ -240,33 +217,12 @@ public sealed class CatalogImportValidator(ICatalogImportLookup lookup, CatalogI
         return key.Length > 0 ? key : null;
     }
 
-    private static void CheckPrice(string text, int row, Run run)
+    private static void CheckPrice(string text, int row, Run run, Action<ProductRuleError> report)
     {
         if (text.Length == 0) return;
-        if (!decimal.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal price))
+        if (!CatalogProductRules.TryParsePrice(text, out decimal price))
             run.Add(row, "price_bdt", "INVALID_PRICE", "The price is a plain number such as 1250 or 1250.50 (no currency sign, commas or signs).");
-        else if (price <= 0) run.Add(row, "price_bdt", "PRICE_NOT_POSITIVE", "The price must be greater than zero.");
-        else if (price != decimal.Round(price, 2)) run.Add(row, "price_bdt", "PRICE_PRECISION", "The price has at most 2 decimals.");
-        else if (price > UnitCatalog.MaxValue) run.Add(row, "price_bdt", "PRICE_TOO_LARGE", "The price is out of range.");
-    }
-
-    private static void CheckOrderUnits(string moqText, string packText, int row, Run run)
-    {
-        int moq = 1, pack = 1;
-        bool ok = true;
-        if (moqText.Length > 0 && !(int.TryParse(moqText, NumberStyles.None, CultureInfo.InvariantCulture, out moq) && moq >= 1 && moq <= OrderLimits.MaxQuantityPerLine))
-        {
-            run.Add(row, "min_order_qty", "INVALID_MOQ", $"The minimum order quantity is a whole number from 1 to {OrderLimits.MaxQuantityPerLine}.");
-            ok = false;
-        }
-
-        if (packText.Length > 0 && !(int.TryParse(packText, NumberStyles.None, CultureInfo.InvariantCulture, out pack) && pack >= 1))
-        {
-            run.Add(row, "pack_size", "INVALID_PACK_SIZE", "The pack size is a whole number of at least 1.");
-            ok = false;
-        }
-
-        if (ok && moq % pack != 0) run.Add(row, "min_order_qty", "MOQ_NOT_PACK_MULTIPLE", "The minimum order quantity must be a whole number of packs.");
+        else CatalogProductRules.CheckPrice(price, report);
     }
 
     private static void CheckAttribute(ImportAttributeRef def, string column, string value, int row, Run run)
