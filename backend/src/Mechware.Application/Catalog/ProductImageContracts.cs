@@ -11,8 +11,20 @@ public sealed record ProductImageDto(
 /// <summary>A stored picture opened for serving. The caller disposes <see cref="Content"/>.</summary>
 public sealed record ProductImageFile(Stream Content, string ContentType, long? Length);
 
+/// <summary>A picture that passed every check: the server's own JPEG, its listing copy and the SHA-256 of what was uploaded.</summary>
+public sealed record PreparedImage(string Sha256, byte[] Jpeg, int Width, int Height, byte[] Thumb);
+
 public interface IProductImageService
 {
+    /// <summary>
+    /// Every check of <see cref="UploadAsync"/> (including the malware scan and the re-encoding), writing nothing. Used by the
+    /// single upload and by the zip check and import.
+    /// </summary>
+    Task<PreparedImage> PrepareAsync(Guid productId, string? fileName, Stream content, CancellationToken ct = default);
+
+    /// <summary>Adds checked pictures at the end of the gallery, all or none, in one transaction. <paramref name="bulk"/> = one audit row for the product.</summary>
+    Task<IReadOnlyList<ProductImageDto>> AddPreparedAsync(Guid productId, IReadOnlyList<PreparedImage> images, bool bulk, CancellationToken ct = default);
+
     /// <summary>
     /// Accepts a picture only when it is at most 5 MB (counted as it arrives), its first bytes say JPEG, PNG or WebP, a name with an
     /// extension agrees, each side is 200-6000 px, the malware scan is clean (fail closed) and it decodes. What is stored is the

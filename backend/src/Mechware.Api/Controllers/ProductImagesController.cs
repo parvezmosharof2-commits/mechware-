@@ -14,6 +14,11 @@ public sealed class UploadImageForm
     public IFormFile? File { get; set; }
 }
 
+public sealed class ImageZipForm
+{
+    public IFormFile? File { get; set; }
+}
+
 public sealed record ReorderImagesRequest(IReadOnlyList<Guid>? Order);
 
 public sealed record ImageAltRequest(string? AltEn, string? AltBn);
@@ -91,6 +96,40 @@ public sealed class ProductImagesController(IProductImageService images) : Contr
     [HttpGet("{imageId:guid}/thumb")]
     public async Task<IActionResult> Thumb(Guid imageId, CancellationToken ct) =>
         ProductImageResponse.Send(this, await images.OpenPublicAsync(imageId, thumb: true, ct), imageId, LongCache, crossOrigin: true);
+}
+
+/// <summary>
+/// C10.4b: add pictures to many products from one zip, named by SKU (<c>ABC-100.jpg</c>, <c>ABC-100_2.png</c>). The dry run checks
+/// and reports; the commit adds, all or none per product. Both need <c>catalog.manage</c>. The commit needs an <c>Idempotency-Key</c>:
+/// the same key and zip again is 200 with the first report. Limits and checks: <see cref="IProductImageImporter"/>.
+/// </summary>
+[ApiController]
+[Route("api/v1/admin/catalog/images/import")]
+[RequirePermission(Permissions.CatalogManage)]
+public sealed class AdminCatalogImageImportController(IProductImageImporter importer) : ControllerBase
+{
+    /// <summary>50 MB of zip plus room for the multipart envelope.</summary>
+    private const long MaxRequestBytes = ImageImportLimits.MaxZipBytes + 256 * 1024;
+
+    [HttpPost("dry-run")]
+    [RequestSizeLimit(MaxRequestBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = MaxRequestBytes)]
+    public async Task<IActionResult> DryRun([FromForm] ImageZipForm form, CancellationToken ct)
+    {
+        if (form.File is null) throw new ValidationException("file", "Choose a zip file with the pictures.");
+        await using var content = form.File.OpenReadStream();
+        return Ok(new { data = await importer.DryRunAsync(content, ct) });
+    }
+
+    [HttpPost("commit")]
+    [RequestSizeLimit(MaxRequestBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = MaxRequestBytes)]
+    public async Task<IActionResult> Commit([FromForm] ImageZipForm form, [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey, CancellationToken ct)
+    {
+        if (form.File is null) throw new ValidationException("file", "Choose a zip file with the pictures.");
+        await using var content = form.File.OpenReadStream();
+        return Ok(new { data = await importer.CommitAsync(content, idempotencyKey, ct) });
+    }
 }
 
 internal static class ProductImageResponse

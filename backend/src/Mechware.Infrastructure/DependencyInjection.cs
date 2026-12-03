@@ -155,6 +155,7 @@ public static class DependencyInjection
         services.TryAddScoped<IProductDocumentService, ProductDocumentService>();
         // C10.4a product pictures: same store and scanner (keys products/{id}/images/...).
         services.TryAddScoped<IProductImageService, ProductImageService>();
+        services.TryAddScoped<IProductImageImporter, ProductImageImporter>();
         // F2.2 return photos use the same store and scanner (keys uploads/rma/...).
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddScoped<Mechware.Application.Orders.IReturnPhotoService, Orders.ReturnPhotoService>();

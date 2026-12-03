@@ -31,7 +31,22 @@ public sealed class ProductImageService(
     private const string Unreadable = "The picture could not be read. It may be damaged or only partly uploaded.";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
+    public const string InfectedMessage = "This file contains a virus and was not saved.";
+    public const string ImportedAction = "catalog.images.imported";
+
     public async Task<ProductImageDto> UploadAsync(Guid productId, string? fileName, Stream content, CancellationToken ct = default)
+    {
+        var prepared = await PrepareAsync(productId, fileName, content, ct);
+        return (await AddPreparedAsync(productId, [prepared], bulk: false, ct)).Single();
+    }
+
+    /// <summary>
+    /// Every refusal an upload can meet, with nothing written: the product exists, the size is counted while reading, the type is
+    /// read from the first bytes, the name agrees, the pixel size is in range, the picture is new to the product and the product has
+    /// room, the scan is clean (unavailable = refused) and the pixels decode. Single uploads, the zip check and the zip import all
+    /// run exactly this.
+    /// </summary>
+    public async Task<PreparedImage> PrepareAsync(Guid productId, string? fileName, Stream content, CancellationToken ct = default)
     {
         if (!await db.Products.AnyAsync(p => p.Id == productId && p.DeletedAtUtc == null, ct))
             throw new KeyNotFoundException("The product does not exist.");
@@ -44,7 +59,7 @@ public sealed class ProductImageService(
         if (ProductImageRules.SizeProblem(width, height) is { } problem) throw new ValidationException("file", problem);
 
         string sha256 = Convert.ToHexStringLower(SHA256.HashData(upload));
-        // The cheap refusals come before the scan; they are repeated under the lock below, where they decide.
+        // The cheap refusals come before the scan; they are repeated under the lock when the picture is added, where they decide.
         if (await db.ProductMedia.AnyAsync(m => m.ProductId == productId && m.Sha256 == sha256, ct)) throw Duplicate();
         if (await db.ProductMedia.CountAsync(m => m.ProductId == productId && m.Type == MediaType.Image, ct) >= Product.MaxImages) throw Full();
 
@@ -61,44 +76,65 @@ public sealed class ProductImageService(
             {
                 logger.LogWarning("Infected picture refused for product {ProductId}: {Signature}", productId,
                     scan.Signature?.Replace("\r", string.Empty).Replace("\n", string.Empty));
-                throw new ValidationException("file", "This file contains a virus and was not saved.");
+                throw new ValidationException("file", InfectedMessage);
             }
         }
 
         var full = ImageReencoding.Reencode(upload, FullEdge, 85, ProductImageRules.MaxSide, MaxPixels,
             ProductImageRules.SizeProblem(int.MaxValue, int.MaxValue)!, Unreadable);
         var thumb = ImageReencoding.Reencode(full.Jpeg, ThumbEdge, 80, ProductImageRules.MaxSide, MaxPixels, Unreadable, Unreadable);
+        return new PreparedImage(sha256, full.Jpeg, full.Width, full.Height, thumb.Jpeg);
+    }
 
-        Guid id = Guid.NewGuid();
-        string key = ProductImageRules.KeyFor(productId, id);
-        string thumbKey = ProductImageRules.ThumbKeyOf(key);
-
+    /// <summary>
+    /// Adds checked pictures at the end of the gallery, all or none, in one locked transaction. One picture (an upload) writes an
+    /// audit row <c>catalog.image.added</c>; several (the zip import, <paramref name="bulk"/>) write one row
+    /// <c>catalog.images.imported</c> for the product.
+    /// </summary>
+    public async Task<IReadOnlyList<ProductImageDto>> AddPreparedAsync(Guid productId, IReadOnlyList<PreparedImage> images, bool bulk, CancellationToken ct = default)
+    {
+        var added = new List<(ProductMedia Media, string Key, string ThumbKey, PreparedImage Image)>();
         db.ChangeTracker.Clear();
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         await LockAsync(productId, ct);
         var product = await LoadAsync(productId, ct);
-        var media = product.AddUploadedImage(id, full.Width, full.Height, key, sha256, full.Jpeg.Length, user.UserId);
-        db.AuditLogs.Add(Audit("catalog.image.added", productId, null, Snapshot(media)));
+        foreach (var image in images)
+        {
+            Guid id = Guid.NewGuid();
+            string key = ProductImageRules.KeyFor(productId, id);
+            var media = product.AddUploadedImage(id, image.Width, image.Height, key, image.Sha256, image.Jpeg.Length, user.UserId);
+            added.Add((media, key, ProductImageRules.ThumbKeyOf(key), image));
+        }
 
-        using (var stored = new MemoryStream(full.Jpeg, writable: false)) await storage.PutAsync(key, stored, ct);
+        if (bulk) db.AuditLogs.Add(Audit(ImportedAction, productId, null, new { Images = added.Select(a => Snapshot(a.Media)).ToList() }));
+        else foreach (var a in added) db.AuditLogs.Add(Audit("catalog.image.added", productId, null, Snapshot(a.Media)));
+
+        var keys = new List<string>();
         try
         {
-            using (var stored = new MemoryStream(thumb.Jpeg, writable: false)) await storage.PutAsync(thumbKey, stored, ct);
+            foreach (var a in added)
+            {
+                keys.Add(a.Key);
+                using (var stored = new MemoryStream(a.Image.Jpeg, writable: false)) await storage.PutAsync(a.Key, stored, ct);
+                keys.Add(a.ThumbKey);
+                using (var stored = new MemoryStream(a.Image.Thumb, writable: false)) await storage.PutAsync(a.ThumbKey, stored, ct);
+            }
+
             await db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
         }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
-            await TryDeleteAsync(key, thumbKey);
+            await TryDeleteAsync([.. keys]);
             throw Duplicate();
         }
         catch
         {
-            await TryDeleteAsync(key, thumbKey);
+            await TryDeleteAsync([.. keys]);
             throw;
         }
 
-        return ToDto(media);
+        return [.. added.Select(a => ToDto(a.Media))];
     }
 
     public async Task<IReadOnlyList<ProductImageDto>> ListAsync(Guid productId, CancellationToken ct = default)
