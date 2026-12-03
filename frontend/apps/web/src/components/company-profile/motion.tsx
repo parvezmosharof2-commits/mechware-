@@ -113,14 +113,30 @@ export function ProjectFilter({
   const [filter, setFilter] = useState('all');
   const [pass, setPass] = useState<'' | 'a' | 'b'>('');
 
+  const root = useRef<HTMLDivElement>(null);
   const choose = (key: string) => {
     if (key === filter) return;
     setFilter(key);
     setPass((p) => (p === 'a' ? 'b' : 'a'));
   };
 
+  // A link to a card (the timeline dots use #case-<key>) must never land on a card the filter hides: show all, then go there.
+  useEffect(() => {
+    const reveal = () => {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      if (!id) return;
+      const target = document.getElementById(id);
+      if (!target || !root.current?.contains(target) || target.offsetParent !== null) return;
+      setFilter('all');
+      setPass((p) => (p === 'a' ? 'b' : 'a'));
+      requestAnimationFrame(() => requestAnimationFrame(() => target.scrollIntoView({ block: 'start' })));
+    };
+    window.addEventListener('hashchange', reveal);
+    return () => window.removeEventListener('hashchange', reveal);
+  }, []);
+
   return (
-    <div className={styles.filterRoot} data-filter={filter} data-pass={pass || undefined}>
+    <div ref={root} className={styles.filterRoot} data-filter={filter} data-pass={pass || undefined}>
       <div role="group" aria-label={groupLabel} className="flex flex-wrap gap-2">
         {chips.map((c) => {
           const active = c.key === filter;
