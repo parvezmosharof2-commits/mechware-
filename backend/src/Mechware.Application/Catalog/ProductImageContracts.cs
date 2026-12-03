@@ -26,6 +26,12 @@ public interface IProductImageService
     Task<IReadOnlyList<ProductImageDto>> AddPreparedAsync(Guid productId, IReadOnlyList<PreparedImage> images, bool bulk, CancellationToken ct = default);
 
     /// <summary>
+    /// C10.4c: one checked picture downloaded from an import's <c>image_url</c>, added on behalf of <paramref name="importedBy"/>
+    /// (the staff member who committed the import) and audited <c>catalog.image.downloaded</c> with the source host.
+    /// </summary>
+    Task<ProductImageDto> AddDownloadedAsync(Guid productId, PreparedImage image, Guid? importedBy, Guid downloadId, string sourceHost, CancellationToken ct = default);
+
+    /// <summary>
     /// Accepts a picture only when it is at most 5 MB (counted as it arrives), its first bytes say JPEG, PNG or WebP, a name with an
     /// extension agrees, each side is 200-6000 px, the malware scan is clean (fail closed) and it decodes. What is stored is the
     /// server's own JPEG re-encoding (no metadata) and a small copy for listings. Audited.

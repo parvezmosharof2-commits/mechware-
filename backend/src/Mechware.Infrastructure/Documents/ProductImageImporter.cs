@@ -303,7 +303,7 @@ public sealed partial class ProductImageImporter(
     private static ValidationException TooMany() =>
         new("file", $"The zip has more than {MaxEntries} files. Split it into smaller zips.");
 
-    private static (string Code, string Message) Describe(Exception ex)
+    internal static (string Code, string Message) Describe(Exception ex)
     {
         switch (ex)
         {

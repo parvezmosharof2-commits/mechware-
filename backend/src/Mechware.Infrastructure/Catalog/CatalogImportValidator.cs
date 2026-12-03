@@ -4,6 +4,7 @@ using Mechware.Application.Catalog;
 using Mechware.Domain.Catalog;
 using Mechware.Domain.Common;
 using Mechware.Domain.Common.Exceptions;
+using Mechware.Infrastructure.Security;
 
 namespace Mechware.Infrastructure.Catalog;
 
@@ -114,8 +115,15 @@ public sealed class CatalogImportValidator(ICatalogImportLookup lookup, CatalogI
                     CatalogProductRules.ParseCount(cells.GetValueOrDefault("pack_size", "")), Flag);
                 CatalogProductRules.CheckSupplyStatus(cells.GetValueOrDefault("supply_status", ""), Flag);
                 foreach (var url in new[] { "datasheet_url", "image_url" })
-                    if (cells.GetValueOrDefault(url, "") is { Length: > 0 } u && !(u.StartsWith("https://", StringComparison.OrdinalIgnoreCase) && SafeUrl.IsSafe(u)))
+                {
+                    string u = cells.GetValueOrDefault(url, "");
+                    if (u.Length == 0) continue;
+                    if (!(u.StartsWith("https://", StringComparison.OrdinalIgnoreCase) && SafeUrl.IsSafe(u)))
                         run.Add(row, url, "INVALID_URL", "The URL must be https://, without spaces or special characters.");
+                    else if (url == "image_url" && ImageUrlProblem(u) is { } problem)
+                        run.Add(row, url, problem.Code, problem.Message);
+                }
+
                 foreach (var name in columns.Keys.Where(n => n.StartsWith(AttributePrefix, StringComparison.Ordinal)))
                     if (cells[name].Length > 0) CheckAttribute(attributes[name[AttributePrefix.Length..]], name, cells[name], row, run);
 
@@ -166,8 +174,22 @@ public sealed class CatalogImportValidator(ICatalogImportLookup lookup, CatalogI
             Cell("supply_status") is { Length: > 0 } s ? Enum.Parse<SupplyStatus>(s, true) : null,
             Cell("datasheet_url") is { Length: > 0 } d ? d : null,
             cells.Where(c => c.Key.StartsWith(AttributePrefix, StringComparison.Ordinal) && c.Value.Length > 0)
-                .ToDictionary(c => c.Key[AttributePrefix.Length..], c => c.Value, StringComparer.Ordinal));
+                .ToDictionary(c => c.Key[AttributePrefix.Length..], c => c.Value, StringComparer.Ordinal),
+            Cell("image_url") is { Length: > 0 } i ? i : null);
     }
+
+    /// <summary>
+    /// C10.4c: the picture URL rules that need no network (port 443, no user name or password, no private IP literal, a full host
+    /// name), so the check already reports them. The Worker repeats them, checks the allow-list and the resolved addresses.
+    /// </summary>
+    private static (string Code, string Message)? ImageUrlProblem(string url) => OutboundUrlPolicy.Check(url, []).ReasonCode switch
+    {
+        null => null,
+        OutboundUrlPolicy.BadPort => (OutboundUrlPolicy.BadPort, "Picture URLs must use the standard https port (no :port)."),
+        OutboundUrlPolicy.Credentials => (OutboundUrlPolicy.Credentials, "Picture URLs must not contain a user name or password."),
+        OutboundUrlPolicy.PrivateAddress => (OutboundUrlPolicy.PrivateAddress, "Picture URLs must point to a public website, not a private, local or reserved address."),
+        _ => ("INVALID_URL", "The URL must be https://, without spaces or special characters.")
+    };
 
     /// <summary>Supply status, datasheet and attributes belong to the product: rows of one product may leave them blank but not disagree.</summary>
     private static void CheckProductValues(string slug, Dictionary<string, string> cells, int row,

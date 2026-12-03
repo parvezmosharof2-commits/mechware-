@@ -33,6 +33,7 @@ public sealed class ProductImageService(
 
     public const string InfectedMessage = "This file contains a virus and was not saved.";
     public const string ImportedAction = "catalog.images.imported";
+    public const string DownloadedAction = "catalog.image.downloaded";
 
     public async Task<ProductImageDto> UploadAsync(Guid productId, string? fileName, Stream content, CancellationToken ct = default)
     {
@@ -91,7 +92,27 @@ public sealed class ProductImageService(
     /// audit row <c>catalog.image.added</c>; several (the zip import, <paramref name="bulk"/>) write one row
     /// <c>catalog.images.imported</c> for the product.
     /// </summary>
-    public async Task<IReadOnlyList<ProductImageDto>> AddPreparedAsync(Guid productId, IReadOnlyList<PreparedImage> images, bool bulk, CancellationToken ct = default)
+    public Task<IReadOnlyList<ProductImageDto>> AddPreparedAsync(Guid productId, IReadOnlyList<PreparedImage> images, bool bulk, CancellationToken ct = default) =>
+        AddAsync(productId, images, user.UserId, added =>
+        {
+            if (bulk) db.AuditLogs.Add(Audit(ImportedAction, productId, null, new { Images = added.Select(Snapshot).ToList() }));
+            else foreach (var media in added) db.AuditLogs.Add(Audit("catalog.image.added", productId, null, Snapshot(media)));
+        }, ct);
+
+    /// <summary>
+    /// C10.4c: a picture the Worker downloaded from an import's <c>image_url</c>. It is added as the staff member who committed the
+    /// import (the Worker itself is nobody) and audited <c>catalog.image.downloaded</c> with the download row and the source host
+    /// (not the full URL: a query string can carry a token).
+    /// </summary>
+    public async Task<ProductImageDto> AddDownloadedAsync(Guid productId, PreparedImage image, Guid? importedBy, Guid downloadId, string sourceHost, CancellationToken ct = default) =>
+        (await AddAsync(productId, [image], importedBy, added =>
+        {
+            foreach (var media in added)
+                db.AuditLogs.Add(Audit(DownloadedAction, productId, null, new { Image = Snapshot(media), DownloadId = downloadId, SourceHost = sourceHost }, importedBy));
+        }, ct)).Single();
+
+    private async Task<IReadOnlyList<ProductImageDto>> AddAsync(
+        Guid productId, IReadOnlyList<PreparedImage> images, Guid? actor, Action<IReadOnlyList<ProductMedia>> audit, CancellationToken ct)
     {
         var added = new List<(ProductMedia Media, string Key, string ThumbKey, PreparedImage Image)>();
         db.ChangeTracker.Clear();
@@ -102,12 +123,11 @@ public sealed class ProductImageService(
         {
             Guid id = Guid.NewGuid();
             string key = ProductImageRules.KeyFor(productId, id);
-            var media = product.AddUploadedImage(id, image.Width, image.Height, key, image.Sha256, image.Jpeg.Length, user.UserId);
+            var media = product.AddUploadedImage(id, image.Width, image.Height, key, image.Sha256, image.Jpeg.Length, actor);
             added.Add((media, key, ProductImageRules.ThumbKeyOf(key), image));
         }
 
-        if (bulk) db.AuditLogs.Add(Audit(ImportedAction, productId, null, new { Images = added.Select(a => Snapshot(a.Media)).ToList() }));
-        else foreach (var a in added) db.AuditLogs.Add(Audit("catalog.image.added", productId, null, Snapshot(a.Media)));
+        audit([.. added.Select(a => a.Media)]);
 
         var keys = new List<string>();
         try
@@ -296,8 +316,10 @@ public sealed class ProductImageService(
 
     private static object Order(Product p) => new { Order = p.Media.OrderBy(m => m.Position).Select(m => m.Id).ToList() };
 
-    private AuditLog Audit(string action, Guid productId, object? before, object? after) =>
-        new(Guid.NewGuid(), user.UserId, user.IpAddress, action, "products", productId.ToString(),
+    private AuditLog Audit(string action, Guid productId, object? before, object? after) => Audit(action, productId, before, after, user.UserId);
+
+    private AuditLog Audit(string action, Guid productId, object? before, object? after, Guid? actor) =>
+        new(Guid.NewGuid(), actor, user.IpAddress, action, "products", productId.ToString(),
             before is null ? null : JsonSerializer.Serialize(before, Json), after is null ? null : JsonSerializer.Serialize(after, Json),
             user.CorrelationId, clock.GetUtcNow().UtcDateTime);
 

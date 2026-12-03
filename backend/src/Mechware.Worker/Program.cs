@@ -82,6 +82,9 @@ builder.Services.AddProductDocuments(
     builder.Configuration.GetSection(Mechware.Infrastructure.Documents.DocumentOptions.SectionName).Get<Mechware.Infrastructure.Documents.DocumentOptions>() ?? new(),
     builder.Configuration.GetSection(Mechware.Infrastructure.Documents.AntivirusOptions.SectionName).Get<Mechware.Infrastructure.Documents.AntivirusOptions>() ?? new(),
     requireRealSetup: !(builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing")));
+// C10.4c: picture URLs of catalogue imports are downloaded here (SSRF-safe fetcher, same scanner and store as uploads).
+// CatalogImport:ImageHosts (optional) limits them to listed hosts; a bad entry stops the host at start-up.
+builder.Services.AddCatalogImageDownloads(Mechware.Infrastructure.Security.OutboundImageFetchOptions.From(builder.Configuration));
 
 await builder.Build().RunAsync();
 return 0;

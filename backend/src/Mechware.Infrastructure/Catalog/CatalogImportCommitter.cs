@@ -32,6 +32,39 @@ public sealed class CatalogImportCommitter(MechwareDbContext db, ICatalogImportV
     private sealed class Totals
     {
         public int CreatedProducts, CreatedVariants, UpdatedProducts, UpdatedVariants, UnchangedProducts, UnchangedVariants;
+
+        /// <summary>Picture URLs of the file with the product they belong to, in row order.</summary>
+        public List<(int Row, Guid ProductId, string Sku, string Url)> Pictures { get; } = [];
+    }
+
+    /// <summary>
+    /// C10.4c: writes one queue row per (product, picture URL) of the file, inside the import's transaction; the Worker downloads
+    /// them after COMMIT, so the import never waits on the network. A URL already queued, being downloaded or added for that
+    /// product is skipped, so the same file twice queues nothing new; a refused one is queued again.
+    /// </summary>
+    private async Task<int> QueueImagesAsync(Guid importId, List<(int Row, Guid ProductId, string Sku, string Url)> pictures, CancellationToken ct)
+    {
+        if (pictures.Count == 0) return 0;
+        var productIds = pictures.Select(p => p.ProductId).Distinct().ToList();
+        var known = new HashSet<(Guid, string)>();
+        foreach (var chunk in productIds.Chunk(1000))
+        {
+            var rows = await db.CatalogImageDownloads.AsNoTracking()
+                .Where(d => chunk.Contains(d.ProductId) && d.Status != CatalogImageDownload.Refused)
+                .Select(d => new { d.ProductId, d.Url }).ToListAsync(ct);
+            known.UnionWith(rows.Select(r => (r.ProductId, r.Url)));
+        }
+
+        var now = DateTime.UtcNow;
+        int queued = 0;
+        foreach (var p in pictures)
+        {
+            if (!known.Add((p.ProductId, p.Url))) continue;
+            db.CatalogImageDownloads.Add(CatalogImageDownload.Queue(Guid.NewGuid(), importId, p.Row, p.ProductId, p.Sku, p.Url, currentUser.UserId, now));
+            queued++;
+        }
+
+        return queued;
     }
 
     public async Task<CatalogImportCommitOutcome> CommitAsync(Stream csv, string sha256, Guid sellerId, CancellationToken ct = default)
@@ -64,8 +97,10 @@ public sealed class CatalogImportCommitter(MechwareDbContext db, ICatalogImportV
                 });
             }
 
+            Guid importId = Guid.NewGuid();
+            int queued = await QueueImagesAsync(importId, totals.Pictures, ct);
             var result = new CatalogImportCommitResult(sha256, analysis.Rows.Count, totals.CreatedProducts, totals.CreatedVariants,
-                totals.UpdatedProducts, totals.UpdatedVariants, totals.UnchangedProducts, totals.UnchangedVariants);
+                totals.UpdatedProducts, totals.UpdatedVariants, totals.UnchangedProducts, totals.UnchangedVariants, importId, queued);
             db.AuditLogs.Add(new AuditLog(Guid.NewGuid(), currentUser.UserId, currentUser.IpAddress, "catalog.import.committed",
                 "catalog_import", sha256, null, JsonSerializer.Serialize(result), currentUser.CorrelationId, DateTime.UtcNow));
             await db.SaveChangesAsync(ct);
@@ -160,6 +195,8 @@ public sealed class CatalogImportCommitter(MechwareDbContext db, ICatalogImportV
                 productChanged = true;
             }
         }
+
+        foreach (var row in group.Where(r => r.ImageUrl is not null)) totals.Pictures.Add((row.Row, product.Id, row.Sku, row.ImageUrl!));
 
         var attributes = group.SelectMany(r => r.Attributes).GroupBy(a => a.Key).ToDictionary(g => g.Key, g => g.First().Value);
         productChanged |= ApplyAttributes(product, attributes, definitions, isNew);

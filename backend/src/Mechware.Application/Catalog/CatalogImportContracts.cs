@@ -21,15 +21,35 @@ public sealed record CatalogImportDryRun(
 public sealed record CatalogImportRow(
     int Row, string Slug, string TitleEn, string TitleBn, string? Brand, string Category, string Sku, string PartNumber, string PartKey,
     long PriceMinor, int? MinOrderQty, int? PackSize, SupplyStatus? SupplyStatus, string? DatasheetUrl,
-    IReadOnlyDictionary<string, string> Attributes);
+    IReadOnlyDictionary<string, string> Attributes, string? ImageUrl = null);
 
 /// <summary><c>Rows</c> is filled only when the file has no error at all.</summary>
 public sealed record CatalogImportAnalysis(CatalogImportDryRun Report, IReadOnlyList<CatalogImportRow> Rows);
 
-/// <summary>Totals of a committed file. "Updated" counts existing rows where at least one stored value changed.</summary>
+/// <summary>
+/// Totals of a committed file. "Updated" counts existing rows where at least one stored value changed. <c>ImagesQueued</c> picture
+/// URLs wait for the Worker (C10.4c); their progress is read by <c>ImportId</c>. A URL already queued or added for the product is
+/// not queued again.
+/// </summary>
 public sealed record CatalogImportCommitResult(
     string Sha256, int Rows, int CreatedProducts, int CreatedVariants, int UpdatedProducts, int UpdatedVariants,
-    int UnchangedProducts, int UnchangedVariants);
+    int UnchangedProducts, int UnchangedVariants, Guid ImportId = default, int ImagesQueued = 0);
+
+/// <summary>One queued picture URL of an import and where it stands (<c>queued</c>, <c>downloading</c>, <c>added</c>, <c>refused</c>).</summary>
+public sealed record CatalogImageDownloadItem(
+    int Row, string Sku, Guid ProductId, string Url, string Status, string? ReasonCode, string? Reason, Guid? ImageId, DateTime UpdatedAtUtc);
+
+/// <summary>The picture downloads of one import: counts by status and one page of rows in file order.</summary>
+public sealed record CatalogImageDownloadStatus(
+    Guid ImportId, int Total, int Queued, int Downloading, int Added, int Refused, int Page, int PageSize,
+    IReadOnlyList<CatalogImageDownloadItem> Items);
+
+/// <summary>Read-only view of the C10.4c download queue for staff (<c>catalog.manage</c>).</summary>
+public interface ICatalogImageDownloadReader
+{
+    /// <summary>Null when the import queued no picture (or does not exist).</summary>
+    Task<CatalogImageDownloadStatus?> GetAsync(Guid importId, string? status, int page, int pageSize, CancellationToken ct = default);
+}
 
 /// <summary>Either the totals, or (nothing written) the report that says why.</summary>
 public sealed record CatalogImportCommitOutcome(CatalogImportCommitResult? Result, CatalogImportDryRun? Rejected);

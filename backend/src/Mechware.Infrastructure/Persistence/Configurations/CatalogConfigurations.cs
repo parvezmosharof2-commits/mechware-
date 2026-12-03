@@ -553,3 +553,38 @@ internal sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<Outb
         b.HasIndex(o => new { o.ProcessedAtUtc, o.OccurredAtUtc }).HasDatabaseName("ix_outbox_unprocessed").HasFilter("processed_at IS NULL");
     }
 }
+
+/// <summary>C10.4c queue of import picture URLs (one row per product and URL of an import; the Worker claims them with SKIP LOCKED).</summary>
+internal sealed class CatalogImageDownloadConfiguration : IEntityTypeConfiguration<CatalogImageDownload>
+{
+    public void Configure(EntityTypeBuilder<CatalogImageDownload> b)
+    {
+        b.ToTable("catalog_image_downloads", t =>
+        {
+            t.HasCheckConstraint("ck_catalog_image_downloads_status", "status IN ('queued', 'downloading', 'added', 'refused')");
+            t.HasCheckConstraint("ck_catalog_image_downloads_outcome",
+                "(status = 'added' AND media_id IS NOT NULL AND reason_code IS NULL) OR (status = 'refused' AND reason_code IS NOT NULL AND media_id IS NULL)"
+                + " OR (status IN ('queued', 'downloading') AND media_id IS NULL AND reason_code IS NULL)");
+            t.HasCheckConstraint("ck_catalog_image_downloads_url", "char_length(url) BETWEEN 1 AND 2048");
+        });
+        b.HasKey(d => d.Id);
+        b.Property(d => d.Id).HasColumnName("id").ValueGeneratedNever();
+        b.Property(d => d.ImportId).HasColumnName("import_id");
+        b.Property(d => d.RowNumber).HasColumnName("row_number");
+        b.Property(d => d.ProductId).HasColumnName("product_id");
+        b.Property(d => d.Sku).HasColumnName("sku").HasMaxLength(100).IsRequired();
+        b.Property(d => d.Url).HasColumnName("url").HasMaxLength(CatalogImageDownload.MaxUrlLength).IsRequired();
+        b.Property(d => d.Status).HasColumnName("status").HasMaxLength(16).IsRequired();
+        b.Property(d => d.ReasonCode).HasColumnName("reason_code").HasMaxLength(40);
+        b.Property(d => d.MediaId).HasColumnName("media_id");
+        b.Property(d => d.RequestedBy).HasColumnName("requested_by");
+        b.Property(d => d.Attempts).HasColumnName("attempts");
+        b.Property(d => d.AvailableAtUtc).HasColumnName("available_at");
+        b.Property(d => d.CreatedAtUtc).HasColumnName("created_at");
+        b.Property(d => d.UpdatedAtUtc).HasColumnName("updated_at");
+        b.HasIndex(d => new { d.ImportId, d.RowNumber }).HasDatabaseName("ix_catalog_image_downloads_import_row");
+        b.HasIndex(d => d.AvailableAtUtc).HasFilter("status IN ('queued', 'downloading')").HasDatabaseName("ix_catalog_image_downloads_pending");
+        b.HasIndex(d => new { d.ProductId, d.Url }).HasDatabaseName("ix_catalog_image_downloads_product_url");
+        b.HasOne<Product>().WithMany().HasForeignKey(d => d.ProductId).OnDelete(DeleteBehavior.Cascade);
+    }
+}

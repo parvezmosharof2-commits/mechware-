@@ -396,6 +396,93 @@ namespace Mechware.Infrastructure.Persistence.Migrations
                     b.ToTable("brands", (string)null);
                 });
 
+            modelBuilder.Entity("Mechware.Domain.Catalog.CatalogImageDownload", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<DateTime>("AvailableAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("available_at");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("ImportId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("import_id");
+
+                    b.Property<Guid?>("MediaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("media_id");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_id");
+
+                    b.Property<string>("ReasonCode")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("reason_code");
+
+                    b.Property<Guid?>("RequestedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("requested_by");
+
+                    b.Property<int>("RowNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("row_number");
+
+                    b.Property<string>("Sku")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("sku");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)")
+                        .HasColumnName("url");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AvailableAtUtc")
+                        .HasDatabaseName("ix_catalog_image_downloads_pending")
+                        .HasFilter("status IN ('queued', 'downloading')");
+
+                    b.HasIndex("ImportId", "RowNumber")
+                        .HasDatabaseName("ix_catalog_image_downloads_import_row");
+
+                    b.HasIndex("ProductId", "Url")
+                        .HasDatabaseName("ix_catalog_image_downloads_product_url");
+
+                    b.ToTable("catalog_image_downloads", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_catalog_image_downloads_outcome", "(status = 'added' AND media_id IS NOT NULL AND reason_code IS NULL) OR (status = 'refused' AND reason_code IS NOT NULL AND media_id IS NULL) OR (status IN ('queued', 'downloading') AND media_id IS NULL AND reason_code IS NULL)");
+
+                            t.HasCheckConstraint("ck_catalog_image_downloads_status", "status IN ('queued', 'downloading', 'added', 'refused')");
+
+                            t.HasCheckConstraint("ck_catalog_image_downloads_url", "char_length(url) BETWEEN 1 AND 2048");
+                        });
+                });
+
             modelBuilder.Entity("Mechware.Domain.Catalog.Category", b =>
                 {
                     b.Property<Guid>("Id")
@@ -6555,6 +6642,15 @@ namespace Mechware.Infrastructure.Persistence.Migrations
                     b.HasOne("Mechware.Domain.Catalog.AttributeDefinition", null)
                         .WithMany("Values")
                         .HasForeignKey("AttributeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Mechware.Domain.Catalog.CatalogImageDownload", b =>
+                {
+                    b.HasOne("Mechware.Domain.Catalog.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

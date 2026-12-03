@@ -132,6 +132,27 @@ public sealed class AdminCatalogImageImportController(IProductImageImporter impo
     }
 }
 
+/// <summary>
+/// C10.4c: where the picture URLs of a committed catalogue import stand (the Worker downloads them after the commit). Read only,
+/// <c>catalog.manage</c>. <c>status</c> filters the rows (queued, downloading, added, refused); counts always cover the whole import.
+/// An import that queued no picture is a 404.
+/// </summary>
+[ApiController]
+[Route("api/v1/admin/catalog/images/downloads")]
+[RequirePermission(Permissions.CatalogManage)]
+public sealed class AdminCatalogImageDownloadsController(ICatalogImageDownloadReader reader) : ControllerBase
+{
+    [HttpGet]
+    public async Task<IActionResult> Get([FromQuery] Guid? importId, [FromQuery] string? status, [FromQuery] int page = 1, [FromQuery] int pageSize = 50, CancellationToken ct = default)
+    {
+        if (importId is not { } id || id == Guid.Empty) throw new ValidationException("importId", "Send the importId the import returned.");
+        Response.Headers.CacheControl = "no-store";
+        var result = await reader.GetAsync(id, string.IsNullOrWhiteSpace(status) ? null : status.Trim().ToLowerInvariant(), page, pageSize, ct)
+            ?? throw new KeyNotFoundException("This import queued no pictures.");
+        return Ok(new { data = result });
+    }
+}
+
 internal static class ProductImageResponse
 {
     public static IActionResult Send(ControllerBase controller, ProductImageFile file, Guid imageId, string cacheControl, bool crossOrigin)

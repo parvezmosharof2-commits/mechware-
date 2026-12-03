@@ -50,6 +50,7 @@ public static class DependencyInjection
         services.TryAddScoped<Mechware.Application.Catalog.ICatalogImportLookup, CatalogImportLookup>();
         services.TryAddScoped<Mechware.Application.Catalog.ICatalogImportValidator, CatalogImportValidator>();
         services.TryAddScoped<Mechware.Application.Catalog.ICatalogImportCommitter, CatalogImportCommitter>();
+        services.TryAddScoped<Mechware.Application.Catalog.ICatalogImageDownloadReader, CatalogImageDownloadReader>();
         services.TryAddScoped<IProductCreateService, ProductCreateService>();
         services.TryAddScoped<ICompanyService, CompanyService>();
         services.TryAddScoped<IApprovalService, ApprovalService>();
@@ -259,6 +260,20 @@ public static class DependencyInjection
         services.TryAddScoped<ProductSearchDocumentLoader>();
         services.TryAddScoped<SearchIndexer>();
         services.AddHostedService<SearchIndexWorker>();
+        return services;
+    }
+
+    /// <summary>
+    /// C10.4c: the import picture downloads (SSRF-safe fetcher, downloader, worker). Requires <see cref="AddProductDocuments"/>.
+    /// Host it in <c>Mechware.Worker</c> only: the API never fetches outside URLs.
+    /// </summary>
+    public static IServiceCollection AddCatalogImageDownloads(this IServiceCollection services, Security.OutboundImageFetchOptions options)
+    {
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton(options);
+        services.TryAddSingleton<Security.OutboundImageFetcher>();
+        services.TryAddSingleton<ProductImageDownloader>();
+        services.AddHostedService<CatalogImageDownloadWorker>();
         return services;
     }
 
