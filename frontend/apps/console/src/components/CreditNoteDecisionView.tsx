@@ -84,7 +84,7 @@ function Decision({ id, me }: { id: string; me: { id: string; permissions: reado
           {req.decisionReason && <div className="sm:col-span-3"><dt className="text-xs text-text-muted">Decision reason</dt><dd className="break-words">{req.decisionReason}</dd></div>}
           {number && issuedId && <div><dt className="text-xs text-text-muted">Credit note (Mushak-6.7)</dt><dd><Link className="font-mono font-semibold text-brand-accent underline" href={`/invoices/${issuedId}`} data-testid="cn-number-link">{number}</Link></dd></div>}
         </dl>
-        <div className="overflow-x-auto rounded-md border border-surface-border" role="region" tabIndex={0} aria-label="Credit lines">
+        <div className="relative overflow-x-auto rounded-md border border-surface-border" role="region" tabIndex={0} aria-label="Credit lines">
           <table className="w-full text-left text-sm" data-testid="cn-lines">
             <caption className="sr-only">Lines of the credit note request</caption>
             <thead className="bg-bg-subtle text-xs text-text-muted"><tr><th scope="col" className="px-3 py-2">Line</th><th scope="col" className="px-3 py-2 text-right">Qty</th><th scope="col" className="px-3 py-2 text-right">Net</th><th scope="col" className="px-3 py-2 text-right">VAT</th><th scope="col" className="px-3 py-2 text-right">Total</th></tr></thead>

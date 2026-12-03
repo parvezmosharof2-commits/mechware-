@@ -34,7 +34,7 @@ function Queue() {
           {items.length === 0 ? (
             <p role="status" data-testid="queue-empty" className="rounded-md border border-surface-border bg-surface p-4 text-sm text-text-muted">Nothing is waiting for approval.</p>
           ) : (
-            <div className="overflow-x-auto rounded-md border border-surface-border">
+            <div className="relative overflow-x-auto rounded-md border border-surface-border">
               <table className="w-full text-left text-sm" data-testid="approval-queue">
                 <caption className="sr-only">Price lists waiting for approval, newest first</caption>
                 <thead className="bg-bg-subtle text-xs text-text-muted">

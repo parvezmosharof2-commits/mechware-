@@ -73,7 +73,7 @@ function Zones({ canManage }: { canManage: boolean }) {
           No shipping zones yet. {canManage ? 'Create one with "New zone".' : 'An administrator needs to create one.'}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-surface-border">
+        <div className="relative overflow-x-auto rounded-md border border-surface-border">
           <table className="w-full text-left text-sm" data-testid="zone-table">
             <caption className="sr-only">Shipping zones</caption>
             <thead className="bg-bg-subtle text-xs text-text-muted">

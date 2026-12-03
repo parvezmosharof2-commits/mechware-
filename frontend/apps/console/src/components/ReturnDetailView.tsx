@@ -211,7 +211,7 @@ function Detail({ id, permissions, meId }: { id: string; permissions: readonly s
 
           <section aria-labelledby="ret-lines" className="space-y-2">
             <h2 id="ret-lines" className="text-base font-semibold">Lines</h2>
-            <div className="overflow-x-auto rounded-md border border-surface-border" role="region" tabIndex={0} aria-label="Returned lines">
+            <div className="relative overflow-x-auto rounded-md border border-surface-border" role="region" tabIndex={0} aria-label="Returned lines">
               <table className="w-full text-left text-sm">
                 <caption className="sr-only">Returned lines with what was asked, accepted and restocked</caption>
                 <thead className="bg-bg-subtle text-xs text-text-muted">

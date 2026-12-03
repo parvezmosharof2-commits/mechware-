@@ -91,7 +91,7 @@ function Brands() {
           {query ? `No brand matches "${query}".` : 'No brands yet. Add the first one with "Add brand".'}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-surface-border">
+        <div className="relative overflow-x-auto rounded-md border border-surface-border">
           <table className="w-full text-left text-sm" data-testid="brand-table">
             <caption className="sr-only">Brands</caption>
             <thead className="bg-bg-subtle text-xs text-text-muted">
@@ -129,7 +129,7 @@ function Brands() {
         </div>
       ))}
       {data && pages > 1 && (
-        <nav aria-label="Brand pages" className="flex items-center gap-3 text-sm">
+        <nav aria-label="Brand pages" className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
           <Button type="button" variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</Button>
           <span>Page {page} of {pages} ({data.totalCount} brands)</span>
           <Button type="button" variant="outline" size="sm" disabled={page >= pages} onClick={() => setPage((p) => p + 1)}>Next</Button>

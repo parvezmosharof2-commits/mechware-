@@ -101,7 +101,7 @@ function Queue({ me }: { me: { id: string; permissions: readonly string[] } }) {
           <section aria-labelledby="bt-record" className="space-y-2">
             <h2 id="bt-record" className="font-display text-lg font-bold">Waiting for a receipt ({awaitingRecord.length})</h2>
             {awaitingRecord.length === 0 ? <p role="status" data-testid="record-empty" className="rounded-md border border-surface-border bg-surface p-4 text-sm text-text-muted">No order is waiting for a bank transfer.</p> : (
-              <div className="overflow-x-auto rounded-md border border-surface-border">
+              <div className="relative overflow-x-auto rounded-md border border-surface-border">
                 <table className="w-full text-left text-sm" data-testid="record-queue">
                   <caption className="sr-only">Orders waiting for a bank transfer receipt</caption>
                   {head(['Order', 'Total (BDT)', 'Pay by', 'Action'])}
@@ -124,7 +124,7 @@ function Queue({ me }: { me: { id: string; permissions: readonly string[] } }) {
           <section aria-labelledby="bt-verify" className="space-y-2">
             <h2 id="bt-verify" className="font-display text-lg font-bold">Waiting for verification ({awaitingVerify.length})</h2>
             {awaitingVerify.length === 0 ? <p role="status" data-testid="verify-empty" className="rounded-md border border-surface-border bg-surface p-4 text-sm text-text-muted">No receipt is waiting for verification.</p> : (
-              <div className="overflow-x-auto rounded-md border border-surface-border">
+              <div className="relative overflow-x-auto rounded-md border border-surface-border">
                 <table className="w-full text-left text-sm" data-testid="verify-queue">
                   <caption className="sr-only">Bank transfer receipts waiting for a second person</caption>
                   {head(['Order', 'Total (BDT)', 'Pay by', 'Receipt', 'Action'])}

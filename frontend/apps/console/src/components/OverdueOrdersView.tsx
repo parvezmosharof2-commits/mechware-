@@ -43,7 +43,7 @@ function List({ permissions }: { permissions: readonly string[] }) {
           {data.items.length === 0 ? (
             <p role="status" data-testid="overdue-empty" className="rounded-md border border-surface-border bg-surface p-4 text-sm text-text-muted">No order is past a legal deadline right now.</p>
           ) : (
-            <div className="overflow-x-auto rounded-md border border-surface-border">
+            <div className="relative overflow-x-auto rounded-md border border-surface-border">
               <table className="w-full text-left text-sm" data-testid="overdue-table">
                 <caption className="sr-only">Orders past a legal deadline, most overdue first</caption>
                 <thead className="bg-bg-subtle text-xs text-text-muted">

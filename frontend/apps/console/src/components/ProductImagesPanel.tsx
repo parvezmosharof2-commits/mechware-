@@ -166,9 +166,9 @@ export default function ProductImagesPanel({ productId }: { productId: string })
                 </p>
                 <AltForm image={image} busy={locked} onSave={(en, bn) => run(async () => { await productImagesApi.setAlt(productId, image.id, en, bn); res.reload(); }, 'The description was saved.')} />
                 <div className="flex flex-wrap gap-2">
-                  <Button type="button" size="sm" variant="outline" disabled={locked || i === 0} onClick={() => void move(image, -1)} aria-label={`Move picture ${i + 1} up`}>Move up</Button>
-                  <Button type="button" size="sm" variant="outline" disabled={locked || i === images.length - 1} onClick={() => void move(image, 1)} aria-label={`Move picture ${i + 1} down`}>Move down</Button>
-                  {i > 0 && <Button type="button" size="sm" variant="outline" disabled={locked} onClick={() => void run(() => productImagesApi.setMain(productId, image.id), 'The main picture was changed.')} aria-label={`Make picture ${i + 1} the main picture`}>Make main</Button>}
+                  <Button type="button" size="sm" variant="outline" disabled={locked || i === 0} onClick={() => void move(image, -1)} aria-label={`Move up: picture ${i + 1}`}>Move up</Button>
+                  <Button type="button" size="sm" variant="outline" disabled={locked || i === images.length - 1} onClick={() => void move(image, 1)} aria-label={`Move down: picture ${i + 1}`}>Move down</Button>
+                  {i > 0 && <Button type="button" size="sm" variant="outline" disabled={locked} onClick={() => void run(() => productImagesApi.setMain(productId, image.id), 'The main picture was changed.')} aria-label={`Make main: picture ${i + 1}`}>Make main</Button>}
                   <Button type="button" size="sm" variant="outline" disabled={locked} onClick={() => { setDeleteProblem(null); setAsking(image); }} aria-label={`Remove picture ${i + 1}`}>Remove</Button>
                 </div>
               </div>

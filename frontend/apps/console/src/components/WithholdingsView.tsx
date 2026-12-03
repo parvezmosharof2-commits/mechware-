@@ -58,7 +58,7 @@ function List({ meId }: { meId: string }) {
       {data && (data.items.length === 0 ? (
         <p role="status" data-testid="wh-empty" className="rounded-md border border-surface-border bg-surface p-4 text-sm text-text-muted">No certificate matches these filters.</p>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-surface-border" role="region" tabIndex={0} aria-label="Withholding certificates">
+        <div className="relative overflow-x-auto rounded-md border border-surface-border" role="region" tabIndex={0} aria-label="Withholding certificates">
           <table className="w-full text-left text-sm" data-testid="wh-table">
             <caption className="sr-only">Withholding certificates, oldest first</caption>
             <thead className="bg-bg-subtle text-xs text-text-muted">

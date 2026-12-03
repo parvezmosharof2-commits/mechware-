@@ -80,7 +80,7 @@ function List() {
               {count === 0 ? 'The audit log has no rows yet.' : 'No audit row matches these filters. Change or clear a filter.'}
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-md border border-surface-border">
+            <div className="relative overflow-x-auto rounded-md border border-surface-border">
               <table className="w-full text-left text-sm" data-testid="audit-table">
                 <caption className="sr-only">Audit events, newest first. Page {data.page}, {data.totalCount} rows match.</caption>
                 <thead className="bg-bg-subtle text-xs text-text-muted">

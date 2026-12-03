@@ -105,7 +105,7 @@ function Books({ companyId }: { companyId: string }) {
             {st.lines.items.length === 0 ? (
               <p role="status" data-testid="statement-empty" className="rounded-md border border-surface-border bg-surface p-4 text-sm text-text-muted">No ledger line in this period.</p>
             ) : (
-              <div className="overflow-x-auto rounded-md border border-surface-border">
+              <div className="relative overflow-x-auto rounded-md border border-surface-border">
                 <table className="w-full text-left text-sm" data-testid="statement-table">
                   <caption className="sr-only">Ledger lines of {st.companyName}{range.from || range.to ? ` from ${range.from || 'the start'} to ${range.to || 'today'}` : ''}, in the order they were posted. Amounts in BDT.</caption>
                   <thead className="bg-bg-subtle text-xs text-text-muted">

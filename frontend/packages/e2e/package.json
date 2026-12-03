@@ -40,7 +40,8 @@
     "test:bank-transfer": "node tests/bank-transfer.mjs",
     "test:addresses": "node tests/addresses.mjs",
     "test:google-signin": "node tests/google-signin.mjs",
-    "test:console-product-panels": "node tests/console-product-panels.mjs"
+    "test:console-product-panels": "node tests/console-product-panels.mjs",
+    "test:console-catalog-new": "node tests/console-catalog-new.mjs"
   },
   "devDependencies": {
     "playwright": "1.63.0"

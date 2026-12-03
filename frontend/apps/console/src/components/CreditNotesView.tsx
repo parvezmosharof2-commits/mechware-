@@ -25,7 +25,7 @@ function Queue({ meId }: { meId: string }) {
       {data && (data.items.length === 0 ? (
         <p role="status" data-testid="credit-queue-empty" className="rounded-md border border-surface-border bg-surface p-4 text-sm text-text-muted">No credit note is waiting for a decision.</p>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-surface-border" role="region" tabIndex={0} aria-label="Credit note requests">
+        <div className="relative overflow-x-auto rounded-md border border-surface-border" role="region" tabIndex={0} aria-label="Credit note requests">
           <table className="w-full text-left text-sm" data-testid="credit-queue">
             <caption className="sr-only">Credit note requests waiting for a decision, oldest first</caption>
             <thead className="bg-bg-subtle text-xs text-text-muted">

@@ -72,7 +72,7 @@ function Products() {
           {filtered ? 'No product matches these filters.' : 'No products yet.'}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-surface-border">
+        <div className="relative overflow-x-auto rounded-md border border-surface-border">
           <table className="w-full text-left text-sm" data-testid="product-table" aria-busy={res.loading}>
             <caption className="sr-only">Products</caption>
             <thead className="bg-bg-subtle text-xs text-text-muted">

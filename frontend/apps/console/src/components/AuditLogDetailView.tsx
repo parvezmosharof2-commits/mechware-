@@ -22,7 +22,7 @@ function Value({ v }: { v: string | null }) {
 
 function DiffTable({ rows }: { rows: AuditDiffRow[] }) {
   return (
-    <div className="overflow-x-auto rounded-md border border-surface-border">
+    <div className="relative overflow-x-auto rounded-md border border-surface-border">
       <table className="w-full text-left text-sm" data-testid="audit-diff">
         <caption className="sr-only">What changed, one row per field. {auditChangeSummary(rows)}.</caption>
         <thead className="bg-bg-subtle text-xs text-text-muted">

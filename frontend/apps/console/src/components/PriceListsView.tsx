@@ -101,7 +101,7 @@ function PriceLists({ canEdit }: { canEdit: boolean }) {
               No price lists match. {canEdit ? 'Create one with "New price list".' : ''}
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-md border border-surface-border">
+            <div className="relative overflow-x-auto rounded-md border border-surface-border">
               <table className="w-full text-left text-sm" data-testid="price-list-table">
                 <caption className="sr-only">Price lists, newest first</caption>
                 <thead className="bg-bg-subtle text-xs text-text-muted">

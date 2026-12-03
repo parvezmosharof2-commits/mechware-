@@ -106,7 +106,7 @@ function List() {
               {count === 0 ? 'No invoice has been issued yet. One is issued when an order ships.' : 'No invoice matches these filters. Change or clear a filter.'}
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-md border border-surface-border" role="region" tabIndex={0} aria-label="Invoices table">
+            <div className="relative overflow-x-auto rounded-md border border-surface-border" role="region" tabIndex={0} aria-label="Invoices table">
               <table className="w-full text-left text-sm" data-testid="invoices-table">
                 <caption className="sr-only">Invoices, newest first. Page {data.page}, {data.totalCount} invoices match.</caption>
                 <thead className="bg-bg-subtle text-xs text-text-muted">

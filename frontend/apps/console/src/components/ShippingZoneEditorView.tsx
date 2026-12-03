@@ -139,7 +139,7 @@ function ZoneFormView({ zone: initial, coverage, canManage, onChanged, onReload 
           <legend className="text-sm font-semibold">Weight bands (at most {SHIPPING_MAX_BANDS})</legend>
           <p className="text-xs text-text-muted">Each band is the heaviest parcel it covers and its fee. Weights go up, fees never go down. A parcel above the last band becomes quote-only.</p>
           <FieldError text={errors.bands} />
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[22rem] text-left text-sm">
               <thead className="text-xs text-text-muted">
                 <tr><th scope="col" className="pb-1 pr-2">Up to (kg)</th><th scope="col" className="pb-1 pr-2">Fee (taka)</th><th scope="col" className="pb-1"><span className="sr-only">Remove</span></th></tr>

@@ -65,7 +65,7 @@ function List() {
       {data && (data.items.length === 0 ? (
         <p role="status" data-testid="users-empty" className="rounded-md border border-surface-border bg-surface p-4 text-sm text-text-muted">{count === 0 ? 'No staff account yet.' : 'No account matches these filters. Change or clear a filter.'}</p>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-surface-border">
+        <div className="relative overflow-x-auto rounded-md border border-surface-border">
           <table className="w-full text-left text-sm" data-testid="users-table">
             <caption className="sr-only">Staff users. Page {data.page}, {data.totalCount} match.</caption>
             <thead className="bg-bg-subtle text-xs text-text-muted">

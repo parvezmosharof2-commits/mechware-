@@ -61,7 +61,7 @@ function Queue({ canRecord }: { canRecord: boolean }) {
               {status === 'recorded' ? 'No payment is waiting for verification.' : 'No payment matches.'}
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-md border border-surface-border">
+            <div className="relative overflow-x-auto rounded-md border border-surface-border">
               <table className="w-full text-left text-sm" data-testid="payment-queue">
                 <caption className="sr-only">Credit payments: {FILTER_LABEL[status]}{status === 'recorded' ? ', oldest first' : ', newest first'}</caption>
                 <thead className="bg-bg-subtle text-xs text-text-muted">

@@ -406,7 +406,7 @@ function Editor({ id, canEdit }: { id: string; canEdit: boolean }) {
         {entries.length === 0 ? (
           <p data-testid="no-entries" className="text-sm text-text-muted">No entries yet.{editable ? ' Add them below.' : ''}</p>
         ) : (
-          <div className="overflow-x-auto rounded-md border border-surface-border">
+          <div className="relative overflow-x-auto rounded-md border border-surface-border">
             <table className="w-full text-left text-sm" data-testid="entries-table">
               <caption className="sr-only">Entries of {detail.name}</caption>
               <thead className="bg-bg-subtle text-xs text-text-muted">

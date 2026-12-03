@@ -88,7 +88,7 @@ export default function ProductDocumentsPanel({ productId }: { productId: string
       ) : docs.length === 0 ? (
         <p role="status" className="text-sm text-text-muted" data-testid="documents-empty">No documents yet.</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="text-xs text-text-muted"><tr><th className="py-1 pr-3 font-medium">File</th><th className="pr-3 font-medium">Kind</th><th className="pr-3 font-medium">Size</th><th className="pr-3 font-medium">Scan</th><th className="pr-3 font-medium">Uploaded</th><th><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>

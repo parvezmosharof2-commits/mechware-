@@ -80,7 +80,7 @@ function List() {
               {count === 0 ? 'There are no return requests yet.' : 'No return matches these filters. Change or clear a filter.'}
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-md border border-surface-border" role="region" tabIndex={0} aria-label="Returns table">
+            <div className="relative overflow-x-auto rounded-md border border-surface-border" role="region" tabIndex={0} aria-label="Returns table">
               <table className="w-full text-left text-sm" data-testid="returns-table">
                 <caption className="sr-only">Returns, newest first. Page {data.page}, {data.totalCount} returns match.</caption>
                 <thead className="bg-bg-subtle text-xs text-text-muted">

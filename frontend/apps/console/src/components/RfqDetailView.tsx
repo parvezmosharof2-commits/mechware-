@@ -155,7 +155,7 @@ function Detail({ id, me }: { id: string; me: { id: string; permissions: readonl
         <p className="text-sm text-text-muted" data-testid="rfq-line-counts">
           {detail.lines.length} lines: {counts.matched} matched, {counts.obsolete} obsolete, {counts.unmatched} not matched.
         </p>
-        <div className="overflow-x-auto rounded-md border border-surface-border">
+        <div className="relative overflow-x-auto rounded-md border border-surface-border">
           <table className="w-full text-left text-sm" data-testid="rfq-lines">
             <caption className="sr-only">Lines of request {rfq.number}</caption>
             <thead className="bg-bg-subtle text-xs text-text-muted">

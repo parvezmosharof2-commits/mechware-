@@ -110,7 +110,7 @@ async function headChecks() {
 
       // H1.2 legal and help pages: every footer link reaches a 200 page, draft notice, axe 0
       const footerHrefs = await page.locator('footer a[href]').evaluateAll((as) => as.map((a) => a.getAttribute('href')).filter((h) => h && h.startsWith('/') && !h.endsWith('/search')));
-      check(`[${tag}] footer has 8 legal/help links`, footerHrefs.length === 8, footerHrefs.join(' '));
+      check(`[${tag}] footer has 9 legal/help/company links`, footerHrefs.length === 9 && footerHrefs.some((h) => h.endsWith("/company-profile")), footerHrefs.join(' '));
       for (const href of footerHrefs) {
         const res = await page.request.get(WEB + href);
         check(`[${tag}] footer link ${href} is 200`, res.status() === 200, String(res.status()));

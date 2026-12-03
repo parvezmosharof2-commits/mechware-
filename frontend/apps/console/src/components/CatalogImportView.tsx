@@ -86,7 +86,7 @@ function ReportView({ report, title }: { report: ImportReport; title: string }) 
             </p>
             <Button type="button" variant="outline" size="sm" onClick={download}>Download errors (CSV)</Button>
           </div>
-          <div className="overflow-x-auto rounded-md border border-surface-border">
+          <div className="relative overflow-x-auto rounded-md border border-surface-border">
             <table className="w-full text-left text-xs" data-testid="error-table">
               <thead className="bg-bg-subtle text-text-muted">
                 <tr>

@@ -26,7 +26,7 @@ function Section({ id, title, caption, head, rows, empty }: { id: string; title:
       {rows.length === 0 ? (
         <p role="status" className="rounded-md border border-surface-border bg-surface p-3 text-sm text-text-muted">{empty}</p>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-surface-border">
+        <div className="relative overflow-x-auto rounded-md border border-surface-border">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">{caption}</caption>
             <thead className="bg-bg-subtle text-xs text-text-muted">

@@ -121,7 +121,7 @@ function Queue({ me }: { me: { id: string; permissions: readonly string[] } }) {
                 </div>
                 {item.note && <p className="text-sm text-text-muted">{item.note}</p>}
                 {item.refunds.length > 0 && (
-                  <div className="overflow-x-auto rounded-md border border-surface-border">
+                  <div className="relative overflow-x-auto rounded-md border border-surface-border">
                     <table className="w-full text-left text-sm">
                       <caption className="sr-only">Refunds asked for on order {item.orderNumber}</caption>
                       <thead className="bg-bg-subtle text-xs text-text-muted">

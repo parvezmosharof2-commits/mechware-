@@ -105,7 +105,7 @@ function List() {
               {count === 0 ? 'There are no orders yet.' : 'No order matches these filters. Change or clear a filter.'}
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-md border border-surface-border">
+            <div className="relative overflow-x-auto rounded-md border border-surface-border">
               <table className="w-full text-left text-sm" data-testid="orders-table">
                 <caption className="sr-only">Orders, newest first. Page {data.page}, {data.totalCount} orders match.</caption>
                 <thead className="bg-bg-subtle text-xs text-text-muted">

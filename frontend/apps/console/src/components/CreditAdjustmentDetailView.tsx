@@ -108,7 +108,7 @@ function Detail({ detail, me, onChanged }: { detail: CreditAdjustmentDetail; me:
         {detail.lines.length === 0 ? (
           <p className="text-sm text-text-muted" data-testid="adjust-no-lines">No ledger line was written. Only an approval writes one.</p>
         ) : (
-          <div className="overflow-x-auto rounded-md border border-surface-border">
+          <div className="relative overflow-x-auto rounded-md border border-surface-border">
             <table className="w-full text-left text-sm" data-testid="adjust-lines">
               <caption className="sr-only">Ledger lines written by this adjustment</caption>
               <thead className="bg-bg-subtle text-xs text-text-muted">

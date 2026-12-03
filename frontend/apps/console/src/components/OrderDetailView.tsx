@@ -136,7 +136,7 @@ function Detail({ id, permissions }: { id: string; permissions: readonly string[
             {d.subOrders.map((s) => (
               <div key={s.id} className="space-y-1" data-testid="sub-order">
                 <p className="text-sm"><span className="font-semibold">{s.storeName}</span> <span className="font-mono text-xs">{s.subOrderNumber}</span>, {orderStatusText(s.status)}, shipping {money(s.shippingMinor, d.currency)}</p>
-                <div className="overflow-x-auto rounded-md border border-surface-border" role="region" tabIndex={0} aria-label={`Lines of sub-order ${s.subOrderNumber}`}>
+                <div className="relative overflow-x-auto rounded-md border border-surface-border" role="region" tabIndex={0} aria-label={`Lines of sub-order ${s.subOrderNumber}`}>
                   <table className="w-full text-left text-sm">
                     <caption className="sr-only">Lines of sub-order {s.subOrderNumber} from {s.storeName}, with the price at order time</caption>
                     <thead className="bg-bg-subtle text-xs text-text-muted">

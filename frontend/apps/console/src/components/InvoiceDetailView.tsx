@@ -72,7 +72,7 @@ function Body({ s, canRequest, canWithhold }: { s: StaffInvoiceDetail; canReques
       </Section>
 
       <Section title="Lines">
-        <div className="overflow-x-auto rounded-md border border-surface-border" role="region" tabIndex={0} aria-label="Invoice lines">
+        <div className="relative overflow-x-auto rounded-md border border-surface-border" role="region" tabIndex={0} aria-label="Invoice lines">
           <table className="w-full text-left text-sm" data-testid="invoice-lines">
             <caption className="sr-only">Lines of invoice {i.number}</caption>
             <thead className="bg-bg-subtle text-xs text-text-muted">

@@ -211,7 +211,7 @@ function Floors({ canManage }: { canManage: boolean }) {
             {grouped.specific.length === 0 ? (
               <p role="status" data-testid="empty" className="rounded-md border border-surface-border bg-surface p-4 text-sm text-text-muted">No brand or category floors yet; the global default applies everywhere.</p>
             ) : (
-              <div className="overflow-x-auto rounded-md border border-surface-border">
+              <div className="relative overflow-x-auto rounded-md border border-surface-border">
                 <table className="w-full text-left text-sm" data-testid="floor-table">
                   <caption className="sr-only">Brand and category margin floors, most specific first</caption>
                   <thead className="bg-bg-subtle text-xs text-text-muted">

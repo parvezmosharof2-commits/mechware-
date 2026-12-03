@@ -42,3 +42,10 @@ test('Google sign-in keeps scripts strict: nonce + strict-dynamic, no unsafe-inl
   const coop = securityHeaders({ googleSignIn: true }).find((h) => h.key === 'Cross-Origin-Opener-Policy');
   assert.equal(coop.value, 'same-origin-allow-popups', 'the Google popup must be able to answer');
 });
+
+test('product pictures from the API load: its origin is in img-src even over http (dev, local tests)', () => {
+  assert.ok(policy({})['img-src'].includes('https://api.mechware.com.bd'));
+  const dev = policy({ apiBaseUrl: 'http://localhost:5000' });
+  assert.ok(dev['img-src'].includes('http://localhost:5000'));
+  assert.ok(!dev['img-src'].includes('http:'), 'no blanket http:');
+});

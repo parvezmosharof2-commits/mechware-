@@ -67,7 +67,7 @@ function Row(props: {
         <div className="flex flex-wrap gap-1.5" aria-label={`Actions for ${n.nameEn}`} role="group">
           <Button type="button" size="sm" variant="outline" disabled={props.busy || props.index === 0} onClick={() => props.onReorder(n, 'up')} aria-label={`Move ${n.nameEn} up`}>Up</Button>
           <Button type="button" size="sm" variant="outline" disabled={props.busy || props.index === props.siblings - 1} onClick={() => props.onReorder(n, 'down')} aria-label={`Move ${n.nameEn} down`}>Down</Button>
-          {n.depth < MAX_CATEGORY_DEPTH && <Button type="button" size="sm" variant="outline" disabled={props.busy} onClick={() => props.onFlow({ k: 'add', parent: n })} aria-label={`Add a subcategory under ${n.nameEn}`}>Add sub</Button>}
+          {n.depth < MAX_CATEGORY_DEPTH && <Button type="button" size="sm" variant="outline" disabled={props.busy} onClick={() => props.onFlow({ k: 'add', parent: n })} aria-label={`Add subcategory under ${n.nameEn}`}>Add subcategory</Button>}
           <Button type="button" size="sm" variant="outline" disabled={props.busy} onClick={() => props.onFlow({ k: 'edit', node: n })} aria-label={`Edit ${n.nameEn}`}>Edit</Button>
           <Button type="button" size="sm" variant="outline" disabled={props.busy} onClick={() => props.onFlow({ k: 'move', node: n })} aria-label={`Move ${n.nameEn} to another place`}>Move</Button>
           <Button type="button" size="sm" variant="outline" disabled={props.busy} onClick={() => props.onFlow({ k: n.isHidden ? 'show' : 'hide', node: n })} aria-label={`${n.isHidden ? 'Show' : 'Hide'} ${n.nameEn}`}>{n.isHidden ? 'Show' : 'Hide'}</Button>

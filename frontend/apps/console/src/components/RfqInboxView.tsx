@@ -69,7 +69,7 @@ function Inbox() {
                 : 'No request matches these filters.'}
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-md border border-surface-border">
+            <div className="relative overflow-x-auto rounded-md border border-surface-border">
               <table className="w-full text-left text-sm" data-testid="rfq-table">
                 <caption className="sr-only">Quote requests</caption>
                 <thead className="bg-bg-subtle text-xs text-text-muted">

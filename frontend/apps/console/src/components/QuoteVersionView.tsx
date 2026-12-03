@@ -44,7 +44,7 @@ export function VersionView({ v, quoteId, latest, canEdit, highlight }: { v: Sta
       {v.lines.length === 0 ? (
         <p className="text-sm text-text-muted" data-testid="version-no-lines">No line yet.</p>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-surface-border">
+        <div className="relative overflow-x-auto rounded-md border border-surface-border">
           <table className="w-full text-left text-sm" data-testid="version-lines">
             <caption className="sr-only">Lines of version {v.versionNo}</caption>
             <thead className="bg-bg-subtle text-xs text-text-muted">

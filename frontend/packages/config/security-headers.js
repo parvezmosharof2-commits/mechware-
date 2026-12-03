@@ -35,7 +35,8 @@ function contentSecurityPolicy(options) {
     // 'unsafe-eval' only in development, where React Refresh needs it.
     [`script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`, ...gsi('client'), isDev ? "'unsafe-eval'" : ''].filter(Boolean).join(' '),
     ["style-src 'self' 'unsafe-inline'", ...gsi('style')].join(' '),
-    "img-src 'self' data: blob: https:",
+    // The API serves product pictures; over http (dev and local tests) its origin must be named, https: alone does not cover it.
+    ["img-src 'self' data: blob: https:", api].join(' '),
     "font-src 'self' data:",
     ["connect-src 'self'", api, isDev ? 'ws:' : '', ...gsi('')].filter(Boolean).join(' '),
     ['frame-src', ...(googleSignIn ? gsi('') : ["'none'"])].join(' '),

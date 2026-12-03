@@ -36,7 +36,7 @@ const signed = (n: number) => (n === 0 ? '0.00' : `${n > 0 ? '+' : ''}${formatBd
 function Lines({ lines }: { lines: CreditLedgerLine[] }) {
   if (lines.length === 0) return <p className="text-sm text-text-muted" data-testid="no-lines">No ledger line was written for this payment. Only a verification writes lines.</p>;
   return (
-    <div className="overflow-x-auto rounded-md border border-surface-border">
+    <div className="relative overflow-x-auto rounded-md border border-surface-border">
       <table className="w-full text-left text-sm" data-testid="ledger-lines">
         <caption className="sr-only">Ledger lines written for this payment</caption>
         <thead className="bg-bg-subtle text-xs text-text-muted">
