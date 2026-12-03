@@ -32,7 +32,65 @@ export interface ImportCommitResult {
   updatedVariants: number;
   unchangedProducts: number;
   unchangedVariants: number;
+  /** C10.4c: picture URLs queued for download by this import (0 = none, or all already queued/added). */
+  importId?: string;
+  imagesQueued?: number;
 }
+
+/** C10.4c: one picture URL of an import and where it stands. `reason` is plain English for a refusal. */
+export type PictureDownloadState = 'queued' | 'downloading' | 'added' | 'refused';
+export interface PictureDownloadItem {
+  row: number;
+  sku: string;
+  productId: string;
+  url: string;
+  status: PictureDownloadState;
+  reasonCode: string | null;
+  reason: string | null;
+  imageId: string | null;
+  updatedAtUtc: string;
+}
+
+export interface PictureDownloadStatus {
+  importId: string;
+  total: number;
+  queued: number;
+  downloading: number;
+  added: number;
+  refused: number;
+  page: number;
+  pageSize: number;
+  items: PictureDownloadItem[];
+}
+
+export const PICTURE_DOWNLOAD_PAGE_SIZE = 50;
+
+/** Query string of `GET /api/v1/admin/catalog/images/downloads`; `refused` shows only the pictures that were not added. */
+export function pictureDownloadQuery(importId: string, page = 1, onlyRefused = false): string {
+  const p = new URLSearchParams({ importId, page: String(Math.max(1, Math.floor(page))), pageSize: String(PICTURE_DOWNLOAD_PAGE_SIZE) });
+  if (onlyRefused) p.set('status', 'refused');
+  return p.toString();
+}
+
+/** True once nothing waits or runs: polling can stop. */
+export function picturesFinished(s: Pick<PictureDownloadStatus, 'queued' | 'downloading'>): boolean {
+  return s.queued + s.downloading === 0;
+}
+
+/** One-line summary for the live region (read out when it changes). */
+export function pictureDownloadSummary(s: Pick<PictureDownloadStatus, 'total' | 'queued' | 'downloading' | 'added' | 'refused'>): string {
+  const n = (count: number, word: string) => `${count.toLocaleString('en')} ${word}${count === 1 ? '' : 's'}`;
+  if (!picturesFinished(s)) return `Downloading pictures: ${s.added + s.refused} of ${s.total} done (${n(s.added, 'picture')} added, ${s.refused} not added).`;
+  if (s.refused === 0) return `All ${n(s.total, 'picture')} added.`;
+  return `Finished: ${n(s.added, 'picture')} added, ${s.refused} not added. See the reasons below.`;
+}
+
+export const PICTURE_STATE_LABEL: Record<PictureDownloadState, string> = {
+  queued: 'Waiting',
+  downloading: 'Downloading',
+  added: 'Added',
+  refused: 'Not added'
+};
 
 export type ImportFileProblem = 'file.missing' | 'file.notCsv' | 'file.empty' | 'file.tooLarge';
 

@@ -19,6 +19,12 @@ const PictureZipImport = dynamic(() => import('./PictureZipImport').then((m) => 
   loading: () => <p className="text-sm text-text-muted">Loading the pictures section...</p>
 });
 
+// C10.4c: only an import with picture addresses needs the downloads panel, so it loads on demand.
+const PictureDownloadsPanel = dynamic(() => import('./PictureDownloadsPanel').then((m) => m.PictureDownloadsPanel), {
+  ssr: false,
+  loading: () => <p className="text-sm text-text-muted">Loading the picture downloads...</p>
+});
+
 const PAGE_SIZE = 50;
 const FILE_TEXT: Record<ImportFileProblem, string> = {
   'file.missing': 'Choose a CSV file first.',
@@ -256,6 +262,7 @@ function CatalogImport() {
           </div>
           <p className="text-xs text-text-muted">File SHA-256 (also in the audit log): <span data-testid="sha256" className="select-all break-all font-mono">{result.sha256}</span></p>
           <p className="text-xs text-text-muted">New products are drafts; publish them through the normal review path.</p>
+          {result.importId && (result.imagesQueued ?? 0) > 0 && <PictureDownloadsPanel importId={result.importId} queued={result.imagesQueued ?? 0} />}
         </section>
       )}
 

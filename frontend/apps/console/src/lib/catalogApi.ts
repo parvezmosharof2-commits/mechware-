@@ -1,5 +1,5 @@
 import {
-  catalogAdminErrorText, createCatalogAdminApi, createCatalogTaxonomyApi, createProductCreateApi, createProductImageImportApi, problemCode, problemFieldErrors, problemMessage, problemStatus, taxonomyErrorText
+  catalogAdminErrorText, createCatalogAdminApi, createCatalogTaxonomyApi, createPictureDownloadsApi, createProductCreateApi, createProductImageImportApi, problemCode, problemFieldErrors, problemMessage, problemStatus, taxonomyErrorText
 } from '@mechware/api-client';
 import { api } from './api';
 
@@ -32,3 +32,6 @@ export const productCreateApi = /* @__PURE__ */ createProductCreateApi(api);
 
 /** Pictures from a zip named by SKU (C10.4b). Pure, so only the import screen keeps it. */
 export const productImageImportApi = /* @__PURE__ */ createProductImageImportApi(api);
+
+/** Picture downloads of a catalogue import (C10.4c). Pure, so only the lazy downloads panel keeps it. */
+export const pictureDownloadsApi = /* @__PURE__ */ createPictureDownloadsApi(api);

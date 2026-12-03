@@ -1,6 +1,6 @@
 import type { MechWareApiClient } from './index';
-import type { ImportCommitResult, ImportReport, SellerPick } from './catalog-import-model';
-import { sellerPickQuery } from './catalog-import-model';
+import type { ImportCommitResult, ImportReport, PictureDownloadStatus, SellerPick } from './catalog-import-model';
+import { pictureDownloadQuery, sellerPickQuery } from './catalog-import-model';
 import type { PagedResult } from './companies-model';
 
 type Data<T> = { data: T };
@@ -26,3 +26,11 @@ export function createCatalogImportApi(client: MechWareApiClient) {
 }
 
 export type CatalogImportApi = ReturnType<typeof createCatalogImportApi>;
+
+/** C10.4c: where an import's picture URLs stand (the server downloads them after the commit). Kept apart so only its screen loads it. */
+export function createPictureDownloadsApi(client: MechWareApiClient) {
+  return {
+    get: (importId: string, page = 1, onlyRefused = false) =>
+      client.fetch<Data<PictureDownloadStatus>>(`/api/v1/admin/catalog/images/downloads?${pictureDownloadQuery(importId, page, onlyRefused)}`).then((r) => r.data)
+  };
+}
