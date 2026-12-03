@@ -94,11 +94,11 @@ export function contactEnv(): ContactEnv {
   };
 }
 
-export type ProjectTech = 'siemens' | 'mitsubishi' | 'delta' | 'yaskawa';
+export type ProjectTech = 'siemens' | 'mitsubishi' | 'delta' | 'yaskawa' | 'other';
 
 /** How many projects use each technology, in the order the filter chips show them. */
 export function countByTech(projects: { techKey: ProjectTech }[]): { key: ProjectTech; count: number }[] {
-  const order: ProjectTech[] = ['siemens', 'mitsubishi', 'delta', 'yaskawa'];
+  const order: ProjectTech[] = ['siemens', 'mitsubishi', 'delta', 'yaskawa', 'other'];
   return order
     .map((key) => ({ key, count: projects.filter((p) => p.techKey === key).length }))
     .filter((t) => t.count > 0);

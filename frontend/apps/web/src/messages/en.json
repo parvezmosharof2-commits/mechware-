@@ -1860,8 +1860,7 @@
     },
     "projects": {
       "eyebrow": "Selected projects",
-      "title": "18 projects we are proud of",
-      "intro": "A cross-section of our work for manufacturers across Bangladesh. Machines marked “Made in Bangladesh” were built here.",
+      "intro": "A cross-section of our work for manufacturers across Bangladesh. Machines marked “Made in Bangladesh” were built here. Select a project to see its photos and a short video.",
       "filterLabel": "Show projects by technology",
       "all": "All",
       "showing": "{count, plural, one {# project shown} other {# projects shown}}",
@@ -2032,7 +2031,12 @@
           "techKey": "siemens",
           "madeInBd": false
         }
-      ]
+      ],
+      "titleAfter": "projects we are proud of",
+      "other": "Other",
+      "year": "Year",
+      "open": "View details: {name}",
+      "video": "Video"
     },
     "why": {
       "eyebrow": "Why MechWare",
@@ -2203,6 +2207,322 @@
         "corp_sensor_stock": "Boxes of SICK industrial sensors ready for supply",
         "hmi_checkweigher_ad4401a": "AD-4401A weighing indicator on a checkweigher"
       }
+    },
+    "cases": {
+      "dialog": {
+        "label": "Project details",
+        "close": "Close",
+        "prev": "Previous project",
+        "next": "Next project",
+        "counter": "Project {n} of {total}",
+        "whatItIs": "What it is",
+        "whatWeDid": "What we did",
+        "photos": "Photos",
+        "showPhoto": "Show photo {n}",
+        "video": "Short loop of the machine running",
+        "pause": "Pause video",
+        "play": "Play video",
+        "year": "Media from {year}",
+        "client": "Client"
+      },
+      "items": {
+        "p01": {
+          "story": "A SCADA system for an effluent treatment plant that opens in a web browser, so the plant can be watched from anywhere.",
+          "did": "We built the web-based SCADA and the plant control behind it."
+        },
+        "p02": {
+          "story": "A production plant for washing machines.",
+          "did": "Installation, commissioning and programming."
+        },
+        "p03": {
+          "story": "A machine that cuts refrigerator back-panel sheets to size.",
+          "did": "Automation of the machine."
+        },
+        "p04": {
+          "story": "A high-speed duplex paper cutting plant: paper is unwound from large reels, cut to length and stacked.",
+          "did": "We commissioned the plant and set up its control and operator touch screens.",
+          "captions": [
+            "Team standing in the paper cutting hall",
+            "Workers at the sheet feed rollers",
+            "Rollers carrying cut sheets along the line",
+            "Paper cutting line under the factory roof"
+          ]
+        },
+        "p05": {
+          "story": "A carpet ageing machine, built locally.",
+          "did": "We automated the machine from end to end."
+        },
+        "p06": {
+          "story": "An ammonia cracker machine used in blade manufacturing.",
+          "did": "We reprogrammed and retrofitted the controls for better performance."
+        },
+        "p07": {
+          "story": "A machine that packs detergent.",
+          "did": "Installation and commissioning.",
+          "captions": [
+            "Detergent packing machine tower on the plant floor",
+            "Packing machine with filled bags around it",
+            "A packed detergent bag",
+            "Colour touch screen of the packing machine",
+            "Operator touch screen with the machine settings"
+          ]
+        },
+        "p08": {
+          "story": "A production line for air conditioners.",
+          "did": "Automation of the full production line."
+        },
+        "p09": {
+          "story": "A CNC machine that cuts foam along a drawn path.",
+          "did": "The machine was developed here in Bangladesh, with its control and operator screen."
+        },
+        "p10": {
+          "story": "An automatic dosing system that adds chemicals to tanks in measured amounts, run from a touch screen.",
+          "did": "We designed and built the system: control cabinet, weighing indicator link and the touch-screen programme.",
+          "captions": [
+            "The factory floor where the dosing system works",
+            "Weighing indicator showing a batch weight",
+            "Control cabinet of the dosing system"
+          ]
+        },
+        "p11": {
+          "story": "A booster pump set that keeps water pressure steady.",
+          "did": "Pump control and monitoring."
+        },
+        "p12": {
+          "story": "A chiller that was upgraded instead of replaced.",
+          "did": "We moved it to a new PLC and SCADA."
+        },
+        "p13": {
+          "story": "A pouch-making machine with a servo-driven film edge guide and a new operator screen.",
+          "did": "We fitted new controls and made mechanical changes, then built the operator screens.",
+          "captions": [
+            "Production overview screen of the pouch machine",
+            "Manual, home and teach screen",
+            "Sensor and geometry settings screen",
+            "Plastic film running through the pouch machine",
+            "Film and pouch stock beside the machine"
+          ]
+        },
+        "p14": {
+          "story": "A powder milk packaging machine driven by servo motors.",
+          "did": "Servo-driven packaging automation."
+        },
+        "p15": {
+          "story": "An effluent treatment plant for a food and beverage maker.",
+          "did": "Fully automatic operation with monitoring."
+        },
+        "p16": {
+          "story": "A flexo printing machine for packaging.",
+          "did": "We retrofitted the control system."
+        },
+        "p17": {
+          "story": "A robotic blister packaging machine for medicines.",
+          "did": "Packaging automation."
+        },
+        "p18": {
+          "story": "Injection moulding machines and the utilities that serve them.",
+          "did": "Automation that cuts power and utility use."
+        },
+        "n01": {
+          "title": "Effluent treatment plant, site commissioning",
+          "summary": "Control panels, drives and a SCADA screen for a treatment plant.",
+          "industry": "Effluent treatment",
+          "technology": "PLC, drives and SCADA",
+          "story": "The control system of an effluent treatment plant: panels with drives and instruments, and a SCADA screen that shows the whole plant.",
+          "did": "We wired and tested the control panels, programmed the controller and the SCADA, and commissioned the plant on site.",
+          "captions": [
+            "Wired control cabinet for the plant",
+            "Panel meters on the instrument cabinet",
+            "Control panel with an operator touch screen",
+            "Treatment tank and pumps on site",
+            "SCADA trend screen with the plant readings"
+          ]
+        },
+        "n02": {
+          "title": "5D embossing machine",
+          "summary": "Control and drive panel for a print and emboss machine.",
+          "industry": "Printing and embossing",
+          "technology": "Drives and control panel",
+          "story": "A machine that prints and embosses patterned film on rollers.",
+          "did": "We worked on its control and drive panel: inverters, displays and selector switches.",
+          "captions": [
+            "Drive cabinet with inverters",
+            "Inverters and wiring inside the cabinet",
+            "Panel with digital displays and selector switches",
+            "Patterned film on the embossing roller"
+          ]
+        },
+        "n03": {
+          "title": "Automatic weight checker",
+          "summary": "A line machine with a touch screen and a warning lamp.",
+          "industry": "Manufacturing",
+          "technology": "PLC and touch screen",
+          "story": "An automatic weight-checking machine on a production line, with guide rails, a touch screen and a warning lamp.",
+          "did": "We programmed the PLC and the touch screen of the machine.",
+          "captions": [
+            "Weight checking machine with its touch screen and lamp",
+            "Profiles on the guide rails",
+            "Touch screen and warning lamp on the machine"
+          ]
+        },
+        "n04": {
+          "title": "Bag filling machine",
+          "summary": "Weighing and filling control for bagged powder.",
+          "industry": "Powder packaging",
+          "technology": "PLC and weighing indicator",
+          "story": "A machine that fills bags with powder, with a weighing indicator that shows the weight as the bag fills.",
+          "did": "We set up the PLC control and the connection to the weighing indicator.",
+          "captions": [
+            "Weighing indicator in the machine's control panel",
+            "Bag filling machine on the plant floor",
+            "Weighing indicator counting up during filling"
+          ]
+        },
+        "n05": {
+          "title": "Beverage production line",
+          "summary": "Control panel and program for a bottle and can line.",
+          "industry": "Beverage",
+          "technology": "PLC and control panel",
+          "story": "A beverage production line where bottles and cans pass sensor-controlled stations.",
+          "did": "We built the control cabinet and wrote the PLC program for the line.",
+          "captions": [
+            "PLC and wiring in the control cabinet",
+            "Technician working at the drive cabinet",
+            "Cans passing a sensor station on the line",
+            "A can passing through a machine station"
+          ]
+        },
+        "n06": {
+          "title": "Steel slitting machine",
+          "summary": "Drives and control for a heavy slitting line.",
+          "industry": "Steel",
+          "technology": "Drives and control panel",
+          "story": "A slitting line that cuts steel coil into strips, with heavy drive shafts and a large motor.",
+          "did": "We worked on the drives and control panels of the line.",
+          "captions": [
+            "Slitting line with uncoiler and drive shafts",
+            "Heavy drive shafts of the line",
+            "Large motor driving the line",
+            "Operator station and cable reel by the line",
+            "Drive controller on the line's control panel"
+          ]
+        },
+        "n07": {
+          "title": "Flexo doctoring machine",
+          "summary": "Touch screen, speed control and length counter.",
+          "industry": "Packaging film",
+          "technology": "Touch screen and drives",
+          "story": "A machine that rewinds and checks printed film. Its touch screen shows machine speed and the length remaining.",
+          "did": "We built the touch-screen control for speed and length.",
+          "captions": [
+            "Printed film running through the machine",
+            "Gear drive and film path",
+            "Film moving over a roller"
+          ]
+        },
+        "n08": {
+          "title": "Seven-colour flexo printing machine",
+          "summary": "Drive and control cabinets for a multi-colour press.",
+          "industry": "Packaging film",
+          "technology": "Drives and control panel",
+          "story": "A seven-colour printing press for flexible packaging film.",
+          "did": "We worked on its drive and control cabinets and operator panel.",
+          "captions": [
+            "Printing press in the factory hall",
+            "Operator panel on the press",
+            "Drive and control cabinet of the press"
+          ]
+        },
+        "n09": {
+          "title": "Melamine moulding machine",
+          "summary": "Temperature control on a hot press.",
+          "industry": "Melamine tableware",
+          "technology": "Temperature control",
+          "story": "A hot press that moulds melamine cups and plates.",
+          "did": "We worked on the temperature controllers and control panel of the press.",
+          "captions": [
+            "Melamine press with its safety guard",
+            "Temperature controllers on the press panel",
+            "Operator loading the press"
+          ]
+        },
+        "n10": {
+          "title": "Needle testing machine",
+          "summary": "Controller and touch screen for a force tester.",
+          "industry": "Medical devices",
+          "technology": "Controller and touch screen",
+          "story": "A bench tester that pushes a needle into a test sample and records the force needed.",
+          "did": "We built the controller and the touch screen that shows the force curve.",
+          "captions": [
+            "Needle held above the test fixture",
+            "Controller board inside the tester",
+            "Syringe needle during a test"
+          ]
+        },
+        "n11": {
+          "title": "Pipe facing machine",
+          "summary": "PLC and touch screen for squaring pipe ends.",
+          "industry": "Steel pipe",
+          "technology": "PLC and touch screen",
+          "story": "A machine that squares (faces) the ends of steel pipes. Its touch screen shows the state of every motor.",
+          "did": "We wrote the PLC program and the touch screen with its motor status lamps.",
+          "captions": [
+            "Pipe facing line in the workshop",
+            "Drive and gearbox of the facing machine",
+            "Steel pipes ready for facing"
+          ]
+        },
+        "n12": {
+          "title": "Intermediate wire drawing machine",
+          "summary": "PLC and drive panels for a wire drawing machine.",
+          "industry": "Wire",
+          "technology": "PLC and drives",
+          "story": "A machine that draws wire down to a smaller size in stages.",
+          "did": "We built the PLC and drive panels.",
+          "captions": [
+            "PLC and I/O modules in the panel",
+            "Drive panel with inverters",
+            "Inverter and wiring in the panel",
+            "Inside the drive cabinet"
+          ]
+        },
+        "n13": {
+          "title": "Central air-conditioning SCADA",
+          "summary": "SCADA screen and panels for a central AC plant.",
+          "industry": "Building services",
+          "technology": "SCADA",
+          "story": "A SCADA screen for a central air-conditioning plant, showing the chillers and pumps.",
+          "did": "We wired the starter panels and built the SCADA screen.",
+          "captions": [
+            "SCADA screen with chillers and pumps on a laptop",
+            "Motor starters in the control panel",
+            "Panel wiring with contactors and breaker",
+            "Insulated pipework at the plant"
+          ]
+        },
+        "n14": {
+          "title": "Test kit cutting machine",
+          "summary": "A small machine that cuts rapid test strips to size.",
+          "industry": "Medical diagnostics",
+          "technology": "Machine control",
+          "story": "A small bench machine that cuts rapid test strips to size.",
+          "did": "We built the cutting control.",
+          "captions": []
+        }
+      }
+    },
+    "timeline": {
+      "eyebrow": "Timeline",
+      "title": "Projects through the years",
+      "intro": "Each dot is a project, placed by the year of its photos and videos. Select a dot to jump to the project.",
+      "projectsIn": "{count, plural, one {# project} other {# projects}} in {year}",
+      "goTo": "Go to project: {name}"
+    },
+    "live": {
+      "eyebrow": "Inside a control panel",
+      "title": "Where the signals go",
+      "intro": "Every wire in a control panel carries a signal: from sensors and buttons to the PLC, and from the PLC to motors, valves and the screen your operators watch.",
+      "note": "Illustration only. The numbers on the screen are simulated."
     }
   }
 }

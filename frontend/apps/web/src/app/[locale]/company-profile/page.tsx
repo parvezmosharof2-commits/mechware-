@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import {
   ArrowRight,
-  BadgeCheck,
   BrickWall,
   CalendarCheck,
   Cpu,
@@ -35,6 +34,11 @@ import {
   GraduationCap,
   type LucideIcon
 } from 'lucide-react';
+import { CaseCards } from '../../../components/company-profile/CaseCards';
+import { CaseTimeline } from '../../../components/company-profile/CaseTimeline';
+import type { CaseView } from '../../../components/company-profile/CaseDialog';
+import { PanelFlow } from '../../../components/company-profile/PanelFlow';
+import { ScadaTile } from '../../../components/company-profile/ScadaTile';
 import { HeroMedia } from '../../../components/company-profile/HeroMedia';
 import { MarqueeGroup } from '../../../components/company-profile/MarqueeGroup';
 import { PhotoGallery } from '../../../components/company-profile/PhotoGallery';
@@ -44,11 +48,11 @@ import { CountUp, ProjectFilter, RevealOnScroll } from '../../../components/comp
 import styles from '../../../components/company-profile/company-profile.module.css';
 import { ContactLines } from '../../../components/layout/ContactLines';
 import { contactEnv, contactLines, countByTech, formatCount, type ProjectTech } from '../../../lib/company-profile';
+import { CASES, buildTimeline, captionIndex, coverPhoto, isCasePhoto } from '../../../lib/company-profile-cases';
 import {
   PHOTO_H,
   PHOTO_W,
   PHOTOS,
-  PROJECT_PHOTO_IDS,
   SERVICE_PHOTO_IDS,
   photoById,
   photoSrc,
@@ -69,7 +73,8 @@ const SERVICE_ICONS: LucideIcon[] = [Cpu, Gauge, Snowflake, MonitorDot, Wrench, 
 const INDUSTRY_ICONS: LucideIcon[] = [Factory, Shirt, UtensilsCrossed, Package, Pill, FlaskConical, Cylinder, Anvil, BrickWall, Zap, Droplets, Fan];
 const WHY_ICONS: LucideIcon[] = [Target, Workflow, Layers, History, Network, Headset];
 const LIFECYCLE_ICONS: LucideIcon[] = [CalendarCheck, RefreshCw, GraduationCap, Wrench, SlidersHorizontal, FileText];
-const TECH_LABEL: Record<ProjectTech, string> = { siemens: 'Siemens', mitsubishi: 'Mitsubishi', delta: 'Delta', yaskawa: 'Yaskawa' };
+const TECH_LABEL: Record<Exclude<ProjectTech, 'other'>, string> = { siemens: 'Siemens', mitsubishi: 'Mitsubishi', delta: 'Delta', yaskawa: 'Yaskawa' };
+type CaseText = { title?: string; summary?: string; industry?: string; technology?: string; story: string; did: string; captions?: string[] };
 
 const vars = (i: number) => ({ '--i': i }) as React.CSSProperties;
 
@@ -91,7 +96,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-function SectionHead({ id, eyebrow, title, intro, center = false }: { id: string; eyebrow: string; title: string; intro?: string; center?: boolean }) {
+function SectionHead({ id, eyebrow, title, intro, center = false }: { id: string; eyebrow: string; title: React.ReactNode; intro?: string; center?: boolean }) {
   return (
     <div data-reveal className={center ? 'mx-auto max-w-3xl text-center' : 'max-w-3xl'}>
       <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent">{eyebrow}</p>
@@ -134,15 +139,70 @@ export default async function CompanyProfilePage() {
   };
   const platformItems = [...platforms.map((p) => ({ name: p.name, strong: true })), ...stack.map((name) => ({ name }))];
 
-  const techCounts = countByTech(projects);
+  const caseText = t.raw('cases.items') as Record<string, CaseText>;
+  const cases: CaseView[] = CASES.map((c, i) => {
+    const base = c.project !== undefined ? projects[c.project] : undefined;
+    const txt = caseText[c.key]!;
+    const title = base?.title ?? txt.title ?? c.key;
+    const photoAlt = (id: string) => (isCasePhoto(id) ? txt.captions?.[captionIndex(c, id)] : alts[id]) ?? title;
+    const withPos = (id: string) => ({ id, alt: photoAlt(id), pos: photoById(id)?.pos });
+    return {
+      key: c.key,
+      number: formatCount(i + 1, loc).padStart(2, loc === 'bn' ? '০' : '0'),
+      title,
+      summary: base?.summary ?? txt.summary ?? '',
+      client: base?.client,
+      industry: base?.industry ?? txt.industry ?? '',
+      technology: base?.technology ?? txt.technology ?? '',
+      tech: base?.techKey ?? c.tech ?? 'other',
+      madeInBd: base?.madeInBd ?? false,
+      year: c.year ? formatCount(c.year, loc).replace(/[,\u060C]/g, '') : undefined,
+      story: txt.story,
+      did: txt.did,
+      hasVideo: c.video,
+      cover: withPos(coverPhoto(c)),
+      photos: c.photos.map(withPos)
+    };
+  });
+  const caseNames = Object.fromEntries(cases.map((c) => [c.key, c.title]));
+  const timeline = buildTimeline();
+  const techCounts = countByTech(CASES.map((c, i) => ({ techKey: cases[i]!.tech as ProjectTech })));
+  const techLabel = (k: ProjectTech) => (k === 'other' ? t('projects.other') : TECH_LABEL[k]);
   const chips = [
-    { key: 'all', label: t('projects.all'), count: formatCount(projects.length, loc) },
-    ...techCounts.map((c) => ({ key: c.key, label: TECH_LABEL[c.key], count: formatCount(c.count, loc) }))
+    { key: 'all', label: t('projects.all'), count: formatCount(cases.length, loc) },
+    ...techCounts.map((c) => ({ key: c.key, label: techLabel(c.key), count: formatCount(c.count, loc) }))
   ];
   const showing: Record<string, string> = Object.fromEntries([
-    ['all', t('projects.showing', { count: projects.length })],
+    ['all', t('projects.showing', { count: cases.length })],
     ...techCounts.map((c) => [c.key, t('projects.showing', { count: c.count })])
   ]);
+  const caseCardLabels = {
+    madeInBd: t('projects.madeInBd'),
+    video: t('projects.video'),
+    client: t('projects.client'),
+    industry: t('projects.industry'),
+    technology: t('projects.technology'),
+    open: t.raw('projects.open') as string
+  };
+  const dialogLabels = {
+    label: t('cases.dialog.label'),
+    close: t('cases.dialog.close'),
+    prev: t('cases.dialog.prev'),
+    next: t('cases.dialog.next'),
+    counter: t.raw('cases.dialog.counter') as string,
+    whatItIs: t('cases.dialog.whatItIs'),
+    whatWeDid: t('cases.dialog.whatWeDid'),
+    photos: t('cases.dialog.photos'),
+    showPhoto: t.raw('cases.dialog.showPhoto') as string,
+    video: t('cases.dialog.video'),
+    pause: t('cases.dialog.pause'),
+    play: t('cases.dialog.play'),
+    year: t.raw('cases.dialog.year') as string,
+    madeInBd: t('projects.madeInBd'),
+    client: t('projects.client'),
+    industry: t('projects.industry'),
+    technology: t('projects.technology')
+  };
 
   const contact = contactLines(contactEnv(), loc);
   const contactLabels = { phone: t('contact.phone'), email: t('contact.email'), address: t('contact.address'), linkedin: t('contact.linkedin') };
@@ -345,6 +405,23 @@ export default async function CompanyProfilePage() {
         </ul>
       </section>
 
+      {/* 5b. Inside a control panel: wiring flow and a live-looking SCADA tile (decorative) */}
+      <section aria-labelledby="cp-live" className={styles.hero}>
+        <div aria-hidden className={styles.heroGrid} />
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 md:py-20 lg:grid-cols-[1fr_1.15fr]">
+          <div data-reveal>
+            <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#F4B48C]">{t('live.eyebrow')}</p>
+            <h2 id="cp-live" className="mt-2 font-display text-2xl font-extrabold tracking-tight md:text-4xl">{t('live.title')}</h2>
+            <p className="mt-4 max-w-xl leading-relaxed text-white/85 md:text-lg">{t('live.intro')}</p>
+            <p className="mt-4 text-sm text-white/70">{t('live.note')}</p>
+          </div>
+          <div data-reveal style={vars(1)} className="grid gap-4">
+            <PanelFlow />
+            <ScadaTile />
+          </div>
+        </div>
+      </section>
+
       {/* 6. Industries */}
       <section aria-labelledby="cp-industries" className="border-y border-surface-border bg-bg-subtle">
         <div className="mx-auto max-w-7xl px-4 py-14 md:py-20">
@@ -365,56 +442,40 @@ export default async function CompanyProfilePage() {
         </div>
       </section>
 
-      {/* 7. Projects */}
+      {/* 7. Projects: cards open a case study dialog */}
       <section id="projects" aria-labelledby="cp-projects" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-14 md:py-20">
-        <SectionHead id="cp-projects" eyebrow={t('projects.eyebrow')} title={t('projects.title')} intro={t('projects.intro')} />
+        <SectionHead
+          id="cp-projects"
+          eyebrow={t('projects.eyebrow')}
+          title={
+            <>
+              <CountUp value={cases.length} suffix="" locale={loc} />
+              {loc === 'en' ? ' ' : ''}
+              {t('projects.titleAfter')}
+            </>
+          }
+          intro={t('projects.intro')}
+        />
         <div className="mt-8">
           <ProjectFilter chips={chips} groupLabel={t('projects.filterLabel')} showing={showing}>
-            <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {projects.map((p, i) => (
-                <li
-                  key={p.title}
-                  data-tech={p.techKey}
-                  className={`${styles.lift} flex flex-col overflow-hidden rounded-xl border border-surface-border bg-surface shadow-sm hover:shadow-md`}
-                >
-                  <div className={styles.cardMedia}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={photoSrc(PROJECT_PHOTO_IDS[i] ?? PROJECT_PHOTO_IDS[0]!, 'sm')}
-                      alt={alts[PROJECT_PHOTO_IDS[i] ?? PROJECT_PHOTO_IDS[0]!] ?? ''}
-                      width={PHOTO_W.sm}
-                      height={PHOTO_H.sm}
-                      loading="lazy"
-                      decoding="async"
-                      className={styles.zoomIn}
-                      style={{ objectPosition: photoById(PROJECT_PHOTO_IDS[i] ?? '')?.pos }}
-                    />
-                  </div>
-                  <div className="flex flex-1 flex-col p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="font-mono text-xs font-semibold text-text-muted">{formatCount(i + 1, loc).padStart(2, loc === 'bn' ? '০' : '0')}</span>
-                    {p.madeInBd && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#0F7B4F]/10 px-2.5 py-1 text-xs font-semibold text-[#0B6B44]">
-                        <BadgeCheck aria-hidden className="h-3.5 w-3.5" />
-                        {t('projects.madeInBd')}
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="mt-3 font-display text-lg font-bold leading-snug text-text">{p.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-text-muted">{p.summary}</p>
-                  <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-t border-surface-border pt-3 text-sm">
-                    <dt className="text-text-muted">{t('projects.client')}</dt>
-                    <dd className="font-semibold text-text">{p.client}</dd>
-                    <dt className="text-text-muted">{t('projects.industry')}</dt>
-                    <dd className="text-text">{p.industry}</dd>
-                    <dt className="text-text-muted">{t('projects.technology')}</dt>
-                    <dd className="text-text">{p.technology}</dd>
-                  </dl>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <CaseCards cases={cases} labels={caseCardLabels} dialog={dialogLabels} />
           </ProjectFilter>
+        </div>
+      </section>
+
+      {/* 7a. Timeline */}
+      <section aria-labelledby="cp-timeline" className="border-y border-surface-border bg-bg-subtle">
+        <div className="mx-auto max-w-7xl px-4 py-14 md:py-20">
+          <SectionHead id="cp-timeline" eyebrow={t('timeline.eyebrow')} title={t('timeline.title')} intro={t('timeline.intro')} />
+          <CaseTimeline
+            years={timeline}
+            names={caseNames}
+            locale={loc}
+            labels={{
+              projectsIn: (year, count) => t('timeline.projectsIn', { year, count }),
+              goTo: (name) => t('timeline.goTo', { name })
+            }}
+          />
         </div>
       </section>
 

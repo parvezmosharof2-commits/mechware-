@@ -89,12 +89,12 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgba(8, 28, 58, 0.9) 0%, rgba(8, 28, 58, 0.82) 60%, rgba(8, 28, 58, 0.94) 100%);
+  background: linear-gradient(180deg, rgba(8, 28, 58, 0.86) 0%, rgba(8, 28, 58, 0.7) 60%, rgba(8, 28, 58, 0.9) 100%);
 }
 
 @media (min-width: 1024px) {
   .heroShade {
-    background: linear-gradient(90deg, rgba(8, 28, 58, 0.95) 0%, rgba(8, 28, 58, 0.84) 52%, rgba(8, 28, 58, 0.7) 100%);
+    background: linear-gradient(90deg, rgba(8, 28, 58, 0.94) 0%, rgba(8, 28, 58, 0.74) 52%, rgba(8, 28, 58, 0.45) 100%);
   }
 }
 
@@ -589,7 +589,8 @@
 .filterRoot[data-filter='siemens'] [data-tech]:not([data-tech='siemens']),
 .filterRoot[data-filter='mitsubishi'] [data-tech]:not([data-tech='mitsubishi']),
 .filterRoot[data-filter='delta'] [data-tech]:not([data-tech='delta']),
-.filterRoot[data-filter='yaskawa'] [data-tech]:not([data-tech='yaskawa']) {
+.filterRoot[data-filter='yaskawa'] [data-tech]:not([data-tech='yaskawa']),
+.filterRoot[data-filter='other'] [data-tech]:not([data-tech='other']) {
   display: none;
 }
 
@@ -710,5 +711,305 @@
   .lift:hover {
     transition: none;
     transform: none;
+  }
+}
+
+/* ---------- Case study dialog ---------- */
+.dialogBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgba(4, 12, 28, 0.93);
+  animation: lbFade 200ms ease both;
+}
+
+.dialogPanel {
+  display: flex;
+  width: min(1080px, 100%);
+  max-height: min(94vh, 900px);
+  max-height: min(94dvh, 900px);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  background: #0b2545;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  animation: lbIn 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.dialogStage {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  background: #000;
+}
+
+.dialogPhoto {
+  animation: lbFade 260ms ease both;
+}
+
+.videoToggle {
+  position: absolute;
+  bottom: 10px;
+  inset-inline-end: 10px;
+}
+
+/* ---------- Timeline drawn on scroll ---------- */
+.tl {
+  position: relative;
+  margin-top: 2rem;
+}
+
+.tlList {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tlLine {
+  position: absolute;
+  z-index: 0;
+  inset-block: 14px;
+  inset-inline-start: 27px;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #1f6f78, #e0743a);
+  transform-origin: top;
+  transition: transform 1600ms cubic-bezier(0.3, 0.6, 0.2, 1);
+}
+
+.tlYear {
+  position: relative;
+  z-index: 1;
+  padding-inline-start: 4.5rem;
+  min-height: 28px;
+}
+
+.tlMarker {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  display: inline-flex;
+  width: 56px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #002060;
+  color: #fff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  box-shadow: 0 0 0 4px var(--bg-subtle, #f4f6f8);
+  transition:
+    transform 450ms cubic-bezier(0.3, 1.5, 0.5, 1),
+    opacity 300ms ease;
+  transition-delay: calc(0.35s + var(--i, 0) * 0.35s);
+}
+
+.tlDots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tlDot {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  transition:
+    transform 400ms cubic-bezier(0.3, 1.6, 0.5, 1),
+    opacity 300ms ease;
+  transition-delay: calc(0.7s + var(--i, 0) * 0.35s + var(--j, 0) * 0.06s);
+}
+
+.tlDot span {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #1f6f78;
+  box-shadow: 0 0 0 3px rgba(31, 111, 120, 0.22);
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease;
+}
+
+.tlDot:hover span,
+.tlDot:focus-visible span {
+  background: #e0743a;
+  transform: scale(1.5);
+}
+
+.tlDot:focus-visible {
+  outline: 2px solid var(--focus-ring, #1f6f78);
+  outline-offset: 1px;
+}
+
+.root[data-reveal-ready] [data-reveal]:not([data-shown]) .tlLine {
+  transform: scaleY(0);
+}
+
+.root[data-reveal-ready] [data-reveal]:not([data-shown]) .tlMarker,
+.root[data-reveal-ready] [data-reveal]:not([data-shown]) .tlDot {
+  opacity: 0;
+  transform: scale(0);
+}
+
+@media (min-width: 768px) {
+  .tlList {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .tlLine {
+    inset-block: auto;
+    inset-inline: 0;
+    top: 13px;
+    width: auto;
+    height: 3px;
+    background: linear-gradient(90deg, #1f6f78, #e0743a);
+    transform-origin: left;
+  }
+
+  :global([dir='rtl']) .tlLine {
+    transform-origin: right;
+  }
+
+  .tlYear {
+    padding-inline-start: 0;
+    text-align: center;
+  }
+
+  .tlMarker {
+    position: relative;
+    inset-inline-start: auto;
+    display: inline-flex;
+  }
+
+  .tlDots {
+    justify-content: center;
+  }
+
+  .root[data-reveal-ready] [data-reveal]:not([data-shown]) .tlLine {
+    transform: scaleX(0);
+  }
+}
+
+/* ---------- Inside a control panel: wiring flow + SCADA tile ---------- */
+.panelSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.led {
+  animation: ledBlink 1.4s ease-in-out infinite;
+}
+
+.spin {
+  animation: spinSlow 3s linear infinite;
+}
+
+@keyframes ledBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
+}
+
+.scada {
+  background: linear-gradient(160deg, #0b2545, #10375a);
+  color: #fff;
+}
+
+.tank {
+  position: relative;
+  width: 34px;
+  height: 92px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.tankFill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #4fc3d0, #1f6f78);
+  transform-origin: bottom;
+  transition: transform 900ms ease;
+}
+
+.liveDot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #4ade80;
+  animation: ledBlink 1.2s ease-in-out infinite;
+}
+
+.trend {
+  height: 60px;
+  overflow: hidden;
+}
+
+.trendSvg {
+  display: block;
+  width: 200%;
+  height: 60px;
+  animation: trendScroll 9s linear infinite;
+}
+
+@keyframes trendScroll {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialogBackdrop,
+  .dialogPanel,
+  .dialogPhoto,
+  .led,
+  .spin,
+  .liveDot,
+  .trendSvg {
+    animation: none !important;
+  }
+
+  .pulses {
+    display: none;
+  }
+
+  .tankFill,
+  .tlLine,
+  .tlMarker,
+  .tlDot,
+  .tlDot span {
+    transition: none !important;
+  }
+
+  .root[data-reveal-ready] [data-reveal]:not([data-shown]) .tlLine,
+  .root[data-reveal-ready] [data-reveal]:not([data-shown]) .tlMarker,
+  .root[data-reveal-ready] [data-reveal]:not([data-shown]) .tlDot {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

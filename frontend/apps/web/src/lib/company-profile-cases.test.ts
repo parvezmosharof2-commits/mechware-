@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+import { CASES, buildTimeline, captionIndex, caseSrc, caseVideoSrc, coverPhoto, isCasePhoto, videoCount } from './company-profile-cases.ts';
+
+test('every case has a unique key and at least one photo; the first 18 are the PowerPoint projects in order', () => {
+  assert.equal(new Set(CASES.map((c) => c.key)).size, CASES.length);
+  for (const c of CASES) assert.ok(c.photos.length >= 1, c.key);
+  assert.deepEqual(CASES.slice(0, 18).map((c) => c.project), Array.from({ length: 18 }, (_, i) => i));
+  assert.ok(CASES.slice(18).every((c) => c.project === undefined && c.tech));
+});
+
+test('photo urls: case photos live in cases/, shared photos stay where they were', () => {
+  assert.equal(isCasePhoto('n01-2'), true);
+  assert.equal(isCasePhoto('p13-5'), true);
+  assert.equal(isCasePhoto('39_line_etp_commissioning'), false);
+  assert.equal(caseSrc('n01-2', 'sm'), '/company-profile/cases/sm/n01-2.webp');
+  assert.equal(caseSrc('39_line_etp_commissioning', 'lg'), '/company-profile/lg/39_line_etp_commissioning.webp');
+  assert.equal(caseVideoSrc('n05'), '/company-profile/cases/loop/n05.mp4');
+});
+
+test('captions line up with the case photos only', () => {
+  const c = CASES.find((x) => x.key === 'n05')!;
+  assert.equal(coverPhoto(c), '42_line_beverage_plant');
+  assert.equal(captionIndex(c, '42_line_beverage_plant'), -1);
+  assert.equal(captionIndex(c, 'n05-1'), 0);
+  assert.equal(captionIndex(c, 'n05-4'), 3);
+});
+
+test('timeline covers every year between the first and last dated case, with honest spacing', () => {
+  const t = buildTimeline();
+  assert.equal(t[0]!.at, 0);
+  assert.equal(t[t.length - 1]!.at, 100);
+  assert.deepEqual(t.map((y) => y.year), Array.from({ length: t.length }, (_, i) => t[0]!.year + i));
+  assert.equal(t.reduce((n, y) => n + y.keys.length, 0), CASES.filter((c) => c.year).length);
+  assert.deepEqual(buildTimeline([]), []);
+  assert.equal(buildTimeline([{ key: 'a', year: 2024, photos: ['x'], video: false }])[0]!.at, 50);
+});
+
+test('video count matches the loop files we ship', () => {
+  assert.equal(videoCount(), 13); // p04, p13 and n01..n11
+});
+
+test('every photo and loop named by a case exists in public/', () => {
+  const root = fileURLToPath(new URL('../../public', import.meta.url));
+  for (const c of CASES) {
+    for (const id of c.photos) for (const size of ['lg', 'sm'] as const) assert.ok(existsSync(root + caseSrc(id, size)), caseSrc(id, size));
+    if (c.video) assert.ok(existsSync(root + caseVideoSrc(c.key)), c.key);
+  }
+});
