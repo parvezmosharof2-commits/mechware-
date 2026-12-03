@@ -41,6 +41,22 @@ function png(w, h, seed) {
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
 
+/** A plain (stored, uncompressed) zip of [name, Buffer] entries. */
+function zip(entries) {
+  const table = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc = (buf) => { let c = 0xffffffff; for (const b of buf) c = table[(c ^ b) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const locals = []; const central = []; let offset = 0;
+  for (const [name, data] of entries) {
+    const n = Buffer.from(name); const c = crc(data);
+    const lh = Buffer.alloc(30); lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(20, 4); lh.writeUInt32LE(c, 14); lh.writeUInt32LE(data.length, 18); lh.writeUInt32LE(data.length, 22); lh.writeUInt16LE(n.length, 26);
+    const ch = Buffer.alloc(46); ch.writeUInt32LE(0x02014b50, 0); ch.writeUInt16LE(20, 4); ch.writeUInt16LE(20, 6); ch.writeUInt32LE(c, 16); ch.writeUInt32LE(data.length, 20); ch.writeUInt32LE(data.length, 24); ch.writeUInt16LE(n.length, 28); ch.writeUInt32LE(offset, 42);
+    locals.push(lh, n, data); central.push(ch, n); offset += 30 + n.length + data.length;
+  }
+  const cd = Buffer.concat(central);
+  const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(entries.length, 8); end.writeUInt16LE(entries.length, 10); end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...locals, cd, end]);
+}
+
 async function consoleSignIn(page, who) {
   await page.goto(`${CONSOLE}/login`, { timeout: 120000, waitUntil: 'networkidle' });
   await page.getByLabel('Staff or seller email').fill(who.email);
@@ -211,6 +227,24 @@ const mpn = `E2EPN${tag}`;
   const topNow = (await tree()).find((c) => c.id === top.id);
   const delCat = await A('DELETE', `/api/v1/admin/catalog/categories/${top.id}?expectedVersion=${topNow.rowVersion}`);
   r.check('[categories] a category with a subcategory cannot be deleted', delCat.status === 409, `${delCat.status} ${delCat.json?.code ?? ''}`);
+
+  // ---- pictures by ZIP (C10.4b)
+  await page.goto(`${CONSOLE}/catalog/import`, { waitUntil: 'networkidle' });
+  const zipSection = page.getByTestId('picture-zip-import');
+  await zipSection.waitFor({ timeout: 60000 });
+  await axeCheck(page, 'picture zip import');
+  const zipBuf = zip([[`${sku}_3.png`, png(400, 300, 3)], [`NO-SUCH-SKU-${tag}.png`, png(400, 300, 4)]]);
+  await page.locator('#pz-file').setInputFiles({ name: 'pictures.zip', mimeType: 'application/zip', buffer: zipBuf });
+  await zipSection.getByRole('button', { name: 'Check zip' }).click();
+  await page.getByTestId('pz-table').waitFor({ timeout: 60000 });
+  const checkText = await page.getByTestId('pz-table').innerText();
+  r.check('[zip] the check lists the good picture and refuses the unknown SKU', checkText.includes(`${sku}_3.png`) && checkText.includes(`NO-SUCH-SKU-${tag}.png`), (await page.getByTestId('pz-summary').innerText()).slice(0, 120));
+  r.check('[zip] a check adds nothing', (await list()).length === 2);
+  await zipSection.getByRole('button', { name: 'Import pictures' }).click();
+  for (let i = 0; i < 40 && (await list()).length < 3; i++) await sleep(500);
+  const afterZip = await list();
+  r.check('[zip] the import adds the picture to the product (API)', afterZip.length === 3 && afterZip.every((x) => x.uploaded), `count=${afterZip.length}`);
+  await axeCheck(page, 'picture zip import result');
 
   // ---- 360 px
   const narrow = await (await browser.newContext({ viewport: { width: 360, height: 800 } })).newPage();
