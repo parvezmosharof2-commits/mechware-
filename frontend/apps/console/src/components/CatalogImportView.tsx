@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import dynamic from 'next/dynamic';
 import { Badge, Button } from '@mechware/ui';
 import { Modal, ModalFooter } from './Modal';
 import {
@@ -11,6 +12,12 @@ import { catalogImportApi, problemCode, problemMessage, problemStatus } from '..
 import { useAuth } from '../lib/auth';
 import { ConsoleShell } from './ConsoleShell';
 import { SellerPicker } from './SellerPicker';
+
+// The pictures section loads after the page (it is only needed once someone scrolls to it), so this route's first load stays small.
+const PictureZipImport = dynamic(() => import('./PictureZipImport').then((m) => m.PictureZipImport), {
+  ssr: false,
+  loading: () => <p className="text-sm text-text-muted">Loading the pictures section...</p>
+});
 
 const PAGE_SIZE = 50;
 const FILE_TEXT: Record<ImportFileProblem, string> = {
@@ -273,7 +280,10 @@ export function CatalogImportView() {
   return (
     <ConsoleShell activeItemId="catalog-import" title="Bulk catalogue import">
       {allowed ? (
-        <CatalogImport />
+        <div className="space-y-10">
+          <CatalogImport />
+          <PictureZipImport />
+        </div>
       ) : (
         <p role="alert" className="rounded-md border border-surface-border bg-surface p-4 text-sm text-text-muted">
           Your role does not allow this action (catalog.manage).

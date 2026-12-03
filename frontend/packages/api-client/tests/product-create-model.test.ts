@@ -15,7 +15,7 @@ test('a complete form becomes the request body: SKU in capitals, price in taka, 
   assert.deepEqual(errors, {});
   assert.deepEqual(body, {
     titleEn: 'Contactor 9 A', titleBn: 'কন্টাক্টর', slug: null, categoryId: 'c1', brandId: 'b1', sellerId: 's1', sku: 'AB-12',
-    manufacturerPartNumber: 'LC1-D09', priceBdt: 1250.5, minOrderQty: 4, packSize: 2
+    manufacturerPartNumber: 'LC1-D09', priceBdt: 1250.5, minOrderQty: 4, packSize: 2, supplyStatus: 'active'
   });
   const lean = validateNewProduct(good({ brandId: null, slug: ' my-slug ', minOrderQty: '', packSize: '' })).body;
   assert.deepEqual([lean?.brandId, lean?.slug, lean?.minOrderQty, lean?.packSize], [null, 'my-slug', null, null]);
@@ -67,4 +67,13 @@ test('one key per distinct body: the same body keeps its key, a changed body get
   const k1 = nextCreateKey(null, a, fresh);
   assert.equal(nextCreateKey(k1, a, fresh).key, k1.key);
   assert.notEqual(nextCreateKey(k1, b, fresh).key, k1.key);
+});
+
+test('the supply status defaults to active, can be NRND or obsolete, and anything else is refused', () => {
+  assert.equal(emptyNewProduct().supplyStatus, 'active');
+  assert.equal(validateNewProduct(good({ supplyStatus: 'nrnd' })).body?.supplyStatus, 'nrnd');
+  assert.equal(validateNewProduct(good({ supplyStatus: 'obsolete' })).body?.supplyStatus, 'obsolete');
+  const bad = validateNewProduct(good({ supplyStatus: 'gone' as never }));
+  assert.equal(bad.body, null);
+  assert.deepEqual(Object.keys(bad.errors), ['supplyStatus']);
 });

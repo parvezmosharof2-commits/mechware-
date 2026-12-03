@@ -1,4 +1,4 @@
-import { MAX_TITLE, priceTextProblem, priceTextToMinor, validateOrderUnits, validatePartNumber, type FieldErrors } from './catalog-admin-model.ts';
+import { MAX_TITLE, SUPPLY_STATUSES, priceTextProblem, priceTextToMinor, validateOrderUnits, validatePartNumber, type FieldErrors, type SupplyStatus } from './catalog-admin-model.ts';
 
 /**
  * "New product" form, C1.9. Mirrors `CreateProductRequest` and the import rules the server applies (`CatalogProductRules`): the
@@ -12,12 +12,15 @@ export interface NewProductForm {
   sku: string; manufacturerPartNumber: string;
   /** Taka, VAT included. */
   price: string; minOrderQty: string; packSize: string;
+  /** Active unless the product is being phased out. */
+  supplyStatus: SupplyStatus;
 }
 
 export interface CreateProductBody {
   titleEn: string; titleBn: string; slug: string | null;
   categoryId: string; brandId: string | null; sellerId: string;
   sku: string; manufacturerPartNumber: string; priceBdt: number; minOrderQty: number | null; packSize: number | null;
+  supplyStatus: SupplyStatus;
 }
 
 export interface CreatedProduct { id: string; slug: string; variantId: string; replayed: boolean }
@@ -26,7 +29,7 @@ export const SKU_MAX = 100;
 export const SLUG_MAX = 255;
 
 export const emptyNewProduct = (): NewProductForm =>
-  ({ titleEn: '', titleBn: '', slug: '', categoryId: null, brandId: null, sellerId: null, sku: '', manufacturerPartNumber: '', price: '', minOrderQty: '', packSize: '' });
+  ({ titleEn: '', titleBn: '', slug: '', categoryId: null, brandId: null, sellerId: null, sku: '', manufacturerPartNumber: '', price: '', minOrderQty: '', packSize: '', supplyStatus: 'active' });
 
 /** Form box order, with the words a person uses for each (also the summary at the top). */
 export const NEW_PRODUCT_FIELDS: readonly { field: string; label: string }[] = [
@@ -80,6 +83,8 @@ export function validateNewProduct(f: NewProductForm): { body: CreateProductBody
   const units = validateOrderUnits(f.minOrderQty.trim() || '1', f.packSize.trim() || '1');
   Object.assign(errors, units.errors);
 
+  if (!SUPPLY_STATUSES.some((s) => s.value === f.supplyStatus)) errors.supplyStatus = 'Choose Active, NRND or Obsolete.';
+
   const slug = f.slug.trim();
   if (slug) {
     if (slug.length > SLUG_MAX || !SLUG.test(slug)) errors.slug = 'Use only small letters a-z, digits and single hyphens, like contactor-9a.';
@@ -96,7 +101,8 @@ export function validateNewProduct(f: NewProductForm): { body: CreateProductBody
       categoryId: f.categoryId as string, brandId: f.brandId, sellerId: f.sellerId as string,
       sku, manufacturerPartNumber: f.manufacturerPartNumber.trim(), priceBdt: minor / 100,
       minOrderQty: f.minOrderQty.trim() ? (units.value as { minOrderQty: number }).minOrderQty : null,
-      packSize: f.packSize.trim() ? (units.value as { packSize: number }).packSize : null
+      packSize: f.packSize.trim() ? (units.value as { packSize: number }).packSize : null,
+      supplyStatus: f.supplyStatus
     }
   };
 }

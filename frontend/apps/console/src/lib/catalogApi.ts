@@ -1,5 +1,5 @@
 import {
-  catalogAdminErrorText, createCatalogAdminApi, createCatalogTaxonomyApi, createProductCreateApi, problemCode, problemFieldErrors, problemMessage, problemStatus, taxonomyErrorText
+  catalogAdminErrorText, createCatalogAdminApi, createCatalogTaxonomyApi, createProductCreateApi, createProductImageImportApi, problemCode, problemFieldErrors, problemMessage, problemStatus, taxonomyErrorText
 } from '@mechware/api-client';
 import { api } from './api';
 
@@ -29,3 +29,6 @@ export function taxonomyError(err: unknown): { text: string; fields: Record<stri
 
 /** "New product" (C1.9). Pure, so the product list and edit screens that import this file do not keep it. */
 export const productCreateApi = /* @__PURE__ */ createProductCreateApi(api);
+
+/** Pictures from a zip named by SKU (C10.4b). Pure, so only the import screen keeps it. */
+export const productImageImportApi = /* @__PURE__ */ createProductImageImportApi(api);

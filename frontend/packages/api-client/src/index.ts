@@ -512,6 +512,8 @@ export * from "./product-documents-model";
 export * from "./product-documents";
 export * from "./product-images-model";
 export * from "./product-images";
+export * from "./product-image-import-model";
+export * from "./product-image-import";
 export * from "./product-attributes-model";
 export * from "./product-attributes";
 export * from "./catalog-taxonomy-model";

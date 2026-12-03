@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button, Input } from '@mechware/ui';
 import {
-  autoProductSlug, createProductErrorText, emptyNewProduct, newProductHeadline, newProductSummary, nextCreateKey, validateNewProduct,
-  type FieldErrors, type NewProductForm
+  SUPPLY_STATUSES, autoProductSlug, createProductErrorText, emptyNewProduct, newProductHeadline, newProductSummary, nextCreateKey, validateNewProduct,
+  type FieldErrors, type NewProductForm, type SupplyStatus
 } from '@mechware/api-client';
 import { catalogError, productCreateApi } from '../lib/catalogApi';
 import { useAuth } from '../lib/auth';
@@ -122,6 +122,16 @@ function NewProduct() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div data-field="minOrderQty"><Input id="np-moq" label="Minimum order quantity" inputMode="numeric" value={form.minOrderQty} disabled={busy} onChange={text('minOrderQty')} error={errors.minOrderQty} autoComplete="off" helperText="Blank means 1. Must be a whole number of packs." /></div>
           <div data-field="packSize"><Input id="np-pack" label="Pack size" inputMode="numeric" value={form.packSize} disabled={busy} onChange={text('packSize')} error={errors.packSize} autoComplete="off" helperText="Blank means 1 (sold one at a time)." /></div>
+        </div>
+        <div data-field="supplyStatus" className="max-w-sm">
+          <label htmlFor="np-supply" className="mb-1 block text-sm font-medium">Supply status</label>
+          <select id="np-supply" value={form.supplyStatus} disabled={busy} aria-invalid={errors.supplyStatus ? true : undefined} aria-describedby="np-supply-help"
+            onChange={(e) => setForm((f) => ({ ...f, supplyStatus: e.target.value as SupplyStatus }))}
+            className="min-h-[44px] w-full rounded-md border border-surface-border bg-bg-subtle px-3 py-2 text-sm text-text">
+            {SUPPLY_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+          </select>
+          <p id="np-supply-help" className="mt-1 text-xs text-text-muted">Leave it on Active unless the maker is phasing the item out. You can change it later.</p>
+          {errors.supplyStatus && <p role="alert" className="mt-1 text-xs font-medium text-fault">{errors.supplyStatus}</p>}
         </div>
       </section>
 
