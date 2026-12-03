@@ -59,39 +59,150 @@
   to { opacity: 1; transform: none; }
 }
 
-/* ---------- Hero diagram (sensor -> PLC -> SCADA -> dashboard) ---------- */
-.diagram {
+/* ---------- Hero media (poster + muted looping clip under a navy shade) ---------- */
+.heroMedia {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+}
+
+.heroPoster,
+.heroVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.heroVideo {
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+.heroVideo[data-playing] {
+  opacity: 1;
+}
+
+.heroShade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(8, 28, 58, 0.9) 0%, rgba(8, 28, 58, 0.82) 60%, rgba(8, 28, 58, 0.94) 100%);
+}
+
+@media (min-width: 1024px) {
+  .heroShade {
+    background: linear-gradient(90deg, rgba(8, 28, 58, 0.95) 0%, rgba(8, 28, 58, 0.84) 52%, rgba(8, 28, 58, 0.7) 100%);
+  }
+}
+
+/* ---------- Production line (sensor -> PLC -> actuator -> quality -> SCADA) ---------- */
+.line {
   /* display comes from the Tailwind classes (which layout shows at which width) */
   width: 100%;
   height: auto;
 }
 
-.dot {
-  transform-box: view-box;
-  animation: dataFlow 4.8s linear infinite;
-  animation-delay: calc(var(--d, 0) * -1.2s);
+/* Products ride the belt: one full trip every --cycle seconds, spaced evenly by their negative --d delays. */
+.prod {
   opacity: 0;
+  animation: ride var(--cycle) linear infinite;
+  animation-delay: var(--d, 0s);
 }
 
-@keyframes dataFlow {
+@keyframes ride {
   0% { transform: translateX(0); opacity: 0; }
-  6% { opacity: 1; }
-  94% { opacity: 1; }
-  100% { transform: translateX(var(--lane, 420px)); opacity: 0; }
+  3% { opacity: 1; }
+  97% { opacity: 1; }
+  100% { transform: translateX(var(--lane)); opacity: 0; }
 }
 
+/* The one product per cycle that fails the quality check: it rides to the gate (70% of the belt), is pushed off and falls into the bin. */
+.reject {
+  opacity: 0;
+  animation: rejectRide var(--cycle) linear infinite;
+  animation-delay: var(--d, 0s);
+}
+
+@keyframes rejectRide {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  3% { opacity: 1; }
+  70% { transform: translate(calc(var(--lane) * 0.7), 0) rotate(0deg); opacity: 1; }
+  72% { transform: translate(calc(var(--lane) * 0.7 + 6px), 2px) rotate(14deg); }
+  79% { transform: translate(calc(var(--lane) * 0.7 + 16px), 36px) rotate(60deg); opacity: 1; }
+  84% { transform: translate(calc(var(--lane) * 0.7 + 18px), 50px) rotate(80deg); opacity: 0; }
+  100% { transform: translate(calc(var(--lane) * 0.7 + 18px), 50px) rotate(80deg); opacity: 0; }
+}
+
+.bad {
+  opacity: 0;
+  animation: badMark var(--cycle) linear infinite;
+  animation-delay: var(--d, 0s);
+}
+
+@keyframes badMark {
+  0%, 56% { opacity: 0; }
+  68%, 100% { opacity: 0.85; }
+}
+
+/* Pushers sit retracted until a product arrives: the actuator presses on every one, the gate only on the bad one. */
+.actuator {
+  transform: translateY(var(--retract));
+  animation: push var(--spacing) ease-in-out infinite;
+  animation-delay: var(--pd, 0s);
+}
+
+@keyframes push {
+  0%, 100% { transform: translateY(var(--retract)); }
+  12% { transform: translateY(0); }
+  26% { transform: translateY(var(--retract)); }
+}
+
+.gate {
+  transform: translateY(var(--retract));
+  animation: gatePush var(--cycle) ease-in-out infinite;
+  animation-delay: var(--pd, 0s);
+}
+
+@keyframes gatePush {
+  0%, 100% { transform: translateY(var(--retract)); }
+  2.5% { transform: translateY(0); }
+  6% { transform: translateY(var(--retract)); }
+}
+
+/* Stations flash as a product passes (one product every --spacing seconds). */
 .ring {
   transform-box: fill-box;
   transform-origin: center;
-  animation: ringPulse 4.8s ease-out infinite;
-  animation-delay: calc(var(--d, 0) * 1.6s); /* the lead dot covers 140 units (one node gap) every 1.6s */
   opacity: 0;
+  animation: ringFlash var(--spacing) ease-out infinite;
+  animation-delay: var(--fd, 0s);
 }
 
-@keyframes ringPulse {
-  0% { transform: scale(0.85); opacity: 0.7; }
-  40% { transform: scale(1.35); opacity: 0; }
-  100% { transform: scale(1.35); opacity: 0; }
+@keyframes ringFlash {
+  0% { transform: scale(0.92); opacity: 0.85; }
+  40%, 100% { transform: scale(1.22); opacity: 0; }
+}
+
+.beam {
+  opacity: 0.25;
+  animation: beamFlash var(--spacing) ease-out infinite;
+  animation-delay: var(--fd, 0s);
+}
+
+@keyframes beamFlash {
+  0% { opacity: 1; }
+  35%, 100% { opacity: 0.25; }
+}
+
+.beltDash {
+  animation: beltRun var(--belt, 1s) linear infinite;
+}
+
+@keyframes beltRun {
+  to { transform: translateX(40px); }
 }
 
 .bar {
@@ -113,6 +224,233 @@
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.25; }
+}
+
+/* ---------- Ribbons (moving photo rows and the platform strip) ---------- */
+.marqueeGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pauseButton {
+  align-self: center;
+}
+
+.ribbon {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.ribbon:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.ribbonTrack {
+  display: flex;
+  width: max-content;
+  animation: ribbonSlide var(--ribbon-s, 60s) linear infinite;
+}
+
+.ribbon[data-reverse] .ribbonTrack {
+  animation-direction: reverse;
+}
+
+.marqueeGroup[data-paused] .ribbonTrack,
+.marqueeGroup:hover .ribbonTrack,
+.marqueeGroup:focus-within .ribbonTrack {
+  animation-play-state: paused;
+}
+
+@keyframes ribbonSlide {
+  to { transform: translateX(-50%); }
+}
+
+.ribbonList {
+  display: flex;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ribbonItem {
+  flex: none;
+  width: 184px;
+  margin-inline-end: 12px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #0e2c55;
+}
+
+.ribbonItem img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+  transition: transform 500ms ease;
+}
+
+@media (min-width: 640px) {
+  .ribbonItem {
+    width: 256px;
+  }
+}
+
+@media (hover: hover) {
+  .ribbonItem:hover img {
+    transform: scale(1.07);
+  }
+}
+
+.wordItem {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 24px;
+  padding-inline-end: 24px;
+  white-space: nowrap;
+}
+
+.wordDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #e0743a;
+}
+
+/* ---------- Photo blocks: services, project cards, gallery ---------- */
+.serviceMedia,
+.cardMedia {
+  position: relative;
+  overflow: hidden;
+  background: #0e2c55;
+}
+
+.serviceMedia {
+  aspect-ratio: 16 / 9;
+}
+
+.cardMedia {
+  aspect-ratio: 16 / 10;
+}
+
+.cardMedia img,
+.parallax img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The picture is taller than its frame so it can drift a little as the card scrolls past (browsers without scroll-driven animation just show it still). */
+.parallax {
+  position: absolute;
+  inset: -9% 0;
+}
+
+@supports (animation-timeline: view()) {
+  .parallax {
+    animation: drift linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+}
+
+@keyframes drift {
+  from { transform: translateY(-7%); }
+  to { transform: translateY(7%); }
+}
+
+/* Pictures start slightly zoomed and settle when their card is revealed. */
+.root [data-reveal] .zoomIn {
+  transition: transform 1100ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.root[data-reveal-ready] [data-reveal]:not([data-shown]) .zoomIn {
+  transform: scale(1.18);
+}
+
+@media (hover: hover) {
+  .lift:hover .zoomIn {
+    transform: scale(1.06);
+  }
+}
+
+.galleryItem {
+  animation: cardInA 460ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+.thumb img {
+  transition: transform 500ms ease;
+}
+
+.thumbCaption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 32px 10px 8px;
+  background: linear-gradient(to top, rgba(5, 15, 35, 0.92), transparent);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 250ms ease, transform 250ms ease;
+}
+
+.thumb:hover .thumbCaption,
+.thumb:focus-visible .thumbCaption {
+  opacity: 1;
+  transform: none;
+}
+
+.thumb:hover img {
+  transform: scale(1.06);
+}
+
+@media (hover: none) {
+  .thumbCaption {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 72px 16px 24px;
+  background: rgba(4, 12, 28, 0.93);
+  animation: lbFade 200ms ease both;
+}
+
+.lightboxFigure {
+  display: flex;
+  max-width: min(1040px, 100%);
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  animation: lbIn 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes lbFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes lbIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
 }
 
 /* ---------- Reveal on scroll ---------- */
@@ -146,11 +484,35 @@
   width: 2px;
 }
 
+.connector::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, #1f6f78, #b93e00);
+  transform-origin: top;
+  transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 350ms;
+}
+
+/* The line draws itself towards the next step when its step scrolls into view. */
+.root[data-reveal-ready] [data-reveal]:not([data-shown]) .connector::before {
+  transform: scaleY(0);
+}
+
+.root[data-reveal-ready] [data-shown] .stepNumber {
+  animation: stepPop 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes stepPop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
 .connector::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, transparent 0%, #1f6f78 45%, #b93e00 55%, transparent 100%);
+  background: linear-gradient(to bottom, transparent 0%, rgba(255, 255, 255, 0.9) 50%, transparent 100%);
   transform: translateY(-100%);
   animation: flowDown 4s ease-in-out infinite;
   animation-delay: calc(var(--i, 0) * 0.5s);
@@ -180,8 +542,17 @@
     height: 2px;
   }
 
+  .connector::before {
+    background: linear-gradient(to right, #1f6f78, #b93e00);
+    transform-origin: left;
+  }
+
+  .root[data-reveal-ready] [data-reveal]:not([data-shown]) .connector::before {
+    transform: scaleX(0);
+  }
+
   .connector::after {
-    background: linear-gradient(to right, transparent 0%, #1f6f78 45%, #b93e00 55%, transparent 100%);
+    background: linear-gradient(to right, transparent 0%, rgba(255, 255, 255, 0.9) 50%, transparent 100%);
     transform: translateX(-100%);
     animation-name: flowRight;
   }
@@ -255,23 +626,73 @@
   .heroGrid,
   .heroGlow,
   .enter,
-  .ring,
   .bar,
   .blink,
   .connector::after,
   .track::after,
+  .beltDash,
+  .beam,
+  .actuator,
+  .gate,
+  .galleryItem,
+  .stepNumber,
+  .lightbox,
+  .lightboxFigure,
   .filterRoot[data-pass] [data-tech] {
     animation: none !important;
   }
 
-  /* Data dots would sit frozen at the start of the line, so they are hidden; the lines and nodes tell the story. */
-  .dot {
+  /* The line stands still in a good frame: products spread along the belt, no flashes, the gate retracted, no reject. */
+  .prod {
+    animation: none !important;
+    opacity: 1;
+    transform: translateX(var(--sx));
+  }
+
+  .reject,
+  .ring {
     animation: none !important;
     opacity: 0 !important;
   }
 
-  .ring {
-    opacity: 0 !important;
+  .actuator {
+    transform: translateY(calc(var(--retract) * 0.4));
+  }
+
+  .heroVideo {
+    display: none;
+  }
+
+  /* Ribbons do not move: each becomes a row you can scroll by hand, and the hidden second copy is dropped. */
+  .ribbonTrack {
+    animation: none !important;
+  }
+
+  .ribbon {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .ribbonList[aria-hidden] {
+    display: none;
+  }
+
+  .pauseButton {
+    display: none;
+  }
+
+  .parallax {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .zoomIn,
+  .connector::before,
+  .thumb img,
+  .ribbonItem img {
+    transition: none !important;
+    transform: none !important;
   }
 
   .root [data-reveal],
@@ -279,6 +700,10 @@
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
+  }
+
+  .root[data-reveal-ready] [data-reveal]:not([data-shown]) .connector::before {
+    transform: none !important;
   }
 
   .lift,

@@ -35,11 +35,27 @@ import {
   GraduationCap,
   type LucideIcon
 } from 'lucide-react';
-import { HeroDiagram } from '../../../components/company-profile/HeroDiagram';
+import { HeroMedia } from '../../../components/company-profile/HeroMedia';
+import { MarqueeGroup } from '../../../components/company-profile/MarqueeGroup';
+import { PhotoGallery } from '../../../components/company-profile/PhotoGallery';
+import { ProductionLine } from '../../../components/company-profile/ProductionLine';
+import { PhotoRibbon, TextRibbon } from '../../../components/company-profile/Ribbons';
 import { CountUp, ProjectFilter, RevealOnScroll } from '../../../components/company-profile/motion';
 import styles from '../../../components/company-profile/company-profile.module.css';
 import { ContactLines } from '../../../components/layout/ContactLines';
 import { contactEnv, contactLines, countByTech, formatCount, type ProjectTech } from '../../../lib/company-profile';
+import {
+  PHOTO_H,
+  PHOTO_W,
+  PHOTOS,
+  PROJECT_PHOTO_IDS,
+  SERVICE_PHOTO_IDS,
+  photoById,
+  photoSrc,
+  photosInGroup,
+  ribbonRows,
+  type PhotoGroup
+} from '../../../lib/company-profile-media';
 import { jsonLdString } from '../../../lib/json-ld';
 import { absoluteUrl } from '../../../lib/site-url';
 
@@ -100,6 +116,23 @@ export default async function CompanyProfilePage() {
   const why = t.raw('why.items') as Item[];
   const lifecycle = t.raw('lifecycle.items') as Item[];
   const stages = t.raw('roadmap.stages') as Stage[];
+  const alts = t.raw('media.alt') as Record<string, string>;
+  const [rowOne, rowTwo] = ribbonRows(PHOTOS);
+  const groups: (PhotoGroup | 'all')[] = ['all', 'scada', 'machines', 'lines', 'hmi'];
+  const galleryLabels = {
+    filterLabel: t('media.gallery.filterLabel'),
+    chips: groups.map((g) => ({ key: g, label: t(`media.gallery.${g}`), count: formatCount(photosInGroup(g).length, loc) })),
+    showing: Object.fromEntries(groups.map((g) => [g, t('media.gallery.showing', { count: photosInGroup(g).length })])),
+    open: t.raw('media.gallery.open') as string,
+    lightbox: {
+      dialog: t('media.gallery.dialog'),
+      close: t('media.gallery.close'),
+      prev: t('media.gallery.prev'),
+      next: t('media.gallery.next'),
+      counter: t.raw('media.gallery.counter') as string
+    }
+  };
+  const platformItems = [...platforms.map((p) => ({ name: p.name, strong: true })), ...stack.map((name) => ({ name }))];
 
   const techCounts = countByTech(projects);
   const chips = [
@@ -139,6 +172,8 @@ export default async function CompanyProfilePage() {
 
       {/* 1. Hero */}
       <section aria-labelledby="cp-hero" className={styles.hero}>
+        <HeroMedia poster="/company-profile/video/hero-poster.webp" mp4="/company-profile/video/hero.mp4" webm="/company-profile/video/hero.webm" />
+        <div aria-hidden className={styles.heroShade} />
         <div aria-hidden className={styles.heroGrid} />
         <div aria-hidden className={styles.heroGlow} />
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 md:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
@@ -157,18 +192,38 @@ export default async function CompanyProfilePage() {
               <a href="#contact" className={btnGhost}>{t('hero.ctaContact')}</a>
             </div>
           </div>
-          <div className={`${styles.enter} mx-auto w-full max-w-xl`} style={vars(4)}>
-            <HeroDiagram
+          <div className={`${styles.enter} mx-auto w-full max-w-xl rounded-2xl border border-white/15 bg-[#0b2545]/70 p-3 shadow-2xl md:p-4`} style={vars(4)}>
+            <ProductionLine
               labels={{
-                title: t('hero.diagramTitle'),
-                desc: t('hero.diagramDesc'),
-                sensor: t('hero.nodes.sensor'),
-                plc: t('hero.nodes.plc'),
-                scada: t('hero.nodes.scada'),
-                cloud: t('hero.nodes.cloud')
+                title: t('hero.line.title'),
+                desc: t('hero.line.desc'),
+                stations: {
+                  sensor: t('hero.line.stations.sensor'),
+                  plc: t('hero.line.stations.plc'),
+                  robot: t('hero.line.stations.robot'),
+                  quality: t('hero.line.stations.quality'),
+                  scada: t('hero.line.stations.scada')
+                },
+                produced: t('hero.line.produced'),
+                rejected: t('hero.line.rejected'),
+                yield: t('hero.line.yield'),
+                bin: t('hero.line.bin')
               }}
             />
           </div>
+        </div>
+      </section>
+
+      {/* 1b. Photo ribbons from the shop floor */}
+      <section aria-labelledby="cp-media" className="overflow-hidden border-b border-surface-border bg-bg-subtle py-12 md:py-16">
+        <div className="mx-auto max-w-7xl px-4">
+          <SectionHead id="cp-media" eyebrow={t('media.eyebrow')} title={t('media.title')} intro={t('media.intro')} />
+        </div>
+        <div className="mt-8">
+          <MarqueeGroup pauseLabel={t('media.pause')} playLabel={t('media.play')}>
+            <PhotoRibbon photos={rowOne} alts={alts} label={t('media.rowOne')} seconds={80} />
+            <PhotoRibbon photos={rowTwo} alts={alts} label={t('media.rowTwo')} reverse seconds={90} />
+          </MarqueeGroup>
         </div>
       </section>
 
@@ -212,12 +267,28 @@ export default async function CompanyProfilePage() {
           {services.map((s, i) => {
             const Icon = SERVICE_ICONS[i] ?? Cpu;
             return (
-              <li key={s.title} data-reveal style={vars(i % 3)} className={`${styles.lift} rounded-xl border border-surface-border bg-surface p-5 shadow-sm hover:shadow-md`}>
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-[#002060] text-white">
-                  <Icon aria-hidden className="h-5 w-5" />
-                </span>
-                <h4 className="mt-4 font-semibold text-text">{s.title}</h4>
-                <p className="mt-1 text-sm leading-relaxed text-text-muted">{s.body}</p>
+              <li key={s.title} data-reveal style={vars(i % 3)} className={`${styles.lift} overflow-hidden rounded-xl border border-surface-border bg-surface shadow-sm hover:shadow-md`}>
+                <div className={styles.serviceMedia}>
+                  <div className={styles.parallax}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={photoSrc(SERVICE_PHOTO_IDS[i] ?? SERVICE_PHOTO_IDS[0]!, 'sm')}
+                      alt={alts[SERVICE_PHOTO_IDS[i] ?? SERVICE_PHOTO_IDS[0]!] ?? ''}
+                      width={PHOTO_W.sm}
+                      height={PHOTO_H.sm}
+                      loading="lazy"
+                      decoding="async"
+                      className={styles.zoomIn}
+                    />
+                  </div>
+                </div>
+                <div className="p-5">
+                  <span className="relative -mt-10 flex h-11 w-11 items-center justify-center rounded-lg bg-[#002060] text-white shadow-md ring-4 ring-surface">
+                    <Icon aria-hidden className="h-5 w-5" />
+                  </span>
+                  <h4 className="mt-3 font-semibold text-text">{s.title}</h4>
+                  <p className="mt-1 text-sm leading-relaxed text-text-muted">{s.body}</p>
+                </div>
               </li>
             );
           })}
@@ -253,6 +324,11 @@ export default async function CompanyProfilePage() {
       {/* 5. Technology */}
       <section aria-labelledby="cp-tech" className="mx-auto max-w-7xl px-4 py-14 md:py-20">
         <SectionHead id="cp-tech" eyebrow={t('tech.eyebrow')} title={t('tech.title')} intro={t('tech.intro')} />
+        <div className="mt-8 rounded-xl border border-surface-border bg-bg-subtle py-4">
+          <MarqueeGroup pauseLabel={t('media.pause')} playLabel={t('media.play')}>
+            <TextRibbon items={platformItems} label={t('media.platformsLabel')} />
+          </MarqueeGroup>
+        </div>
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {platforms.map((p, i) => (
             <li key={p.name} data-reveal style={vars(i)} className={`${styles.lift} rounded-xl border border-surface-border bg-surface p-5 shadow-sm`}>
@@ -299,8 +375,22 @@ export default async function CompanyProfilePage() {
                 <li
                   key={p.title}
                   data-tech={p.techKey}
-                  className={`${styles.lift} flex flex-col rounded-xl border border-surface-border bg-surface p-5 shadow-sm hover:shadow-md`}
+                  className={`${styles.lift} flex flex-col overflow-hidden rounded-xl border border-surface-border bg-surface shadow-sm hover:shadow-md`}
                 >
+                  <div className={styles.cardMedia}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={photoSrc(PROJECT_PHOTO_IDS[i] ?? PROJECT_PHOTO_IDS[0]!, 'sm')}
+                      alt={alts[PROJECT_PHOTO_IDS[i] ?? PROJECT_PHOTO_IDS[0]!] ?? ''}
+                      width={PHOTO_W.sm}
+                      height={PHOTO_H.sm}
+                      loading="lazy"
+                      decoding="async"
+                      className={styles.zoomIn}
+                      style={{ objectPosition: photoById(PROJECT_PHOTO_IDS[i] ?? '')?.pos }}
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col p-5">
                   <div className="flex items-start justify-between gap-3">
                     <span className="font-mono text-xs font-semibold text-text-muted">{formatCount(i + 1, loc).padStart(2, loc === 'bn' ? '০' : '0')}</span>
                     {p.madeInBd && (
@@ -320,10 +410,21 @@ export default async function CompanyProfilePage() {
                     <dt className="text-text-muted">{t('projects.technology')}</dt>
                     <dd className="text-text">{p.technology}</dd>
                   </dl>
+                  </div>
                 </li>
               ))}
             </ul>
           </ProjectFilter>
+        </div>
+      </section>
+
+      {/* 7b. Photo gallery */}
+      <section aria-labelledby="cp-gallery" className="border-t border-surface-border bg-bg-subtle">
+        <div className="mx-auto max-w-7xl px-4 py-14 md:py-20">
+          <SectionHead id="cp-gallery" eyebrow={t('media.gallery.eyebrow')} title={t('media.gallery.title')} intro={t('media.gallery.intro')} />
+          <div className="mt-8">
+            <PhotoGallery photos={PHOTOS} alts={alts} labels={galleryLabels} />
+          </div>
         </div>
       </section>
 
