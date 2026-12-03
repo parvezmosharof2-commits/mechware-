@@ -35,8 +35,8 @@ const check = (name, ok, extra = '') => {
 };
 
 const LOCALES = {
-  en: { prefix: '', cartAdd: 'Add to cart', cartTitle: 'Your cart', cartEmpty: 'Your cart is empty', cartUnavailable: /temporarily unavailable/, cartUp: /^Increase quantity of /, cartRemove: /^Remove .* from the cart$/, viewCart: 'View cart', filters: /^(Filters|ফিল্টার)( \(.+\))?$/, partNumber: 'Part number', draft: 'Draft — this text is pending legal review and is not yet in force.', contact: 'Contact details coming soon.' },
-  bn: { prefix: '/bn', cartAdd: 'কার্টে যোগ করুন', cartTitle: 'আপনার কার্ট', cartEmpty: 'আপনার কার্ট খালি', cartUnavailable: /সাময়িকভাবে পাওয়া যাচ্ছে না/, cartUp: /পরিমাণ বাড়ান$/, cartRemove: /^কার্ট থেকে .* সরান$/, viewCart: 'কার্ট দেখুন', filters: /^(Filters|ফিল্টার)( \(.+\))?$/, partNumber: 'পার্ট নম্বর', draft: 'খসড়া — এই লেখাটি আইনি পর্যালোচনার অপেক্ষায় আছে এবং এখনো কার্যকর নয়।', contact: 'যোগাযোগের তথ্য শীঘ্রই আসছে।' }
+  en: { prefix: '', cartAdd: 'Add to cart', cartTitle: 'Your cart', cartEmpty: 'Your cart is empty', cartUnavailable: /temporarily unavailable/, cartUp: /^Increase quantity of /, cartRemove: /^Remove .* from the cart$/, viewCart: 'View cart', filters: /^(Filters|ফিল্টার)( \(.+\))?$/, partNumber: 'Part number', draft: 'Draft — this text is pending legal review and is not yet in force.', contact: 'Contact details are coming soon.' },
+  bn: { prefix: '/bn', cartAdd: 'কার্টে যোগ করুন', cartTitle: 'আপনার কার্ট', cartEmpty: 'আপনার কার্ট খালি', cartUnavailable: /সাময়িকভাবে পাওয়া যাচ্ছে না/, cartUp: /পরিমাণ বাড়ান$/, cartRemove: /^কার্ট থেকে .* সরান$/, viewCart: 'কার্ট দেখুন', filters: /^(Filters|ফিল্টার)( \(.+\))?$/, partNumber: 'পার্ট নম্বর', draft: 'খসড়া — এই লেখাটি আইনি পর্যালোচনার অপেক্ষায় আছে এবং এখনো কার্যকর নয়।', contact: 'যোগাযোগের তথ্য শীঘ্রই দেওয়া হবে।' }
 };
 const VIEWPORTS = { m360: { width: 360, height: 740 }, d1280: { width: 1280, height: 800 } };
 

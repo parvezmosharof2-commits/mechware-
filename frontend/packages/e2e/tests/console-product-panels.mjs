@@ -94,6 +94,8 @@ const pdf = (name) => ({ name, mimeType: 'application/pdf', buffer: Buffer.from(
   r.check('[attributes] a stale save is refused with a reload notice (the change through the API succeeded first)', forced.status === 200 && (await panel.getByTestId('attributes-stale').innerText()).includes('Someone else changed this product'), String(forced.status));
   await panel.getByTestId('attributes-stale').getByRole('button', { name: 'Reload' }).click();
   await page.waitForFunction(() => document.querySelectorAll('[data-testid="attribute-row"]').length === 1, null, { timeout: 30000 });
+  await panel.getByTestId('attributes-stale').waitFor({ state: 'detached', timeout: 10000 }).catch(() => {});
+  await page.waitForFunction(() => document.querySelectorAll('[data-testid="attribute-row"]').length === 1 && !document.querySelector('[data-testid="attributes-stale"]'), null, { timeout: 30000 }).catch(() => {});
   r.check('[attributes] reload shows the server state (the API change), no stale notice', (await panel.getByTestId('attribute-row').count()) === 1 && (await panel.getByTestId('attributes-stale').count()) === 0, `rows=${await panel.getByTestId('attribute-row').count()} stale=${await panel.getByTestId('attributes-stale').count()}`);
   await panel.getByRole('button', { name: /Remove attribute row/ }).last().click();
   await panel.getByRole('button', { name: 'Save attributes' }).click();

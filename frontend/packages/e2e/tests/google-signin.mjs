@@ -145,7 +145,7 @@ const credentialKept = (page) => page.evaluate((c) => {
       await alert.waitFor({ timeout: 30000 });
       r.check(`[${tag}] mismatch: plain ${lname} message, no raw code`, (await alert.innerText()).trim() === text('mismatch') && !(await rawCodeShown(page)), await alert.innerText());
       r.check(`[${tag}] mismatch: still signed out, still on the sign-in page`, (await accountButton(page).count()) === 0 && /\/auth\/login/.test(page.url()));
-      r.check(`[${tag}] mismatch: the password sign-in button works again`, await page.getByRole('button', { name: MSG[lname].Auth.signInButton }).isEnabled());
+      r.check(`[${tag}] mismatch: the password sign-in button works again`, await page.locator('form').getByRole('button', { name: MSG[lname].Auth.signInButton, exact: true }).isEnabled());
       await axeCheck(page, `${tag} Google mismatch error`);
       r.check(`[${tag}] mismatch: no page errors`, seen.errors.length === 0, seen.errors.join(' | '));
       await page.context().close();

@@ -42,10 +42,11 @@ const ALL = { en: load('en'), bn: load('bn') };
     await page.goto(`${WEB}${prefix}/auth/login?returnTo=${encodeURIComponent(`${prefix}/`)}`, { waitUntil: 'networkidle' });
     await page.getByLabel(ALL[lang].Auth.emailOrPhoneLabel).fill(USERS.buyer.email);
     await page.locator('#auth-pw').fill(USERS.buyer.password);
-    await page.getByRole('button', { name: ALL[lang].Auth.signInButton }).click();
+    await page.locator('form').getByRole('button', { name: ALL[lang].Auth.signInButton, exact: true }).click();
     const bell = page.getByRole('button', { name: new RegExp(N.panelLabel) }).first();
     await bell.waitFor({ timeout: 60000 });
-    r.check(`${L} bell names the unread count in words`, /[2২]/.test(await bell.getAttribute('aria-label')));
+    for (let i = 0; i < 30 && !/[2২]/.test((await bell.getAttribute('aria-label')) ?? ''); i++) await page.waitForTimeout(500); // the count arrives after the bell
+    r.check(`${L} bell names the unread count in words`, /[2২]/.test(await bell.getAttribute('aria-label')), await bell.getAttribute('aria-label'));
     await bell.click();
     r.check(`${L} unknown key shows the generic text`, await page.getByText(N.title.generic).first().waitFor({ timeout: 10000 }).then(() => true, () => false));
     r.check(`${L} an unsafe link is not a link`, (await page.locator('#notification-panel a[href^="//"]').count()) === 0);

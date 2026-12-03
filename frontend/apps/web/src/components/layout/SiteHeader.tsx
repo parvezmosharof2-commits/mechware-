@@ -88,7 +88,7 @@ export async function SiteHeader() {
           </div>
         </div>
 
-        <div className="order-2 ml-auto flex items-center gap-1.5 md:order-4 md:ml-0 md:gap-2">
+        <div className="order-2 ml-auto flex min-w-0 flex-1 items-center justify-end gap-1.5 md:order-4 md:ml-0 md:flex-none md:gap-2">
           <HeaderCart locale={loc} />
           <HeaderAccount locale={loc} initialSignedIn={signedIn} />
         </div>

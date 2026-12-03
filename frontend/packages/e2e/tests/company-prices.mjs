@@ -85,7 +85,7 @@ async function signIn(page, prefix, who, path) {
   await page.goto(`${WEB}${prefix}/auth/login?returnTo=${encodeURIComponent(prefix + path)}`, { waitUntil: 'networkidle' });
   await page.getByLabel(auth.emailOrPhoneLabel).fill(who.email);
   await page.locator('#auth-pw').fill(who.password);
-  await page.getByRole('button', { name: auth.signInButton }).click();
+  await page.locator('form').getByRole('button', { name: auth.signInButton, exact: true }).click();
   await page.waitForURL(new RegExp(`${prefix}${path.replace(/[/?.]/g, '\\$&')}`), { timeout: 60000 });
 }
 const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
@@ -207,13 +207,15 @@ const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth > 
     const page = await ctx.newPage();
     await page.addInitScript(() => {
       window.__cls = 0;
-      new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
+      window.__shiftSrc = [];
+      new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__cls += e.value; window.__shiftSrc.push(`${e.value.toFixed(4)}@${Math.round(e.startTime)}ms: ` + e.sources.map((s) => `${s.node?.nodeName}.${String(s.node?.className ?? '').slice(0, 50)} y${Math.round(s.previousRect.y)}->${Math.round(s.currentRect.y)} h${Math.round(s.previousRect.height)}->${Math.round(s.currentRect.height)}`).join(' | ')); } }).observe({ type: 'layout-shift', buffered: true });
     });
     await page.goto(pdp('', SLUG_A), { waitUntil: 'load' });
     await page.locator('[data-testid=company-price]').waitFor({ timeout: 30000 });
     await page.waitForTimeout(1500);
     const cls = await page.evaluate(() => window.__cls);
     console.log(`INFO  CLS on the PDP for a company buyer at 360 px (island appears after hydration): ${cls.toFixed(4)}`);
+    if (cls >= 0.1) console.log('INFO  layout shifts:', JSON.stringify(await page.evaluate(() => window.__shiftSrc)));
     r.check('PDP company buyer 360 px: CLS stays under 0.1', cls < 0.1, cls.toFixed(4));
     // the HTML the server hands out after a member visited still holds nothing private
     const rawAfter = await (await fetch(pdp('', SLUG_A))).text();

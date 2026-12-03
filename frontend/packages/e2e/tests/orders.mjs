@@ -107,7 +107,7 @@ async function signIn(page, prefix, who, path) {
   await page.goto(`${WEB}${prefix}/auth/login?returnTo=${encodeURIComponent(prefix + path)}`, { waitUntil: 'networkidle' });
   await page.getByLabel(auth.emailOrPhoneLabel).fill(who.email);
   await page.locator('#auth-pw').fill(who.password);
-  await page.getByRole('button', { name: auth.signInButton }).click();
+  await page.locator('form').getByRole('button', { name: auth.signInButton, exact: true }).click();
   await page.waitForURL(new RegExp(`${prefix}${path.replace(/[/?.]/g, '\\$&')}`), { timeout: 60000 });
 }
 

@@ -33,7 +33,7 @@ async function signIn(page, prefix, lang, who, path) {
   await page.getByLabel(auth.emailOrPhoneLabel).fill(who.email);
   await page.locator('#auth-pw').fill(who.password);
   const answer = page.waitForResponse((res) => res.url().includes('/auth/login') && res.request().method() === 'POST', { timeout: 30000 });
-  await page.getByRole('button', { name: auth.signInButton }).click();
+  await page.locator('form').getByRole('button', { name: auth.signInButton, exact: true }).click();
   if (!(await answer).ok()) throw new Error(`sign-in of ${who.email} failed`);
   await page.waitForURL((u) => u.pathname.startsWith(prefix + path.split('?')[0]), { timeout: 60000 });
 }

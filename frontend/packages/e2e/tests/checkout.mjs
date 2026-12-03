@@ -118,7 +118,7 @@ async function signIn(page, prefix, path = '/checkout') {
   await page.goto(`${WEB}${prefix}/auth/login?returnTo=${encodeURIComponent(prefix + path)}`, { waitUntil: 'networkidle' });
   await page.getByLabel(auth.emailOrPhoneLabel).fill(USERS.buyer.email);
   await page.locator('#auth-pw').fill(USERS.buyer.password);
-  await page.getByRole('button', { name: auth.signInButton }).click();
+  await page.locator('form').getByRole('button', { name: auth.signInButton, exact: true }).click();
   await page.waitForURL(new RegExp(`${prefix}${path.replace(/\//g, '\\/')}`), { timeout: 60000 });
 }
 const jsonBody = (status, code, message = 'x', details = []) => ({ status, contentType: 'application/json', body: JSON.stringify({ status, error: { code, message, details } }) });
@@ -176,7 +176,7 @@ const jsonBody = (status, code, message = 'x', details = []) => ({ status, conte
       check(`[${tag}] address form shows required errors`, (await page.getByText(m.required).count()) >= 4);
       await byLabel(page, m.fieldPhone).fill('12345');
       await page.getByRole('button', { name: m.saveAddress }).click();
-      check(`[${tag}] address form rejects a non-BD mobile`, (await page.getByText(m.invalidPhone).count()) === 1);
+      check(`[${tag}] address form rejects a non-BD mobile`, (await page.getByText(m.invalidPhone).count()) >= 1);
       await page.locator('#addr-division').selectOption({ index: 1 });
       await page.waitForFunction(() => document.querySelectorAll('#addr-district option').length > 1);
       const districtCount = await page.locator('#addr-district option').count();

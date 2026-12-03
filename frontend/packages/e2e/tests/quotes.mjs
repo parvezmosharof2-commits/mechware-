@@ -84,7 +84,7 @@ async function signIn(page, prefix, who, path) {
   await page.getByLabel(auth.emailOrPhoneLabel).fill(who.email);
   await page.locator('#auth-pw').fill(who.password);
   const answer = page.waitForResponse((res) => res.url().includes('/auth/login') && res.request().method() === 'POST', { timeout: 30000 });
-  await page.getByRole('button', { name: auth.signInButton }).click();
+  await page.locator('form').getByRole('button', { name: auth.signInButton, exact: true }).click();
   const login = await answer;
   if (!login.ok()) throw new Error(`sign-in of ${who.email} failed: ${login.status()}`);
   await page.waitForURL(new RegExp(`${prefix}${path.replace(/[/?.=&]/g, '\\$&')}`), { timeout: 60000 });

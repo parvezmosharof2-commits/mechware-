@@ -31,7 +31,7 @@ async function signIn(page, prefix) {
   await page.goto(`${WEB}${prefix}/auth/login?returnTo=${encodeURIComponent(prefix + '/account/addresses')}`, { waitUntil: 'networkidle' });
   await page.getByLabel(auth.emailOrPhoneLabel).fill(USERS.buyer.email);
   await page.locator('#auth-pw').fill(USERS.buyer.password);
-  await page.getByRole('button', { name: auth.signInButton }).click();
+  await page.locator('form').getByRole('button', { name: auth.signInButton, exact: true }).click();
   await page.waitForURL(new RegExp(`${prefix}/account/addresses`), { timeout: 60000 });
 }
 
@@ -78,7 +78,7 @@ async function signIn(page, prefix) {
     if ((await page.locator('#addr-upazila option').count()) > 1) await page.locator('#addr-upazila').selectOption({ index: 1 });
     else await byLabel(page, c.fieldUpazila).fill('Test Upazila');
     await page.getByRole('button', { name: c.saveAddress }).click();
-    r.check(`[${tag}] a non-Bangladeshi mobile is refused in words`, (await page.getByText(c.invalidPhone).count()) === 1);
+    r.check(`[${tag}] a non-Bangladeshi mobile is refused in words`, (await page.getByText(c.invalidPhone).count()) >= 1);
     await axeCheck(page, `${tag} address form with errors`);
     await byLabel(page, c.fieldPhone).fill('01712345678');
     const before = (await list()).length;

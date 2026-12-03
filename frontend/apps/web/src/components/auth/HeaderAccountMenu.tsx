@@ -59,16 +59,16 @@ export function HeaderAccountMenu({
   };
 
   return (
-    <div ref={box} className="relative inline-block text-left">
+    <div ref={box} className="relative inline-block min-w-0 max-w-full text-left">
       <button
         type="button"
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex items-center gap-2 rounded-md border border-border-subtle bg-bg-surface px-3 py-2 text-xs font-semibold text-fg-primary hover:bg-bg-elevated"
+        className="flex max-w-full items-center gap-2 rounded-md border border-border-subtle bg-bg-surface px-3 py-2 text-xs font-semibold text-fg-primary hover:bg-bg-elevated"
       >
         <span className="inline-block h-2 w-2 rounded-full bg-state-success" />
-        <span className="max-w-[6rem] truncate sm:max-w-none">{user.fullName}</span>
+        <span className="min-w-0 max-w-[6rem] truncate sm:max-w-none">{user.fullName}</span>
         <span className="hidden rounded-sm bg-bg-surface px-1.5 sm:inline py-0.5 font-mono text-xs text-brand-accent">
           {user.roles[0] ?? 'buyer'}
         </span>

@@ -70,11 +70,12 @@ async function consoleSignIn(page, who) {
   r.check('empty form: a problem in words, nothing sent', (await a.getByTestId('withholding-problem').innerText()).includes('VDS or AIT'));
   await a.getByTestId('withholding-kind').selectOption('vds');
   await a.getByTestId('withholding-number').fill(`E2E-${tag}`);
-  await a.getByTestId('withholding-date').fill(new Date().toISOString().slice(0, 10));
+  await a.getByTestId('withholding-date').fill(new Date(Date.now() + 6 * 3600e3).toISOString().slice(0, 10)); // Dhaka date: the invoice date is in Bangladesh time
   await a.getByTestId('withholding-amount').fill('99999999');
   await a.getByTestId('withholding-send').click();
   await a.getByTestId('withholding-problem').waitFor();
-  r.check('over the VAT cap: refused in words', /VAT still left/.test(await a.getByTestId('withholding-problem').innerText()));
+  const capText = await a.getByTestId('withholding-problem').innerText();
+  r.check('over the VAT cap: refused in words', /VAT still left/.test(capText), capText);
   await a.getByTestId('withholding-amount').fill('1');
   await a.getByTestId('withholding-send').click();
   await a.getByTestId('withholding-recorded').waitFor();

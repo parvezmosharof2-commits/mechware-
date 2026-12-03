@@ -55,7 +55,7 @@ async function webSignIn(page, prefix) {
   await page.goto(`${WEB}${prefix}/auth/login?returnTo=${encodeURIComponent(prefix + '/checkout')}`, { waitUntil: 'networkidle' });
   await page.getByLabel(auth.emailOrPhoneLabel).fill(USERS.buyer.email);
   await page.locator('#auth-pw').fill(USERS.buyer.password);
-  await page.getByRole('button', { name: auth.signInButton }).click();
+  await page.locator('form').getByRole('button', { name: auth.signInButton, exact: true }).click();
   await page.waitForURL(new RegExp(`${prefix}/checkout`), { timeout: 60000 });
 }
 async function consoleSignIn(page, who) {

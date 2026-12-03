@@ -13,7 +13,7 @@ export function HeaderAccountLive({ locale }: { locale: 'en' | 'bn' }) {
     window.location.assign(`${base}?returnTo=${encodeURIComponent(returnTo)}`);
   };
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex min-w-0 items-center gap-2">
       {user && <NotificationBell locale={locale} />}
     <HeaderAccountMenu
       locale={locale}
