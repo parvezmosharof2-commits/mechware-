@@ -2242,6 +2242,8 @@
           "story": "A SCADA system for an effluent treatment plant that opens in a web browser, so the plant can be watched from anywhere.",
           "did": "We built the web-based SCADA and the plant control behind it.",
           "captions": [
+            "The plant screen running in a web browser: tanks, pumps, mixers and sensors",
+            "Piping and instrumentation page with blowers, tanks and the screw press",
             "SCADA trend screen with the plant readings",
             "Control panel with an operator touch screen",
             "Wired control cabinet for the plant"

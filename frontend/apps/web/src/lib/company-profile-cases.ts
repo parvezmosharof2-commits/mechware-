@@ -29,7 +29,7 @@ const project = (i: number, extra: string[] = [], opts: { year?: number; video?:
 });
 
 export const CASES: CaseMeta[] = [
-  project(0, ['n01-5', 'n01-3', 'n01-1']),
+  project(0, ['p01-1', 'p01-2', 'n01-5', 'n01-3', 'n01-1']),
   project(1, ids('p02', 1, 2, 3, 4)),
   project(2),
   project(3, ids('p04', 1, 2, 3, 4), { year: 2026, video: true }),
