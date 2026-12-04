@@ -41,7 +41,7 @@ test('timeline covers every year between the first and last dated case, with hon
 });
 
 test('video count matches the loop files we ship', () => {
-  assert.equal(videoCount(), 13); // p04, p13 and n01..n11
+  assert.equal(videoCount(), 15); // p04, p13, n01..n11, n16 and n19
 });
 
 test('every photo and loop named by a case exists in public/', () => {

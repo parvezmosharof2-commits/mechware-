@@ -2341,7 +2341,10 @@
             "Manual, home and teach screen",
             "Sensor and geometry settings screen",
             "Plastic film running through the pouch machine",
-            "Film and pouch stock beside the machine"
+            "Film and pouch stock beside the machine",
+            "Our settings page: pouch length, speed and top seal temperature",
+            "Our run screen: stack count, pouch length and speed",
+            "White film moving through the sealing section"
           ]
         },
         "p14": {
@@ -2554,6 +2557,75 @@
           "story": "A small bench machine that cuts rapid test strips to size.",
           "did": "We built the cutting control.",
           "captions": []
+        },
+        "n15": {
+          "title": "Automatic paper core cutting machine",
+          "summary": "Touch-screen control for cutting paper tubes to length.",
+          "industry": "Paper cores",
+          "technology": "PLC and touch screen",
+          "story": "A machine that cuts long paper tubes into cores of set lengths, up to fifteen lengths in one batch.",
+          "did": "We wired the PLC and built the touch-screen pages: batch lengths, cutting speed, knife delay and manual jog.",
+          "captions": [
+            "Settings screen: stroke, cutting speed, knife delay and waste length",
+            "Batch screen with fifteen cutting lengths",
+            "Operator panel with the touch screen and push buttons",
+            "PLC in the machine's control panel"
+          ]
+        },
+        "n16": {
+          "title": "Film slitter rewinder",
+          "summary": "Control and operator screen for slitting printed snack-pack film.",
+          "industry": "Flexible packaging",
+          "technology": "PLC, drives and touch screen",
+          "story": "A machine that unwinds a wide roll of printed film, slits it into narrow rolls and winds them up under steady tension.",
+          "did": "We worked on the control and the operator screen that shows the web path, tension and speeds.",
+          "captions": [
+            "Printed film running over the rollers",
+            "Operator screen with the web path and tension values",
+            "Operator stand with the touch screen",
+            "A finished roll of film on the rewinder"
+          ]
+        },
+        "n17": {
+          "title": "Ring spinning frame screen",
+          "summary": "A new touch screen with the operator menus in English.",
+          "industry": "Spinning",
+          "technology": "Touch screen",
+          "story": "A ring spinning frame in a yarn mill. Its old operator screen showed Chinese menus only.",
+          "did": "We fitted a new touch screen and rebuilt the operator pages in English: output, shift, speed and doffing settings.",
+          "captions": [
+            "The new start page in English",
+            "The old start page with Chinese menus",
+            "Back of the new touch screen with its ports"
+          ]
+        },
+        "n18": {
+          "title": "Multi-axis servo control panel",
+          "summary": "Mitsubishi PLC, nine servo drives and a touch screen in one panel.",
+          "industry": "Manufacturing",
+          "technology": "Mitsubishi PLC, servo and touch screen",
+          "story": "A control panel for a machine with many moving axes: a Mitsubishi PLC, nine servo drives, three inverters and a large touch screen.",
+          "did": "We built and wired the panel, programmed the PLC and made the touch-screen pages.",
+          "captions": [
+            "Nine servo drives and three inverters in the panel",
+            "Machine layout page on the touch screen",
+            "Mitsubishi PLC and power supply",
+            "Breakers, PLC and terminal rows"
+          ]
+        },
+        "n19": {
+          "title": "Roller conveyor line",
+          "summary": "PLC, wireless sensors and a layout screen for a factory conveyor line.",
+          "industry": "Manufacturing",
+          "technology": "PLC, wireless sensors and SCADA",
+          "story": "A long roller conveyor line that moves large cartons between stations in a new factory hall.",
+          "did": "We built the control panels, connected wireless sensors to the PLC and made the screens that show each conveyor and its signals.",
+          "captions": [
+            "Conveyor line with safety fences in the factory hall",
+            "Control panel with wireless sensor receivers",
+            "PLC rack with its network cables",
+            "Signal page for each conveyor"
+          ]
         }
       }
     },
