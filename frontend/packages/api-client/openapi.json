@@ -1295,6 +1295,187 @@
         }
       }
     },
+    "/api/v1/admin/company-profile/photos": {
+      "get": {
+        "tags": [
+          "AdminCompanyProfilePhotos"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AdminCompanyProfilePhotos"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "File": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "AltEn": {
+                    "type": "string"
+                  },
+                  "AltBn": {
+                    "type": "string"
+                  }
+                }
+              },
+              "encoding": {
+                "File": {
+                  "style": "form"
+                },
+                "AltEn": {
+                  "style": "form"
+                },
+                "AltBn": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/company-profile/photos/order": {
+      "put": {
+        "tags": [
+          "AdminCompanyProfilePhotos"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderImagesRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderImagesRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderImagesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/company-profile/photos/{photoId}/alt": {
+      "put": {
+        "tags": [
+          "AdminCompanyProfilePhotos"
+        ],
+        "parameters": [
+          {
+            "name": "photoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImageAltRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImageAltRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImageAltRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/company-profile/photos/{photoId}": {
+      "delete": {
+        "tags": [
+          "AdminCompanyProfilePhotos"
+        ],
+        "parameters": [
+          {
+            "name": "photoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/company-profile/photos/{photoId}/file": {
+      "get": {
+        "tags": [
+          "AdminCompanyProfilePhotos"
+        ],
+        "summary": "The stored photo for the console preview; never cached.",
+        "parameters": [
+          {
+            "name": "photoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "thumb",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/admin/companies/{companyId}/credit/adjustments": {
       "post": {
         "tags": [
@@ -8164,6 +8345,64 @@
         }
       }
     },
+    "/api/v1/storefront/company-profile/photos": {
+      "get": {
+        "tags": [
+          "CompanyProfilePhotos"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/storefront/company-profile/photos/{photoId}": {
+      "get": {
+        "tags": [
+          "CompanyProfilePhotos"
+        ],
+        "parameters": [
+          {
+            "name": "photoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/storefront/company-profile/photos/{photoId}/thumb": {
+      "get": {
+        "tags": [
+          "CompanyProfilePhotos"
+        ],
+        "parameters": [
+          {
+            "name": "photoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/companies/{companyId}/quotes": {
       "get": {
         "tags": [
@@ -12936,6 +13175,9 @@
       "name": "AdminCompanies"
     },
     {
+      "name": "AdminCompanyProfilePhotos"
+    },
+    {
       "name": "AdminCreditAdjustments"
     },
     {
@@ -13039,6 +13281,9 @@
     },
     {
       "name": "CompanyPrices"
+    },
+    {
+      "name": "CompanyProfilePhotos"
     },
     {
       "name": "CompanyQuotes"

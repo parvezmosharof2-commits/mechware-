@@ -50,6 +50,9 @@ public class ApiSecurityRegressionTests : IClassFixture<ApiSecurityRegressionTes
         "GET api/v1/storefront/products/{slug}/documents/{documentId:guid}",   // a published product's datasheet, public like its page; unpublished or obsolete products, other products' ids and missing files are 404 (ProductDocumentUploadTests)
         "GET api/v1/storefront/product-images/{imageId:guid}",         // C10.4a a published product's picture (our JPEG); unpublished products and unknown ids are 404 (ProductImageUploadTests)
         "GET api/v1/storefront/product-images/{imageId:guid}/thumb",
+        "GET api/v1/storefront/company-profile/photos",   // the company profile's photo ribbon (ids, descriptions, sizes, our URLs); every stored photo is public (ShowcasePhotoTests)
+        "GET api/v1/storefront/company-profile/photos/{photoId:guid}",   // our JPEG; unknown or deleted ids are 404
+        "GET api/v1/storefront/company-profile/photos/{photoId:guid}/thumb",
         "GET api/v1/storefront/categories",
         "GET api/v1/storefront/brands",   // name, slug and logo of brands with a published product, public like the category tree (StorefrontReadTests)
         "GET api/v1/search",   // published products only (the index holds nothing else), validated input, storefront rate limit (SearchApiTests)

@@ -157,6 +157,8 @@ public static class DependencyInjection
         // C10.4a product pictures: same store and scanner (keys products/{id}/images/...).
         services.TryAddScoped<IProductImageService, ProductImageService>();
         services.TryAddScoped<IProductImageImporter, ProductImageImporter>();
+        // The company profile's photo ribbon: same store, scanner and picture gate (keys content/company-profile/...).
+        services.TryAddScoped<Mechware.Application.Content.IShowcasePhotoService, ShowcasePhotoService>();
         // F2.2 return photos use the same store and scanner (keys uploads/rma/...).
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddScoped<Mechware.Application.Orders.IReturnPhotoService, Orders.ReturnPhotoService>();

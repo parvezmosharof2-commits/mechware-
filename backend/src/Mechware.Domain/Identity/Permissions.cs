@@ -96,6 +96,9 @@ public static class Permissions
     /// <summary>The monthly Mushak-9.1 working file: JSON preview, and the CSV with every buyer's full BIN only with step-up <c>invoice.export</c> (Finance, Admin; ADR-0012 §13).</summary>
     public const string InvoicesExport = "invoices.export";
 
+    /// <summary>Edit company profile content: the photos of the public company profile page (Admin only).</summary>
+    public const string ContentManage = "content.manage";
+
     public static class Roles
     {
         public const string Buyer = "buyer";
@@ -175,7 +178,8 @@ public static class Permissions
                 InvoicesView,
                 InvoicesCreditRequest,
                 InvoicesCreditApprove,
-                InvoicesExport
+                InvoicesExport,
+                ContentManage
             ],
             _ => []
         };

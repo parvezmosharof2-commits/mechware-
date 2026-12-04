@@ -1532,6 +1532,86 @@ namespace Mechware.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Mechware.Domain.Content.ShowcasePhoto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AltBn")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("alt_bn");
+
+                    b.Property<string>("AltEn")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("alt_en");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("FullKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("full_key");
+
+                    b.Property<int>("Height")
+                        .HasColumnType("integer")
+                        .HasColumnName("height");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("sha256")
+                        .IsFixedLength();
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("ThumbKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("thumb_key");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("integer")
+                        .HasColumnName("width");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedBy")
+                        .HasDatabaseName("ix_showcase_photos_created_by");
+
+                    b.HasIndex("Sha256")
+                        .IsUnique()
+                        .HasDatabaseName("ux_showcase_photos_sha256");
+
+                    b.HasIndex("SortOrder")
+                        .HasDatabaseName("ix_showcase_photos_sort_order");
+
+                    b.ToTable("showcase_photos", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_showcase_photos_alt", "length(btrim(alt_en)) > 0");
+
+                            t.HasCheckConstraint("ck_showcase_photos_file", "width > 0 AND height > 0 AND sha256 ~ '^[0-9a-f]{64}$'");
+
+                            t.HasCheckConstraint("ck_showcase_photos_keys", "full_key = 'content/company-profile/' || replace(id::text, '-', '') || '.jpg' AND thumb_key = 'content/company-profile/' || replace(id::text, '-', '') || '-thumb.jpg'");
+
+                            t.HasCheckConstraint("ck_showcase_photos_sort_order", "sort_order >= 0");
+                        });
+                });
+
             modelBuilder.Entity("Mechware.Domain.Credit.CreditAdjustment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -6796,6 +6876,14 @@ namespace Mechware.Infrastructure.Persistence.Migrations
                         .HasForeignKey("CompanyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Mechware.Domain.Content.ShowcasePhoto", b =>
+                {
+                    b.HasOne("Mechware.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("Mechware.Domain.Credit.CreditAdjustment", b =>

@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -19,19 +18,18 @@ namespace Mechware.Infrastructure.Documents;
 /// extension agrees with the content; the header's size is 200-6000 px a side; the picture is not already on the product and the
 /// product has room; the malware scan is clean (unavailable = refused); the pixels decode. What is stored is the server's own JPEG
 /// (<see cref="ImageReencoding"/>: no EXIF/GPS/ICC/comments, longest edge <see cref="FullEdge"/>) and a listing copy
-/// (<see cref="ThumbEdge"/>), under keys built here. Every change writes an audit row on the product.
+/// (<see cref="ThumbEdge"/>), under keys built here. Every change writes an audit row on the product. The steps that do not depend
+/// on the product are <see cref="PictureUpload"/>, shared with the company-profile photos.
 /// </summary>
 public sealed class ProductImageService(
     MechwareDbContext db, IObjectStorage storage, IVirusScanner scanner, ICurrentUserService user, TimeProvider clock,
     ILogger<ProductImageService> logger) : IProductImageService
 {
-    public const int FullEdge = 2000;
-    public const int ThumbEdge = 480;
-    private const long MaxPixels = (long)ProductImageRules.MaxSide * ProductImageRules.MaxSide;
-    private const string Unreadable = "The picture could not be read. It may be damaged or only partly uploaded.";
+    public const int FullEdge = PictureUpload.FullEdge;
+    public const int ThumbEdge = PictureUpload.ThumbEdge;
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    public const string InfectedMessage = "This file contains a virus and was not saved.";
+    public const string InfectedMessage = PictureUpload.InfectedMessage;
     public const string ImportedAction = "catalog.images.imported";
     public const string DownloadedAction = "catalog.image.downloaded";
 
@@ -52,39 +50,21 @@ public sealed class ProductImageService(
         if (!await db.Products.AnyAsync(p => p.Id == productId && p.DeletedAtUtc == null, ct))
             throw new KeyNotFoundException("The product does not exist.");
 
-        var (upload, type) = await ReadCheckedAsync(content, ct);
-        if (!ProductImageRules.NameAgrees(fileName, type))
-            throw new ValidationException("file", "The file name does not match the picture inside. Use a .jpg, .png or .webp file.");
-
-        var (width, height) = ImageReencoding.ReadSize(upload, Unreadable);
-        if (ProductImageRules.SizeProblem(width, height) is { } problem) throw new ValidationException("file", problem);
-
-        string sha256 = Convert.ToHexStringLower(SHA256.HashData(upload));
+        var picture = await PictureUpload.ReadAsync(fileName, content, ct);
+        string sha256 = picture.Sha256;
         // The cheap refusals come before the scan; they are repeated under the lock when the picture is added, where they decide.
         if (await db.ProductMedia.AnyAsync(m => m.ProductId == productId && m.Sha256 == sha256, ct)) throw Duplicate();
         if (await db.ProductMedia.CountAsync(m => m.ProductId == productId && m.Type == MediaType.Image, ct) >= Product.MaxImages) throw Full();
 
-        using (var scanned = new MemoryStream(upload, writable: false))
+        await PictureUpload.ScanAsync(scanner, picture.Upload, scan =>
         {
-            var scan = await scanner.ScanAsync(scanned, ct);
             if (scan.Outcome == ScanOutcome.Unavailable)
-            {
                 logger.LogError("Malware scanner unavailable; picture for product {ProductId} refused", productId);
-                throw new ServiceUnavailableException("SCAN_UNAVAILABLE", "The picture could not be checked for viruses, so it was not saved. Try again in a few minutes.");
-            }
+            else
+                logger.LogWarning("Infected picture refused for product {ProductId}: {Signature}", productId, PictureUpload.LoggableSignature(scan));
+        }, ct);
 
-            if (scan.Outcome == ScanOutcome.Infected)
-            {
-                logger.LogWarning("Infected picture refused for product {ProductId}: {Signature}", productId,
-                    scan.Signature?.Replace("\r", string.Empty).Replace("\n", string.Empty));
-                throw new ValidationException("file", InfectedMessage);
-            }
-        }
-
-        var full = ImageReencoding.Reencode(upload, FullEdge, 85, ProductImageRules.MaxSide, MaxPixels,
-            ProductImageRules.SizeProblem(int.MaxValue, int.MaxValue)!, Unreadable);
-        var thumb = ImageReencoding.Reencode(full.Jpeg, ThumbEdge, 80, ProductImageRules.MaxSide, MaxPixels, Unreadable, Unreadable);
-        return new PreparedImage(sha256, full.Jpeg, full.Width, full.Height, thumb.Jpeg);
+        return PictureUpload.Reencode(picture);
     }
 
     /// <summary>
@@ -262,34 +242,6 @@ public sealed class ProductImageService(
     private async Task<Product> LoadAsync(Guid productId, CancellationToken ct) =>
         await db.Products.Include(p => p.Media).FirstOrDefaultAsync(p => p.Id == productId && p.DeletedAtUtc == null, ct)
         ?? throw new KeyNotFoundException("The product does not exist.");
-
-    /// <summary>Counts what arrives and checks the first bytes as soon as they are in, so a wrong file is not read to the end.</summary>
-    private static async Task<(byte[] Upload, ProductImageType Type)> ReadCheckedAsync(Stream source, CancellationToken ct)
-    {
-        using var buffer = new MemoryStream();
-        byte[] chunk = new byte[81920];
-        var type = ProductImageType.Unknown;
-        int read;
-        while ((read = await source.ReadAsync(chunk, ct)) > 0)
-        {
-            if (buffer.Length + read > ProductImageRules.MaxUploadBytes)
-                throw new PayloadTooLargeException("FILE_TOO_LARGE", $"The picture is too large. The limit is {ProductImageRules.MaxUploadBytes / (1024 * 1024)} MB.");
-            buffer.Write(chunk, 0, read);
-            if (type == ProductImageType.Unknown && buffer.Length >= ProductImageRules.HeadLength)
-                type = CheckType(buffer.GetBuffer().AsSpan(0, ProductImageRules.HeadLength));
-        }
-
-        if (buffer.Length == 0) throw new ValidationException("file", "The file is empty.");
-        if (type == ProductImageType.Unknown) type = CheckType(buffer.GetBuffer().AsSpan(0, (int)buffer.Length));
-        return (buffer.ToArray(), type);
-    }
-
-    private static ProductImageType CheckType(ReadOnlySpan<byte> head)
-    {
-        var type = ProductImageRules.Detect(head);
-        return type != ProductImageType.Unknown ? type
-            : throw new ValidationException("file", "Only JPEG, PNG or WebP pictures can be used.");
-    }
 
     private static ConflictException Duplicate() => new("IMAGE_EXISTS", "This picture is already on the product.");
 

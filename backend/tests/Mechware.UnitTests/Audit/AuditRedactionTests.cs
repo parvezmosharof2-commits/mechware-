@@ -30,6 +30,7 @@ public sealed partial class AuditRedactionTests
         "catalog.image.added", "catalog.image.downloaded", "catalog.images.imported", "catalog.images.import_committed", "catalog.image.alt_changed", "catalog.image.removed", "catalog.image.reordered",
         "catalog.import.committed", "catalog.product.created", "catalog.product.edited", "catalog.product.attributes_set", "catalog.product.{action}", "catalog.variant.price_changed", "catalog.variant.updated",
         "company.withholding_entity_changed",
+        "content.photo.added", "content.photo.alt_changed", "content.photo.deleted", "content.photo.reordered",
         "credit.adjustment_approved", "credit.adjustment_rejected", "credit.adjustment_requested", "credit.aging_exported", "credit.charge_reduced",
         "credit.hold_ended", "credit.hold_overridden", "credit.hold_started", "credit.on_account_applied", "credit.payment_bounced",
         "credit.payment_recorded", "credit.payment_rejected", "credit.payment_verified", "credit.reconciliation_mismatch", "credit.statement_exported",

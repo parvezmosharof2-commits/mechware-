@@ -155,12 +155,13 @@ public sealed class AdminCatalogImageDownloadsController(ICatalogImageDownloadRe
 
 internal static class ProductImageResponse
 {
-    public static IActionResult Send(ControllerBase controller, ProductImageFile file, Guid imageId, string cacheControl, bool crossOrigin)
+    public static IActionResult Send(ControllerBase controller, ProductImageFile file, Guid imageId, string cacheControl, bool crossOrigin,
+        string fileNamePrefix = "product-image")
     {
         var headers = controller.Response.Headers;
         headers.CacheControl = cacheControl;
         headers.XContentTypeOptions = "nosniff";
-        headers.ContentDisposition = new ContentDispositionHeaderValue("inline") { FileName = $"product-image-{imageId:N}.jpg" }.ToString();
+        headers.ContentDisposition = new ContentDispositionHeaderValue("inline") { FileName = $"{fileNamePrefix}-{imageId:N}.jpg" }.ToString();
         if (crossOrigin) headers["Cross-Origin-Resource-Policy"] = "cross-origin";
         return controller.File(file.Content, file.ContentType, enableRangeProcessing: false);
     }
