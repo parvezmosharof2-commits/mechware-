@@ -136,8 +136,36 @@ export function photosInGroup(group: PhotoGroup | 'all'): Photo[] {
   return group === 'all' ? PHOTOS : PHOTOS.filter((p) => p.group === group);
 }
 
+/** One picture of a ribbon, wherever it comes from (built-in file or staff upload). */
+export type RibbonItem = { key: string; src: string; alt: string; pos?: string };
+/** The part of the public company profile photo list the page uses. */
+export type UploadedPhoto = { id: string; altEn: string; altBn?: string | null; thumbUrl: string };
+
+const UPLOAD_PATH = /^\/api\/v1\/storefront\/company-profile\/photos\/[0-9a-f]{32}(\/thumb)?$/i;
+
+/**
+ * Ribbon items: staff-uploaded photos first, then the built-in ones. Anything unexpected in the uploaded list (not an array,
+ * a missing field, an address that is not our own photo path) is skipped, so a bad answer never breaks the page.
+ * Alt text on the Bangla page is the Bangla description when present, else the English one.
+ */
+export function mergeRibbon(uploaded: unknown, builtIn: Photo[], locale: 'en' | 'bn', alts: Record<string, string>, mediaBase = ''): RibbonItem[] {
+  const base = mediaBase.replace(/\/+$/, '');
+  const list: RibbonItem[] = [];
+  if (Array.isArray(uploaded)) {
+    const seen = new Set<string>();
+    for (const u of uploaded as Partial<UploadedPhoto>[]) {
+      if (!u || typeof u.id !== 'string' || typeof u.thumbUrl !== 'string' || typeof u.altEn !== 'string') continue;
+      if (!UPLOAD_PATH.test(u.thumbUrl) || seen.has(u.id)) continue;
+      seen.add(u.id);
+      const bn = typeof u.altBn === 'string' ? u.altBn.trim() : '';
+      list.push({ key: `up-${u.id}`, src: `${base}${u.thumbUrl}`, alt: locale === 'bn' && bn ? bn : u.altEn });
+    }
+  }
+  return [...list, ...builtIn.map((p) => ({ key: p.id, src: photoSrc(p.id, 'sm'), alt: alts[p.id] ?? '', pos: p.pos }))];
+}
+
 /** Splits the photos into two rows for the opposite-direction ribbons: alternate photos, so each row mixes the groups. */
-export function ribbonRows(photos: Photo[]): [Photo[], Photo[]] {
+export function ribbonRows<T>(photos: T[]): [T[], T[]] {
   return [photos.filter((_, i) => i % 2 === 0), photos.filter((_, i) => i % 2 === 1)];
 }
 

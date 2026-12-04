@@ -512,6 +512,8 @@ export * from "./product-documents-model";
 export * from "./product-documents";
 export * from "./product-images-model";
 export * from "./product-images";
+export * from "./company-profile-model";
+export * from "./company-profile";
 export * from "./product-image-import-model";
 export * from "./product-image-import";
 export * from "./product-attributes-model";

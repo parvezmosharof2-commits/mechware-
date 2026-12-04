@@ -43,3 +43,18 @@ async function cachedGet<T>(path: string, fallback: T): Promise<T> {
 
 export const topCategories = cache(async (): Promise<CategoryNode[]> => cachedGet<CategoryNode[]>('/api/v1/storefront/categories', []));
 export const allBrands = cache(async (): Promise<BrandListItem[]> => cachedGet<BrandListItem[]>('/api/v1/storefront/brands', []));
+
+/**
+ * Staff-uploaded photos of the company profile ribbon. Cached for a minute. Any failure (API down, endpoint not there yet,
+ * bad answer) gives an empty list, so the page falls back to the built-in photos and never fails because of this.
+ */
+export const companyProfilePhotos = cache(async (): Promise<unknown[]> => {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/v1/storefront/company-profile/photos`, { next: { revalidate: 60 } });
+    if (!res.ok) return [];
+    const body = (await res.json()) as { data?: unknown };
+    return Array.isArray(body.data) ? body.data : [];
+  } catch {
+    return [];
+  }
+});

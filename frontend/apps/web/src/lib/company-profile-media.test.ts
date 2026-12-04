@@ -8,6 +8,7 @@ import {
   RIBBON_PHOTOS,
   SERVICE_PHOTO_IDS,
   flashDelay,
+  mergeRibbon,
   passTime,
   photoById,
   photoSrc,
@@ -95,4 +96,35 @@ test('line timing: products are evenly spaced and the flash follows the passing 
   }
   // the rejected product reaches the reject station 2.4 s into the cycle
   assert.ok(Math.abs(passTime(LINE.stations[LINE.rejectStation]!, productDelay(LINE.rejectProduct)) - 2.4) < 1e-9);
+});
+
+test('mergeRibbon: staff photos first, then the built-in ones; Bangla alt falls back to English', () => {
+  const hex = 'a'.repeat(32);
+  const up = [
+    { id: hex, altEn: 'A panel', altBn: 'প্যানেল', thumbUrl: `/api/v1/storefront/company-profile/photos/${hex}/thumb` },
+    { id: 'b'.repeat(32), altEn: 'A robot', altBn: null, thumbUrl: `/api/v1/storefront/company-profile/photos/${'b'.repeat(32)}/thumb` }
+  ];
+  const built = [{ id: 'tv01', group: 'lines' as const, pos: '50% 30%' }];
+  const en = mergeRibbon(up, built, 'en', { tv01: 'Line' }, 'http://api.test/');
+  assert.deepEqual(en.map((i) => i.alt), ['A panel', 'A robot', 'Line']);
+  assert.equal(en[0]!.src, `http://api.test/api/v1/storefront/company-profile/photos/${hex}/thumb`);
+  assert.equal(en[2]!.src, photoSrc('tv01', 'sm'));
+  assert.equal(en[2]!.pos, '50% 30%');
+  const bn = mergeRibbon(up, built, 'bn', {}, '');
+  assert.deepEqual(bn.map((i) => i.alt), ['প্যানেল', 'A robot', '']);
+  assert.equal(new Set(bn.map((i) => i.key)).size, 3);
+});
+
+test('mergeRibbon: a failed, empty or malformed upload list gives only the built-in photos', () => {
+  const built = RIBBON_PHOTOS.slice(0, 3);
+  for (const bad of [[], undefined, null, 'oops', { data: [] }, [null, 1, {}, { id: 'x', altEn: 'a', thumbUrl: 'https://evil.test/x.jpg' }, { id: 'y', altEn: 'a', thumbUrl: '/api/v1/storefront/company-profile/photos/zzz' }]]) {
+    const items = mergeRibbon(bad, built, 'en', {}, 'http://api.test');
+    assert.deepEqual(items.map((i) => i.key), built.map((p) => p.id));
+  }
+});
+
+test('mergeRibbon: a duplicate id is shown once', () => {
+  const id = 'c'.repeat(32);
+  const u = { id, altEn: 'x', thumbUrl: `/api/v1/storefront/company-profile/photos/${id}/thumb` };
+  assert.equal(mergeRibbon([u, u], [], 'en', {}).length, 1);
 });

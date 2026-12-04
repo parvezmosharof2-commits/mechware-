@@ -56,6 +56,7 @@ import {
   PHOTO_W,
   PHOTOS,
   RIBBON_PHOTOS,
+  mergeRibbon,
   SERVICE_PHOTO_IDS,
   photoById,
   photoSrc,
@@ -63,6 +64,7 @@ import {
   ribbonRows,
   type PhotoGroup
 } from '../../../lib/company-profile-media';
+import { PUBLIC_API_BASE_URL, companyProfilePhotos } from '../../../lib/storefront-server';
 import { jsonLdString } from '../../../lib/json-ld';
 import { absoluteUrl } from '../../../lib/site-url';
 
@@ -126,7 +128,7 @@ export default async function CompanyProfilePage() {
   const lifecycle = t.raw('lifecycle.items') as Item[];
   const stages = t.raw('roadmap.stages') as Stage[];
   const alts = t.raw('media.alt') as Record<string, string>;
-  const [rowOne, rowTwo] = ribbonRows(RIBBON_PHOTOS);
+  const [rowOne, rowTwo] = ribbonRows(mergeRibbon(await companyProfilePhotos(), RIBBON_PHOTOS, loc, alts, PUBLIC_API_BASE_URL));
   const groups: (PhotoGroup | 'all')[] = ['all', 'scada', 'machines', 'lines', 'hmi'];
   const galleryLabels = {
     filterLabel: t('media.gallery.filterLabel'),
@@ -319,8 +321,8 @@ export default async function CompanyProfilePage() {
         </div>
         <div className="mt-8">
           <MarqueeGroup pauseLabel={t('media.pause')} playLabel={t('media.play')}>
-            <PhotoRibbon photos={rowOne} alts={alts} label={t('media.rowOne')} seconds={80} />
-            <PhotoRibbon photos={rowTwo} alts={alts} label={t('media.rowTwo')} reverse seconds={90} />
+            <PhotoRibbon photos={rowOne} label={t('media.rowOne')} seconds={80} />
+            <PhotoRibbon photos={rowTwo} label={t('media.rowTwo')} reverse seconds={90} />
           </MarqueeGroup>
         </div>
       </section>

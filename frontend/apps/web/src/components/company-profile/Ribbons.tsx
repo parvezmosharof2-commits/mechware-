@@ -1,4 +1,4 @@
-import { PHOTO_H, PHOTO_W, type Photo, photoSrc } from '../../lib/company-profile-media';
+import { PHOTO_H, PHOTO_W, type RibbonItem } from '../../lib/company-profile-media';
 import styles from './company-profile.module.css';
 
 /**
@@ -6,15 +6,15 @@ import styles from './company-profile.module.css';
  * loop has no jump; the second copy is hidden from assistive technology. The movement is CSS only (transform), and the
  * pause button lives in MarqueeGroup.
  */
-export function PhotoRibbon({ photos, alts, label, reverse = false, seconds = 70 }: { photos: Photo[]; alts: Record<string, string>; label: string; reverse?: boolean; seconds?: number }) {
+export function PhotoRibbon({ photos, label, reverse = false, seconds = 70 }: { photos: RibbonItem[]; label: string; reverse?: boolean; seconds?: number }) {
   const copy = (hidden: boolean) => (
     <ul aria-hidden={hidden || undefined} className={styles.ribbonList}>
       {photos.map((p) => (
-        <li key={p.id} className={styles.ribbonItem}>
+        <li key={p.key} className={styles.ribbonItem}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={photoSrc(p.id, 'sm')}
-            alt={hidden ? '' : (alts[p.id] ?? '')}
+            src={p.src}
+            alt={hidden ? '' : p.alt}
             width={PHOTO_W.sm}
             height={PHOTO_H.sm}
             loading="lazy"
