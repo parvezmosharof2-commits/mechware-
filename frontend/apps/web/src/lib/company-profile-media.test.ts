@@ -5,6 +5,7 @@ import {
   LINE,
   PHOTOS,
   PROJECT_PHOTO_IDS,
+  RIBBON_PHOTOS,
   SERVICE_PHOTO_IDS,
   flashDelay,
   passTime,
@@ -26,6 +27,20 @@ test('every photo exists in both sizes and has alt text in English and Bangla', 
     assert.ok(en[p.id]?.length > 5, `en alt ${p.id}`);
     assert.ok(bn[p.id]?.length > 5, `bn alt ${p.id}`);
   }
+});
+
+test('the ribbon shows the 30 TOP VIDEO pictures, each once, with its small file and alt text in both languages', () => {
+  const en = JSON.parse(readFileSync(new URL('../messages/en.json', import.meta.url), 'utf8')).CompanyProfile.media.alt;
+  const bn = JSON.parse(readFileSync(new URL('../messages/bn.json', import.meta.url), 'utf8')).CompanyProfile.media.alt;
+  assert.equal(RIBBON_PHOTOS.length, 30);
+  assert.equal(new Set(RIBBON_PHOTOS.map((p) => p.id)).size, 30);
+  for (const p of RIBBON_PHOTOS) {
+    assert.ok(existsSync(new URL(`.${photoSrc(p.id, 'sm')}`, publicDir.href + '/')), `${p.id} sm`);
+    assert.ok(en[p.id]?.length > 5, `en alt ${p.id}`);
+    assert.ok(bn[p.id]?.length > 5, `bn alt ${p.id}`);
+  }
+  const [a, b] = ribbonRows(RIBBON_PHOTOS);
+  assert.deepEqual([a.length, b.length], [15, 15]);
 });
 
 test('photo ids are unique and the unsafe photos are not in the catalogue', () => {

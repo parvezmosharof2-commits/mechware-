@@ -55,6 +55,7 @@ import {
   PHOTO_H,
   PHOTO_W,
   PHOTOS,
+  RIBBON_PHOTOS,
   SERVICE_PHOTO_IDS,
   photoById,
   photoSrc,
@@ -125,7 +126,7 @@ export default async function CompanyProfilePage() {
   const lifecycle = t.raw('lifecycle.items') as Item[];
   const stages = t.raw('roadmap.stages') as Stage[];
   const alts = t.raw('media.alt') as Record<string, string>;
-  const [rowOne, rowTwo] = ribbonRows(PHOTOS);
+  const [rowOne, rowTwo] = ribbonRows(RIBBON_PHOTOS);
   const groups: (PhotoGroup | 'all')[] = ['all', 'scada', 'machines', 'lines', 'hmi'];
   const galleryLabels = {
     filterLabel: t('media.gallery.filterLabel'),

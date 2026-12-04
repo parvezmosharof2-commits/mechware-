@@ -53,6 +53,44 @@ export const PHOTOS: Photo[] = [
   { id: 'hmi_checkweigher_ad4401a', group: 'hmi' }
 ];
 
+/**
+ * The "Real machines, real screens" ribbon (owner, 2026-12-04): stills from the owner's TOP VIDEO folder plus its three photos,
+ * only in sm (480x300). Frames with faces, other teams' screen headers or third-party branding were left out or cropped.
+ * Staff-uploaded photos (console) are shown before these once that feature is live.
+ */
+export const RIBBON_PHOTOS: Photo[] = [
+  { id: 'tv01', group: 'lines' },
+  { id: 'tv04', group: 'machines' },
+  { id: 'tv03', group: 'scada' },
+  { id: 'tv06', group: 'machines' },
+  { id: 'tv11', group: 'machines' },
+  { id: 'tv13', group: 'scada' },
+  { id: 'tv29', group: 'lines' },
+  { id: 'tv08', group: 'machines' },
+  { id: 'tv22', group: 'scada' },
+  { id: 'tv10', group: 'machines' },
+  { id: 'tv20', group: 'machines' },
+  { id: 'tv18', group: 'lines' },
+  { id: 'tv05', group: 'scada' },
+  { id: 'tv28', group: 'hmi' },
+  { id: 'tv21', group: 'lines' },
+  { id: 'tv07', group: 'machines' },
+  { id: 'tv23', group: 'scada' },
+  { id: 'tv17', group: 'machines' },
+  { id: 'tv30', group: 'machines' },
+  { id: 'tv09', group: 'machines' },
+  { id: 'tv24', group: 'machines' },
+  { id: 'tv19', group: 'lines' },
+  { id: 'tv12', group: 'machines' },
+  { id: 'tv15', group: 'machines' },
+  { id: 'tv02', group: 'hmi' },
+  { id: 'tv14', group: 'machines' },
+  { id: 'tv16', group: 'machines' },
+  { id: 'tv27', group: 'machines' },
+  { id: 'tv26', group: 'lines' },
+  { id: 'tv25', group: 'lines' }
+];
+
 /** Photo for each of the 18 projects, in the order of the CompanyProfile.projects.items messages. */
 export const PROJECT_PHOTO_IDS: string[] = [
   '03_scada_naturub_etp', // 01 Web-based ETP SCADA (Naturub)
