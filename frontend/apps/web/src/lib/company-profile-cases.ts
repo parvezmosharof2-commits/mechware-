@@ -69,7 +69,8 @@ export const CASES: CaseMeta[] = [
   { key: 'n19', tech: 'other', year: 2025, photos: ids('n19', 1, 2, 3, 4), video: true },
   { key: 'n20', tech: 'other', year: 2025, photos: ids('n20', 1, 2, 3, 4), video: false },
   { key: 'n21', tech: 'other', year: 2024, photos: ids('n21', 1, 2, 3, 4), video: true },
-  { key: 'n22', tech: 'other', year: 2024, photos: ids('n22', 1, 2, 3, 4), video: false }
+  { key: 'n22', tech: 'other', year: 2024, photos: ids('n22', 1, 2, 3, 4), video: false },
+  { key: 'n23', tech: 'siemens', year: 2025, photos: ids('n23', 1, 2, 3, 4), video: false }
 ];
 
 const CASE_PHOTO = /^[pn]\d\d-\d$/;

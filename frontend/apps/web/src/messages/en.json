@@ -2668,6 +2668,20 @@
             "PLC with its I/O wiring",
             "Packed snacks in the packing hall"
           ]
+        },
+        "n23": {
+          "title": "Two-station winding machine",
+          "summary": "Siemens PLC and touch screen for speed and tension control.",
+          "industry": "Manufacturing",
+          "technology": "Siemens S7-1200 and touch screen",
+          "story": "A machine with two winding stations. Each station has a main drive and a tension drive, with front and back rollers.",
+          "did": "We worked on the Siemens PLC program and the touch screen: machine speed, roller control, tension and the settings for each drive.",
+          "captions": [
+            "Home page with machine speed, rollers and tension",
+            "Settings page for the main and tension drives",
+            "Siemens S7-1200 PLC with its I/O modules",
+            "Control panel with breakers, PLC and relays"
+          ]
         }
       }
     },
