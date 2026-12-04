@@ -66,7 +66,10 @@ export const CASES: CaseMeta[] = [
   { key: 'n16', tech: 'other', year: 2026, photos: ids('n16', 1, 2, 3, 4), video: true },
   { key: 'n17', tech: 'other', year: 2026, photos: ids('n17', 1, 2, 3), video: false },
   { key: 'n18', tech: 'mitsubishi', year: 2024, photos: ids('n18', 1, 2, 3, 4), video: false },
-  { key: 'n19', tech: 'other', year: 2025, photos: ids('n19', 1, 2, 3, 4), video: true }
+  { key: 'n19', tech: 'other', year: 2025, photos: ids('n19', 1, 2, 3, 4), video: true },
+  { key: 'n20', tech: 'other', year: 2025, photos: ids('n20', 1, 2, 3, 4), video: false },
+  { key: 'n21', tech: 'other', year: 2024, photos: ids('n21', 1, 2, 3, 4), video: true },
+  { key: 'n22', tech: 'other', year: 2024, photos: ids('n22', 1, 2, 3, 4), video: false }
 ];
 
 const CASE_PHOTO = /^[pn]\d\d-\d$/;
@@ -120,7 +123,7 @@ const SECTOR_BY_KEY: Record<string, SectorKey> = {
   p01: 'water', p02: 'electronics', p03: 'electronics', p04: 'paper', p05: 'textile', p06: 'steel', p07: 'chemicals', p08: 'electronics',
   p10: 'chemicals', p11: 'textile', p13: 'food', p14: 'food', p15: 'water', p16: 'paper', p17: 'pharma',
   n01: 'water', n02: 'paper', n05: 'food', n06: 'steel', n07: 'paper', n08: 'paper', n11: 'steel', n12: 'steel', n14: 'pharma',
-  n15: 'paper', n16: 'paper', n17: 'textile'
+  n15: 'paper', n16: 'paper', n17: 'textile', n21: 'paper', n22: 'food'
 };
 
 export const sectorOf = (c: CaseMeta): SectorKey | 'other' => SECTOR_BY_KEY[c.key] ?? 'other';

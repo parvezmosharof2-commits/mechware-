@@ -2626,6 +2626,48 @@
             "PLC rack with its network cables",
             "Signal page for each conveyor"
           ]
+        },
+        "n20": {
+          "title": "Powder process plant control",
+          "summary": "PLC panels and a touch screen for dryers, blowers and bagging.",
+          "industry": "Powder processing",
+          "technology": "PLC, MCC and touch screen",
+          "story": "A powder plant where product is dried, conveyed and packed into sacks. A room of motor control panels with mimic diagrams runs the plant.",
+          "did": "We worked on the PLC panels and the touch screen that sets and shows the dryer and blower run times.",
+          "captions": [
+            "Touch screen with dryer and blower run times",
+            "Motor control panels with plant mimic diagrams",
+            "PLC and I/O in a control panel",
+            "Sacks being filled at the bagging station"
+          ]
+        },
+        "n21": {
+          "title": "Film lamination line",
+          "summary": "Control panel and PLC program for a film lamination machine.",
+          "industry": "Flexible packaging",
+          "technology": "PLC and drives",
+          "story": "A line that bonds plastic film layers together and winds the laminated film onto rolls.",
+          "did": "We worked on the control panel, the drives and the PLC program.",
+          "captions": [
+            "Laminated film running onto the rewind roll",
+            "Control panel with drives and relays",
+            "Operator desk with buttons and meters",
+            "PLC program open on a laptop"
+          ]
+        },
+        "n22": {
+          "title": "Dry-food packing plant panels",
+          "summary": "Control panels and a PLC for a dry-food packing plant and its dehumidifier.",
+          "industry": "Food packing",
+          "technology": "PLC and control panels",
+          "story": "A plant that packs dry snacks. A dehumidifier keeps the packing hall dry so the food stays crisp.",
+          "did": "We worked on the control panels and the PLC.",
+          "captions": [
+            "Dehumidifier unit beside the packing hall",
+            "Control panel with motor starters",
+            "PLC with its I/O wiring",
+            "Packed snacks in the packing hall"
+          ]
         }
       }
     },
