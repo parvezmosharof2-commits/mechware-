@@ -7,6 +7,7 @@ import { HeaderAccount } from './HeaderAccount';
 import { HeaderCart } from './HeaderCart';
 import { BrandLockup } from './BrandLockup';
 import { DismissibleDetails } from './DismissibleDetails';
+import { HeaderTone } from './HeaderTone';
 
 export function SearchForm({ locale, placeholder, label, button, id, large }: {
   locale: 'en' | 'bn';
@@ -48,7 +49,8 @@ export async function SiteHeader() {
   const signedIn = (await cookies()).has('mw_session');
 
   return (
-    <header className="sticky top-0 z-30 bg-surface">
+    <header data-site-header className="group/hdr sticky top-0 z-30 bg-surface/95 backdrop-blur">
+      <HeaderTone />
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg">
         {t('skipToContent')}
       </a>

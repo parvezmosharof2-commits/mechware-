@@ -5,7 +5,12 @@ export function BrandLockup({ size = 'md', priority = false }: { size?: 'md' | '
   const lg = size === 'lg';
   // The header shows the name only; the footer keeps the logo and the tagline.
   if (size === 'text') {
-    return <span className="font-bold tracking-[0.08em] text-[#0B2545] text-lg sm:text-xl" style={{ fontFamily: '"Times New Roman", Times, serif' }}>MECHWARE</span>;
+    // In the glass header the name turns white while a dark block is behind it (HeaderTone sets data-tone on the header).
+    return (
+      <span data-brand-mark className="font-bold tracking-[0.08em] text-[#0B2545] text-lg transition-colors duration-200 sm:text-xl group-data-[tone=dark]/hdr:text-white" style={{ fontFamily: '"Times New Roman", Times, serif' }}>
+        MECHWARE
+      </span>
+    );
   }
   return (
     <span className="flex items-center gap-2">

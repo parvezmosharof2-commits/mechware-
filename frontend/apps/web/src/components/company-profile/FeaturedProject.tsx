@@ -133,7 +133,7 @@ export function FeaturedProject({ items, labels }: { items: FeaturedItem[]; labe
         )}
       </div>
 
-      <div className="flex flex-col rounded-2xl bg-[#0b2545] p-5 text-white md:p-7">
+      <div data-surface="dark" className="flex flex-col rounded-2xl bg-[#0b2545] p-5 text-white md:p-7">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1">
             <button type="button" aria-label={labels.prev} onClick={() => go(-1)} className={round}>

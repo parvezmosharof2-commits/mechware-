@@ -274,7 +274,7 @@ export default async function CompanyProfilePage() {
       <RevealOnScroll rootId="main" />
 
       {/* 1. Hero */}
-      <section aria-labelledby="cp-hero" className={styles.hero}>
+      <section aria-labelledby="cp-hero" data-surface="dark" className={styles.hero}>
         <HeroMedia poster={heroMedia.poster} mp4={heroMedia.mp4} webm={heroMedia.webm} narrow={heroMedia.narrow} tags={heroMedia.builtInReel ? REEL_TAGS : undefined} />
         <div aria-hidden className={styles.heroShade} />
         <div aria-hidden className={styles.heroGrid} />
@@ -473,7 +473,7 @@ export default async function CompanyProfilePage() {
       </section>
 
       {/* 5b. Our own SCADA: screen recording of the solar SCADA in a control-room monitor frame */}
-      <section aria-labelledby="cp-live" className={styles.cabSection}>
+      <section aria-labelledby="cp-live" data-surface="dark" className={styles.cabSection}>
         <div className="mx-auto grid max-w-[1700px] items-center gap-10 px-4 py-14 md:py-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] lg:gap-12">
           <div data-reveal className="min-w-0">
             <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#F4B48C]">{t('live.eyebrow')}</p>
@@ -673,7 +673,7 @@ export default async function CompanyProfilePage() {
       </section>
 
       {/* 11. Closing call to action + contact */}
-      <section id="contact" aria-labelledby="cp-contact" className={`${styles.hero} scroll-mt-24`}>
+      <section id="contact" aria-labelledby="cp-contact" data-surface="dark" className={`${styles.hero} scroll-mt-24`}>
         <div aria-hidden className={styles.heroGrid} />
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:py-20 lg:grid-cols-[1.2fr_1fr]">
           <div data-reveal>
