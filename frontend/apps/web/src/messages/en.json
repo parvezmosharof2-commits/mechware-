@@ -2615,20 +2615,6 @@
             "Breakers, PLC and terminal rows"
           ]
         },
-        "n19": {
-          "title": "Roller conveyor line",
-          "summary": "PLC, wireless sensors and a layout screen for a factory conveyor line.",
-          "industry": "Manufacturing",
-          "technology": "PLC, wireless sensors and SCADA",
-          "story": "A long roller conveyor line that moves large cartons between stations in a new factory hall.",
-          "did": "We built the control panels, connected wireless sensors to the PLC and made the screens that show each conveyor and its signals.",
-          "captions": [
-            "Conveyor line with safety fences in the factory hall",
-            "Control panel with wireless sensor receivers",
-            "PLC rack with its network cables",
-            "Signal page for each conveyor"
-          ]
-        },
         "n20": {
           "title": "Powder process plant control",
           "summary": "PLC panels and a touch screen for dryers, blowers and bagging.",
@@ -2657,22 +2643,9 @@
             "PLC program open on a laptop"
           ]
         },
-        "n22": {
-          "title": "Dry-food packing plant panels",
-          "summary": "Control panels and a PLC for a dry-food packing plant and its dehumidifier.",
-          "industry": "Food packing",
-          "technology": "PLC and control panels",
-          "story": "A plant that packs dry snacks. A dehumidifier keeps the packing hall dry so the food stays crisp.",
-          "did": "We worked on the control panels and the PLC.",
-          "captions": [
-            "Dehumidifier unit beside the packing hall",
-            "Control panel with motor starters",
-            "PLC with its I/O wiring",
-            "Packed snacks in the packing hall"
-          ]
-        },
         "n23": {
           "title": "Two-station winding machine",
+          "client": "EXCELTECH",
           "summary": "Siemens PLC and touch screen for speed and tension control.",
           "industry": "Manufacturing",
           "technology": "Siemens S7-1200 and touch screen",

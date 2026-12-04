@@ -110,7 +110,8 @@ export function countByTech(projects: { techKey: ProjectTech }[]): { key: Projec
  * machine work. Left out: quotation-only companies, workshops and individuals, "?" lines, suppliers and machine brands.
  * 2026-12-04, owner said "update as you see fit": also left out the names whose only evidence is one program folder or
  * an abbreviation (RPLM, AMCL, PBL, BPIL, Homa, Dysin, Vista, AK Trade, Rancon, Paradise Washing Plant). Add one back
- * when the owner confirms it. The owner should still check that each company is happy to be named before launch.
+ * when the owner confirms it. 2026-12-04: the owner confirmed these names and that the companies agree to be named, and
+ * confirmed the two-station winding machine (case n23) was done for EXCELTECH, so EXCELTECH is listed too.
  */
 export const COMPANIES: string[] = [
   'PRAN-RFL Group',
@@ -143,5 +144,6 @@ export const COMPANIES: string[] = [
   'Bangladesh Foil Pack',
   'Mainetti Packaging Bangladesh',
   'Kiam Metal',
-  'Ziska Pharma'
+  'Ziska Pharma',
+  'EXCELTECH'
 ];

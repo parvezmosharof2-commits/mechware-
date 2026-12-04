@@ -75,7 +75,7 @@ const INDUSTRY_ICONS: LucideIcon[] = [Factory, Shirt, UtensilsCrossed, Package, 
 const WHY_ICONS: LucideIcon[] = [Target, Workflow, Layers, History, Network, Headset];
 const LIFECYCLE_ICONS: LucideIcon[] = [CalendarCheck, RefreshCw, GraduationCap, Wrench, SlidersHorizontal, FileText];
 const TECH_LABEL: Record<Exclude<ProjectTech, 'other'>, string> = { siemens: 'Siemens', mitsubishi: 'Mitsubishi', delta: 'Delta', yaskawa: 'Yaskawa' };
-type CaseText = { title?: string; summary?: string; industry?: string; technology?: string; story: string; did: string; captions?: string[] };
+type CaseText = { title?: string; summary?: string; client?: string; industry?: string; technology?: string; story: string; did: string; captions?: string[] };
 
 const vars = (i: number) => ({ '--i': i }) as React.CSSProperties;
 
@@ -153,7 +153,7 @@ export default async function CompanyProfilePage() {
       number: formatCount(i + 1, loc).padStart(2, loc === 'bn' ? '০' : '0'),
       title,
       summary: base?.summary ?? txt.summary ?? '',
-      client: base?.client,
+      client: base?.client ?? txt.client,
       industry: base?.industry ?? txt.industry ?? '',
       technology: base?.technology ?? txt.technology ?? '',
       tech: base?.techKey ?? c.tech ?? 'other',
