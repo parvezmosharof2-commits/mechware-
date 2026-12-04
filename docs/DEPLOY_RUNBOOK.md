@@ -230,7 +230,10 @@ What **you** must fill in (each is explained in the file):
 | `BOOTSTRAP_ADMIN_EMAIL`, `_FULL_NAME`, `_PASSWORD`, `_TOTP_SECRET` | your first admin account (step 12) |
 | `INVOICING_MODE` | `Live` (owner decision 2026-12-02): fill the BIN and every fact below first, or the API and Worker refuse to start |
 | `INVOICING_BIN`, `INVOICING_REGISTERED_ADDRESS_EN/_BN`, legal names, responsible person | for Mushak-6.3 invoices (`Live` only) |
-| `BANK_*` | the bank block on invoices (from your `INVOICE.docx`) |
+| `BANK_*` | the bank block on invoices (from your `INVOICE.docx`) **and** the account buyers see when they choose bank transfer at checkout (empty = bank transfer is not offered) |
+| `BANK_TRANSFER_PAY_DAYS` | working days (Sunday–Thursday) a buyer has to pay a bank-transfer order; default 3 |
+| `CONTACT_PHONE`, `CONTACT_EMAIL`, `CONTACT_ADDRESS_EN`, `CONTACT_ADDRESS_BN`, `CONTACT_LINKEDIN` (optional) | shown in the footer and on the company profile page; empty lines are hidden |
+| `CATALOG_IMAGE_HOSTS` (optional) | hosts the catalogue CSV `image_url` pictures may come from, comma-separated (`example.com, *.example.com`); empty = any public https host. Downloads run in the **worker** container, so it must be running |
 | `SIGNATORY_NAME`, `SIGNATORY_DESIGNATION` | who signs the invoice PDF |
 | `BACKUP_RCLONE_REMOTE` | the off-site backup place (step 14) |
 | `GOOGLE_CLIENT_ID` (optional) | "Continue with Google" for buyers; empty = the button is shown disabled. One value serves the shop and the API. How to get it: below |

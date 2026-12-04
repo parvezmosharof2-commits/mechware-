@@ -73,6 +73,15 @@ x-api-env: &api-env
   Invoicing__Bank__BankName: ${BANK_NAME:-}
   Invoicing__Bank__Branch: ${BANK_BRANCH:-}
   Invoicing__Bank__RoutingNumber: ${BANK_ROUTING_NUMBER:-}
+  # The same account is shown to buyers who choose bank transfer at checkout; empty = bank transfer is not offered.
+  Payments__BankTransfer__AccountName: ${BANK_ACCOUNT_NAME:-}
+  Payments__BankTransfer__AccountNumber: ${BANK_ACCOUNT_NUMBER:-}
+  Payments__BankTransfer__BankName: ${BANK_NAME:-}
+  Payments__BankTransfer__Branch: ${BANK_BRANCH:-}
+  Payments__BankTransfer__RoutingNumber: ${BANK_ROUTING_NUMBER:-}
+  Payments__BankTransfer__PayWithinWorkingDays: ${BANK_TRANSFER_PAY_DAYS:-3}
+  # Picture downloads from the catalogue CSV image_url column: allowed hosts, comma-separated (example.com, *.example.com); empty = any public host.
+  CatalogImport__ImageHosts: ${CATALOG_IMAGE_HOSTS:-}
   Invoicing__Signatory__Name: ${SIGNATORY_NAME:-}
   Invoicing__Signatory__Designation: ${SIGNATORY_DESIGNATION:-}
 
