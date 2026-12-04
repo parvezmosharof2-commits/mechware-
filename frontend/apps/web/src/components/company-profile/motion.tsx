@@ -1,6 +1,6 @@
 'use client';
 
-import { type RefObject, useEffect, useRef, useState } from 'react';
+import { type RefObject, createContext, useContext, useEffect, useRef, useState } from 'react';
 import { countAt, formatCount } from '../../lib/company-profile';
 import styles from './company-profile.module.css';
 
@@ -91,6 +91,10 @@ export function RevealOnScroll({ rootId }: { rootId: string }) {
   }, [rootId]);
   return null;
 }
+
+/** The chosen technology and industry, shared with the project cards so they can limit the list. */
+const ProjectFilterContext = createContext({ filter: 'all', sector: 'all' });
+export const useProjectFilterState = () => useContext(ProjectFilterContext);
 
 /** One chip; `count` is already formatted in the page language. The first chip is "all". */
 export type FilterOption = { key: string; label: string; count: string };
@@ -192,7 +196,7 @@ export function ProjectFilter({
           </button>
         )}
       </p>
-      {children}
+      <ProjectFilterContext.Provider value={{ filter, sector }}>{children}</ProjectFilterContext.Provider>
     </div>
   );
 }

@@ -170,7 +170,8 @@ export default async function CompanyProfilePage() {
       prev: t('media.gallery.prev'),
       next: t('media.gallery.next'),
       counter: t.raw('media.gallery.counter') as string
-    }
+    },
+    more: { showAll: t.raw('media.gallery.showAll') as string, showFewer: t('media.gallery.showFewer') }
   };
   const platformItems = [...platforms.map((p) => ({ name: p.name, strong: true })), ...stack.map((name) => ({ name }))];
 
@@ -545,7 +546,7 @@ export default async function CompanyProfilePage() {
         />
         <div className="mt-8">
           <ProjectFilter chips={chips} sectorChips={sectorChips} groupLabel={t('projects.filterLabel')} sectorGroupLabel={t('projects.sectorLabel')} techTitle={t('projects.technology')} sectorTitle={t('projects.industry')} clearLabel={t('projects.clear')} showing={showing}>
-            <CaseCards cases={cases} labels={caseCardLabels} dialog={dialogLabels} />
+            <CaseCards cases={cases} labels={caseCardLabels} dialog={dialogLabels} more={{ showAll: t.raw('projects.showAll') as string, showFewer: t('projects.showFewer') }} locale={loc} scrollToId="projects" />
           </ProjectFilter>
         </div>
       </section>
@@ -592,11 +593,11 @@ export default async function CompanyProfilePage() {
       </section>
 
       {/* 7c. Photo gallery */}
-      <section aria-labelledby="cp-gallery" className="border-t border-surface-border bg-bg-subtle">
+      <section id="gallery" aria-labelledby="cp-gallery" className="scroll-mt-24 border-t border-surface-border bg-bg-subtle">
         <div className="mx-auto max-w-7xl px-4 py-14 md:py-20">
           <SectionHead id="cp-gallery" eyebrow={t('media.gallery.eyebrow')} title={t('media.gallery.title')} intro={t('media.gallery.intro')} />
           <div className="mt-8">
-            <PhotoGallery photos={PHOTOS} alts={alts} labels={galleryLabels} />
+            <PhotoGallery photos={PHOTOS} alts={alts} labels={galleryLabels} locale={loc} scrollToId="gallery" />
           </div>
         </div>
       </section>
