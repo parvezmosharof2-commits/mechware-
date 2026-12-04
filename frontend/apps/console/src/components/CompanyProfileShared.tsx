@@ -2,17 +2,20 @@
 
 import * as React from 'react';
 import {
-  clientErrorText, createCompanyProfileClientsApi, createCompanyProfileProjectsApi, problemCode, problemFieldErrors, problemMessage, problemStatus,
+  clientErrorText, createCompanyProfileClientsApi, createCompanyProfileHeroApi, heroErrorText, createCompanyProfileProjectsApi, problemCode, problemFieldErrors, problemMessage, problemStatus,
   projectErrorText
 } from '@mechware/api-client';
 import { api } from '../lib/api';
 
 export const projectsApi = createCompanyProfileProjectsApi(api);
 export const clientsApi = createCompanyProfileClientsApi(api);
+export const heroApi = createCompanyProfileHeroApi(api);
 
 const parts = (err: unknown) => ({ status: problemStatus(err), code: problemCode(err), message: problemMessage(err, ''), fields: problemFieldErrors(err) });
 export const projectError = (err: unknown) => projectErrorText(parts(err));
 export const clientError = (err: unknown) => clientErrorText(parts(err));
+/** `limitMb` is the size limit of the file being uploaded, for the 413 message. */
+export const heroError = (err: unknown, limitMb?: number) => heroErrorText(parts(err), limitMb);
 export const errorFields = (err: unknown) => problemFieldErrors(err);
 
 export const SECTION = 'space-y-4 rounded-xl border border-surface-border bg-surface p-4';

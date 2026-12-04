@@ -244,3 +244,54 @@ export function sectorCounts(cases: { sector: string }[]): { key: SectorKey; cou
 
 /** Photos of a case for the carousel: the cover first, then the rest. */
 export const featuredPhotos = (c: CaseView): CasePhoto[] => [c.cover, ...c.photos.filter((p) => p.key !== c.cover.key)];
+
+/* ---- Hero (texts, poster, video) managed by staff, with the built-in hero as the fallback ---- */
+
+export type HeroTextKey = 'eyebrow' | 'tagline' | 'lead' | 'ctaProjects' | 'ctaContact';
+export type HeroTexts = Record<HeroTextKey, string>;
+export const HERO_TEXT_KEYS: readonly HeroTextKey[] = ['eyebrow', 'tagline', 'lead', 'ctaProjects', 'ctaContact'];
+
+const HERO_LIMITS: Record<HeroTextKey, number> = { eyebrow: 120, tagline: 120, lead: 400, ctaProjects: 40, ctaContact: 40 };
+const HERO_MEDIA_PATH = /^\/api\/v1\/storefront\/company-profile\/hero\/(poster|video|video-mobile)(\?v=\d{1,10})?$/;
+
+/** Each text for the page language: the API value when it is a non-blank string within the limit, else the built-in text. */
+export function mergeHeroTexts(raw: unknown, loc: Loc, builtIn: HeroTexts): HeroTexts {
+  const rec = isRec(raw) ? raw : {};
+  const out = { ...builtIn };
+  for (const k of HERO_TEXT_KEYS) {
+    const v = str(rec[`${k}${loc === 'bn' ? 'Bn' : 'En'}`]);
+    if (v !== null && v.length <= HERO_LIMITS[k]) out[k] = v;
+  }
+  return out;
+}
+
+export type HeroMediaBuiltIn = { poster: string; mp4: string; webm: string; narrow: { mp4: string; webm: string } };
+export type HeroMediaView = {
+  poster: string;
+  mp4: string;
+  webm?: string;
+  narrow?: { mp4: string; webm?: string };
+  /** true only for the built-in reel: the HUD shot tags are timed to it, never to an uploaded video */
+  builtInReel: boolean;
+};
+
+function heroPath(v: unknown, slot: 'poster' | 'video' | 'video-mobile'): string | null {
+  if (typeof v !== 'string') return null;
+  const m = HERO_MEDIA_PATH.exec(v);
+  return m && m[1] === slot ? v : null;
+}
+
+/**
+ * Hero background. An uploaded video replaces the built-in reel (wide screens, plus the phone video for narrow screens when
+ * there is one; without it the wide video serves both). An uploaded picture alone keeps the built-in video. Uploaded
+ * files are MP4 only, so no webm.
+ */
+export function mergeHeroMedia(raw: unknown, mediaBase: string, builtIn: HeroMediaBuiltIn): HeroMediaView {
+  const rec = isRec(raw) ? raw : {};
+  const posterPath = heroPath(rec.posterUrl, 'poster');
+  const videoPath = heroPath(rec.videoUrl, 'video');
+  const mobilePath = heroPath(rec.videoMobileUrl, 'video-mobile');
+  const poster = posterPath ? absolute(posterPath, mediaBase) : builtIn.poster;
+  if (!videoPath) return { poster, mp4: builtIn.mp4, webm: builtIn.webm, narrow: builtIn.narrow, builtInReel: true };
+  return { poster, mp4: absolute(videoPath, mediaBase), narrow: mobilePath ? { mp4: absolute(mobilePath, mediaBase) } : undefined, builtInReel: false };
+}

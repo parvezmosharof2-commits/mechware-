@@ -260,11 +260,11 @@ export class MechWareApiClient {
   }
 
   /** A multipart upload with progress (`fetch` cannot report one): same Bearer token, errors thrown as problem details. No silent refresh: a 401 is thrown. */
-  public async upload<T>(path: string, form: FormData, onProgress?: (fraction: number) => void): Promise<T> {
+  public async upload<T>(path: string, form: FormData, onProgress?: (fraction: number) => void, method: 'POST' | 'PUT' = 'POST'): Promise<T> {
     const token = this.getAccessToken ? await this.getAccessToken() : null;
     return new Promise<T>((resolve, reject) => {
       const xhr = new XMLHttpRequest();
-      xhr.open('POST', `${this.baseUrl}/${path.replace(/^\//, '')}`);
+      xhr.open(method, `${this.baseUrl}/${path.replace(/^\//, '')}`);
       xhr.withCredentials = true;
       if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
       xhr.upload.onprogress = (e) => { if (e.lengthComputable && e.total > 0) onProgress?.(e.loaded / e.total); };
@@ -514,6 +514,8 @@ export * from "./product-images-model";
 export * from "./product-images";
 export * from "./company-profile-model";
 export * from "./company-profile";
+export * from "./company-profile-hero-model";
+export * from "./company-profile-hero";
 export * from "./product-image-import-model";
 export * from "./product-image-import";
 export * from "./product-attributes-model";

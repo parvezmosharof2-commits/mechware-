@@ -231,6 +231,7 @@ export const CONSOLE_NAV_ITEMS: ConsoleNavItem[] = [
   { id: 'staff-users', label: 'Staff users', requiredPermission: 'users.manage', href: '/staff/users', group: 'Staff' },
   { id: 'staff-role-changes', label: 'Role change requests', requiredPermission: 'users.manage', href: '/staff/role-changes', group: 'Staff' },
   { id: 'staff-roles', label: 'Roles and permissions', requiredPermission: 'users.manage', href: '/staff/roles', group: 'Staff' },
+  { id: 'profile-hero', label: 'Hero', requiredPermission: 'content.manage', href: '/company-profile/hero', group: 'Company profile' },
   { id: 'profile-photos', label: 'Profile photos', requiredPermission: 'content.manage', href: '/company-profile/photos', group: 'Company profile' },
   { id: 'profile-projects', label: 'Projects', requiredPermission: 'content.manage', href: '/company-profile/projects', group: 'Company profile' },
   { id: 'profile-clients', label: 'Clients', requiredPermission: 'content.manage', href: '/company-profile/clients', group: 'Company profile' },

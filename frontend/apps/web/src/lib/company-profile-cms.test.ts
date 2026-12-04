@@ -5,6 +5,8 @@ import {
   casesFromApi,
   featuredFromApi,
   featuredPhotos,
+  mergeHeroMedia,
+  mergeHeroTexts,
   parseApiProjects,
   parseClients,
   pickFeatured,
@@ -191,4 +193,46 @@ test('static fallback covers every built-in case with local media', () => {
   assert.equal(cases.find((c) => c.key === 'n14')!.video, undefined);
   assert.equal(pickFeatured(cases, FEATURED_KEYS).length, FEATURED_KEYS.length);
   assert.equal(cases.at(-1)!.number, String(CASES.length));
+});
+
+const H = '/api/v1/storefront/company-profile/hero';
+const BUILT_IN_TEXT = { eyebrow: 'E', tagline: 'T', lead: 'L', ctaProjects: 'P', ctaContact: 'C' };
+const BUILT_IN_MEDIA = { poster: '/p.webp', mp4: '/v.mp4', webm: '/v.webm', narrow: { mp4: '/m.mp4', webm: '/m.webm' } };
+
+test('hero texts: the API value for the page language, else the built-in text', () => {
+  const raw = { eyebrowEn: ' Top ', eyebrowBn: 'শীর্ষ', taglineEn: '   ', taglineBn: null, leadEn: 'x'.repeat(401), ctaProjectsEn: 'Go' };
+  assert.deepEqual(mergeHeroTexts(raw, 'en', BUILT_IN_TEXT), { eyebrow: 'Top', tagline: 'T', lead: 'L', ctaProjects: 'Go', ctaContact: 'C' });
+  assert.deepEqual(mergeHeroTexts(raw, 'bn', BUILT_IN_TEXT), { eyebrow: 'শীর্ষ', tagline: 'T', lead: 'L', ctaProjects: 'P', ctaContact: 'C' });
+  for (const bad of [null, undefined, 'x', 5, [], {}, { eyebrowEn: 3 }]) assert.deepEqual(mergeHeroTexts(bad, 'en', BUILT_IN_TEXT), BUILT_IN_TEXT);
+});
+
+test('hero media: nothing set keeps the built-in reel with its HUD', () => {
+  for (const raw of [null, {}, { posterUrl: null, videoUrl: null, videoMobileUrl: null }, 'x']) {
+    assert.deepEqual(mergeHeroMedia(raw, 'http://api', BUILT_IN_MEDIA), { ...BUILT_IN_MEDIA, builtInReel: true });
+  }
+});
+
+test('hero media: only a poster keeps the built-in video', () => {
+  const m = mergeHeroMedia({ posterUrl: `${H}/poster?v=2` }, 'http://api/', BUILT_IN_MEDIA);
+  assert.equal(m.poster, `http://api${H}/poster?v=2`);
+  assert.equal(m.mp4, '/v.mp4');
+  assert.equal(m.webm, '/v.webm');
+  assert.equal(m.builtInReel, true);
+});
+
+test('hero media: an uploaded video is MP4 only, no HUD tags, phone video optional', () => {
+  const wide = mergeHeroMedia({ videoUrl: `${H}/video?v=3` }, 'http://api', BUILT_IN_MEDIA);
+  assert.deepEqual(wide, { poster: '/p.webp', mp4: `http://api${H}/video?v=3`, narrow: undefined, builtInReel: false });
+  const both = mergeHeroMedia({ posterUrl: `${H}/poster?v=1`, videoUrl: `${H}/video?v=3`, videoMobileUrl: `${H}/video-mobile?v=4` }, 'http://api', BUILT_IN_MEDIA);
+  assert.equal(both.narrow?.mp4, `http://api${H}/video-mobile?v=4`);
+  assert.equal(both.narrow?.webm, undefined);
+  assert.equal(both.poster, `http://api${H}/poster?v=1`);
+  assert.equal(both.builtInReel, false);
+});
+
+test('hero media: URLs that are not our hero routes are ignored', () => {
+  const m = mergeHeroMedia({ posterUrl: 'https://evil.example/p.jpg', videoUrl: `${H}/poster?v=1`, videoMobileUrl: `${H}/video-mobile?v=x` }, 'http://api', BUILT_IN_MEDIA);
+  assert.deepEqual(m, { ...BUILT_IN_MEDIA, builtInReel: true });
+  // a phone video alone does nothing: it needs the wide video
+  assert.equal(mergeHeroMedia({ videoMobileUrl: `${H}/video-mobile?v=1` }, 'http://api', BUILT_IN_MEDIA).builtInReel, true);
 });

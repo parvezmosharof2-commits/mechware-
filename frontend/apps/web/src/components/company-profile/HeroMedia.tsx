@@ -26,8 +26,8 @@ export function HeroMedia({
 }: {
   poster: string;
   mp4: string;
-  webm: string;
-  narrow?: { mp4: string; webm: string };
+  webm?: string;
+  narrow?: { mp4: string; webm?: string };
   tags?: readonly string[];
 }) {
   const video = useRef<HTMLVideoElement>(null);
@@ -96,9 +96,9 @@ export function HeroMedia({
             tabIndex={-1}
             onPlaying={() => setPlaying(true)}
           >
-            <source src={webm} type="video/webm" media={narrow && WIDE} />
+            {webm && <source src={webm} type="video/webm" media={narrow && WIDE} />}
             <source src={mp4} type="video/mp4" media={narrow && WIDE} />
-            {narrow && <source src={narrow.webm} type="video/webm" media={NARROW} />}
+            {narrow?.webm && <source src={narrow.webm} type="video/webm" media={NARROW} />}
             {narrow && <source src={narrow.mp4} type="video/mp4" media={NARROW} />}
           </video>
         )}

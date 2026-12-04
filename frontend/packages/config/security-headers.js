@@ -37,6 +37,8 @@ function contentSecurityPolicy(options) {
     ["style-src 'self' 'unsafe-inline'", ...gsi('style')].join(' '),
     // The API serves product pictures; over http (dev and local tests) its origin must be named, https: alone does not cover it.
     ["img-src 'self' data: blob: https:", api].join(' '),
+    // The API serves the company profile's videos (and the hero reel); without this, media-src falls back to default-src 'self'.
+    ["media-src 'self' blob:", api].join(' '),
     "font-src 'self' data:",
     ["connect-src 'self'", api, isDev ? 'ws:' : '', ...gsi('')].filter(Boolean).join(' '),
     ['frame-src', ...(googleSignIn ? gsi('') : ["'none'"])].join(' '),

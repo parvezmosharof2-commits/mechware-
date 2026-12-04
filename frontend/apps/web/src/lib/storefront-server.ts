@@ -74,3 +74,15 @@ export const companyProfilePhotos = cache(async (): Promise<unknown[]> => {
     return [];
   }
 });
+
+/** Staff-managed hero of the company profile (raw; merged by company-profile-cms). Any failure gives null: the page keeps its built-in hero. */
+export const companyProfileHero = cache(async (): Promise<unknown> => {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/v1/storefront/company-profile/hero`, { next: { revalidate: 60 } });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { data?: unknown };
+    return body.data ?? null;
+  } catch {
+    return null;
+  }
+});

@@ -53,6 +53,8 @@ import { FEATURED_KEYS, buildTimeline } from '../../../lib/company-profile-cases
 import {
   casesFromApi,
   featuredFromApi,
+  mergeHeroMedia,
+  mergeHeroTexts,
   featuredPhotos,
   parseClients,
   pickFeatured,
@@ -73,7 +75,7 @@ import {
   ribbonRows,
   type PhotoGroup
 } from '../../../lib/company-profile-media';
-import { PUBLIC_API_BASE_URL, companyProfileClients, companyProfilePhotos, companyProfileProjects } from '../../../lib/storefront-server';
+import { PUBLIC_API_BASE_URL, companyProfileClients, companyProfileHero, companyProfilePhotos, companyProfileProjects } from '../../../lib/storefront-server';
 import { jsonLdString } from '../../../lib/json-ld';
 import { absoluteUrl } from '../../../lib/site-url';
 
@@ -127,8 +129,15 @@ function SectionHead({ id, eyebrow, title, intro, center = false }: { id: string
 }
 
 export default async function CompanyProfilePage() {
-  const [t, locale, rawProjects, rawClients] = await Promise.all([getTranslations('CompanyProfile'), getLocale(), companyProfileProjects(), companyProfileClients()]);
+  const [t, locale, rawProjects, rawClients, rawHero] = await Promise.all([getTranslations('CompanyProfile'), getLocale(), companyProfileProjects(), companyProfileClients(), companyProfileHero()]);
   const loc = locale === 'bn' ? 'bn' : 'en';
+  const heroText = mergeHeroTexts(rawHero, loc, { eyebrow: t('hero.eyebrow'), tagline: t('hero.tagline'), lead: t('hero.lead'), ctaProjects: t('hero.ctaProjects'), ctaContact: t('hero.ctaContact') });
+  const heroMedia = mergeHeroMedia(rawHero, PUBLIC_API_BASE_URL, {
+    poster: '/company-profile/video/hero-reel-poster.webp',
+    mp4: '/company-profile/video/hero-reel.mp4',
+    webm: '/company-profile/video/hero-reel.webm',
+    narrow: { mp4: '/company-profile/video/hero-reel-m.mp4', webm: '/company-profile/video/hero-reel-m.webm' }
+  });
   const prefix = loc === 'bn' ? '/bn' : '';
 
   // Staff-managed client names win when the API returns any; otherwise the built-in list.
@@ -246,7 +255,7 @@ export default async function CompanyProfilePage() {
     url: absoluteUrl('/'),
     logo: absoluteUrl('/brand/mechware-logo.svg'),
     foundingDate: '2024',
-    slogan: t('hero.tagline'),
+    slogan: heroText.tagline,
     description: t('metaDescription'),
     areaServed: 'BD',
     address: { '@type': 'PostalAddress', addressLocality: 'Dhaka', addressCountry: 'BD' }
@@ -264,30 +273,24 @@ export default async function CompanyProfilePage() {
 
       {/* 1. Hero */}
       <section aria-labelledby="cp-hero" className={styles.hero}>
-        <HeroMedia
-          poster="/company-profile/video/hero-reel-poster.webp"
-          mp4="/company-profile/video/hero-reel.mp4"
-          webm="/company-profile/video/hero-reel.webm"
-          narrow={{ mp4: '/company-profile/video/hero-reel-m.mp4', webm: '/company-profile/video/hero-reel-m.webm' }}
-          tags={REEL_TAGS}
-        />
+        <HeroMedia poster={heroMedia.poster} mp4={heroMedia.mp4} webm={heroMedia.webm} narrow={heroMedia.narrow} tags={heroMedia.builtInReel ? REEL_TAGS : undefined} />
         <div aria-hidden className={styles.heroShade} />
         <div aria-hidden className={styles.heroGrid} />
         <div aria-hidden className={styles.heroGlow} />
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 md:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,36rem)]">
           <div>
-            <p className={`${styles.enter} text-sm font-semibold uppercase tracking-[0.14em] text-[#9FDDE2]`} style={vars(0)}>{t('hero.eyebrow')}</p>
+            <p className={`${styles.enter} text-sm font-semibold uppercase tracking-[0.14em] text-[#9FDDE2]`} style={vars(0)}>{heroText.eyebrow}</p>
             <h1 id="cp-hero" className={`${styles.enter} mt-4 font-display text-4xl font-extrabold tracking-tight md:text-6xl`} style={vars(1)}>
               MECHWARE
-              <span className="mt-2 block text-2xl font-bold text-[#F4B48C] md:text-4xl">{t('hero.tagline')}</span>
+              <span className="mt-2 block text-2xl font-bold text-[#F4B48C] md:text-4xl">{heroText.tagline}</span>
             </h1>
-            <p className={`${styles.enter} mt-5 max-w-xl text-base leading-relaxed text-white/85 md:text-lg`} style={vars(2)}>{t('hero.lead')}</p>
+            <p className={`${styles.enter} mt-5 max-w-xl text-base leading-relaxed text-white/85 md:text-lg`} style={vars(2)}>{heroText.lead}</p>
             <div className={`${styles.enter} mt-8 flex flex-col gap-3 min-[420px]:flex-row`} style={vars(3)}>
               <a href="#projects" className={btnPrimary}>
-                {t('hero.ctaProjects')}
+                {heroText.ctaProjects}
                 <ArrowRight aria-hidden className="h-4 w-4" />
               </a>
-              <a href="#contact" className={btnGhost}>{t('hero.ctaContact')}</a>
+              <a href="#contact" className={btnGhost}>{heroText.ctaContact}</a>
             </div>
           </div>
           <div className={`${styles.enter} mx-auto w-full max-w-xl lg:mx-0 lg:max-w-none lg:justify-self-end`} style={vars(4)}>

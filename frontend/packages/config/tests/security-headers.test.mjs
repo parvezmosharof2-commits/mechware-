@@ -49,3 +49,8 @@ test('product pictures from the API load: its origin is in img-src even over htt
   assert.ok(dev['img-src'].includes('http://localhost:5000'));
   assert.ok(!dev['img-src'].includes('http:'), 'no blanket http:');
 });
+
+test('company profile videos from the API load: its origin is in media-src', () => {
+  assert.ok(policy({})['media-src'].includes('https://api.mechware.com.bd'));
+  assert.ok(!policy({})['media-src'].includes('https:'));
+});
