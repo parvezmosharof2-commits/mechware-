@@ -41,6 +41,7 @@ import type { CaseView } from '../../../components/company-profile/CaseDialog';
 import { PanelFlow } from '../../../components/company-profile/PanelFlow';
 import { ScadaTile } from '../../../components/company-profile/ScadaTile';
 import { HeroMedia } from '../../../components/company-profile/HeroMedia';
+import { REEL_TAGS } from '../../../lib/hero-reel';
 import { MarqueeGroup } from '../../../components/company-profile/MarqueeGroup';
 import { PhotoGallery } from '../../../components/company-profile/PhotoGallery';
 import { ProductionLine } from '../../../components/company-profile/ProductionLine';
@@ -267,6 +268,7 @@ export default async function CompanyProfilePage() {
           mp4="/company-profile/video/hero-reel.mp4"
           webm="/company-profile/video/hero-reel.webm"
           narrow={{ mp4: '/company-profile/video/hero-reel-m.mp4', webm: '/company-profile/video/hero-reel-m.webm' }}
+          tags={REEL_TAGS}
         />
         <div aria-hidden className={styles.heroShade} />
         <div aria-hidden className={styles.heroGrid} />

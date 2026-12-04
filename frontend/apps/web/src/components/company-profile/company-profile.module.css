@@ -92,10 +92,109 @@
   background: linear-gradient(180deg, rgba(8, 28, 58, 0.86) 0%, rgba(8, 28, 58, 0.7) 60%, rgba(8, 28, 58, 0.9) 100%);
 }
 
+/* Wide screens: dark behind the text column, light on the right half so the reel reads clearly there. */
 @media (min-width: 1024px) {
   .heroShade {
-    background: linear-gradient(90deg, rgba(8, 28, 58, 0.94) 0%, rgba(8, 28, 58, 0.74) 52%, rgba(8, 28, 58, 0.45) 100%);
+    background: linear-gradient(
+      90deg,
+      rgba(8, 28, 58, 0.93) 0%,
+      rgba(8, 28, 58, 0.8) 42%,
+      rgba(8, 28, 58, 0.34) 68%,
+      rgba(8, 28, 58, 0.14) 100%
+    );
   }
+}
+
+/* Reel HUD: tag, counter and progress line, in the hero's bottom padding (below the hero card), tablet width and up. */
+.heroHud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22px;
+  z-index: 1;
+  display: none;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+@media (min-width: 768px) {
+  .heroHud {
+    display: block;
+  }
+}
+
+.heroHud[data-playing] {
+  opacity: 1;
+}
+
+.heroHudInner {
+  display: flex;
+  justify-content: flex-end;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.heroHudTag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  padding: 7px 12px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  background: rgba(6, 18, 40, 0.78);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.heroHudDot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  background: #e2642a;
+}
+
+.heroHudText {
+  animation: hudIn 400ms ease both;
+}
+
+@keyframes hudIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.heroHudCount {
+  color: #f4b48c;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: 0.06em;
+}
+
+.heroHudTrack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.heroHudBar {
+  display: block;
+  height: 100%;
+  background: #e2642a;
+  transform: scaleX(0);
+  transform-origin: left;
 }
 
 /* ---------- Production line (sensor -> PLC -> actuator -> quality -> SCADA) ---------- */
