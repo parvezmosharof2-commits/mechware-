@@ -59,6 +59,11 @@ public sealed class MechwareDbContext : DbContext, IDataProtectionKeyContext
     public DbSet<CatalogImageDownload> CatalogImageDownloads => Set<CatalogImageDownload>();
     /// <summary>The company profile's photo ribbon; the files are in the object store (keys content/company-profile/...).</summary>
     public DbSet<Mechware.Domain.Content.ShowcasePhoto> ShowcasePhotos => Set<Mechware.Domain.Content.ShowcasePhoto>();
+    /// <summary>The company profile's projects, their photos and video (keys content/company-profile/projects/...) and client names.</summary>
+    public DbSet<Mechware.Domain.Content.ProfileProject> ProfileProjects => Set<Mechware.Domain.Content.ProfileProject>();
+    public DbSet<Mechware.Domain.Content.ProfileProjectPhoto> ProfileProjectPhotos => Set<Mechware.Domain.Content.ProfileProjectPhoto>();
+    public DbSet<Mechware.Domain.Content.ProfileProjectVideo> ProfileProjectVideos => Set<Mechware.Domain.Content.ProfileProjectVideo>();
+    public DbSet<Mechware.Domain.Content.ProfileClient> ProfileClients => Set<Mechware.Domain.Content.ProfileClient>();
     public DbSet<ProductDocument> ProductDocuments => Set<ProductDocument>();
     public DbSet<AttributeDefinition> Attributes => Set<AttributeDefinition>();
     public DbSet<AttributeValue> AttributeValues => Set<AttributeValue>();

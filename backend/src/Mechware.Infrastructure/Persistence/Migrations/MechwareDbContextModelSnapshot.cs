@@ -1532,6 +1532,341 @@ namespace Mechware.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Mechware.Domain.Content.ProfileClient", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_published");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("normalized_name");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("ux_profile_clients_normalized_name");
+
+                    b.HasIndex("SortOrder")
+                        .HasDatabaseName("ix_profile_clients_sort_order");
+
+                    b.ToTable("profile_clients", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_profile_clients_name", "length(btrim(name)) > 0");
+
+                            t.HasCheckConstraint("ck_profile_clients_sort_order", "sort_order >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Mechware.Domain.Content.ProfileProject", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ClientBn")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("client_bn");
+
+                    b.Property<string>("ClientEn")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("client_en");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("DidBn")
+                        .HasMaxLength(1500)
+                        .HasColumnType("character varying(1500)")
+                        .HasColumnName("did_bn");
+
+                    b.Property<string>("DidEn")
+                        .IsRequired()
+                        .HasMaxLength(1500)
+                        .HasColumnType("character varying(1500)")
+                        .HasColumnName("did_en");
+
+                    b.Property<int?>("FeaturedOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("featured_order");
+
+                    b.Property<string>("IndustryBn")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("industry_bn");
+
+                    b.Property<string>("IndustryEn")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("industry_en");
+
+                    b.Property<bool>("IsFeatured")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_featured");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_published");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("key");
+
+                    b.Property<bool>("MadeInBd")
+                        .HasColumnType("boolean")
+                        .HasColumnName("made_in_bd");
+
+                    b.Property<string>("Sector")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("sector");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("StoryBn")
+                        .HasMaxLength(1500)
+                        .HasColumnType("character varying(1500)")
+                        .HasColumnName("story_bn");
+
+                    b.Property<string>("StoryEn")
+                        .IsRequired()
+                        .HasMaxLength(1500)
+                        .HasColumnType("character varying(1500)")
+                        .HasColumnName("story_en");
+
+                    b.Property<string>("SummaryBn")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("summary_bn");
+
+                    b.Property<string>("SummaryEn")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("summary_en");
+
+                    b.Property<string>("Tech")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("tech");
+
+                    b.Property<string>("TechnologyBn")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("technology_bn");
+
+                    b.Property<string>("TechnologyEn")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("technology_en");
+
+                    b.Property<string>("TitleBn")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("title_bn");
+
+                    b.Property<string>("TitleEn")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("title_en");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int?>("Year")
+                        .HasColumnType("integer")
+                        .HasColumnName("year");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedBy")
+                        .HasDatabaseName("ix_profile_projects_created_by");
+
+                    b.HasIndex("Key")
+                        .IsUnique()
+                        .HasDatabaseName("ux_profile_projects_key");
+
+                    b.HasIndex("SortOrder")
+                        .HasDatabaseName("ix_profile_projects_sort_order");
+
+                    b.ToTable("profile_projects", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_profile_projects_featured", "(is_featured AND featured_order IS NOT NULL AND featured_order >= 0) OR (NOT is_featured AND featured_order IS NULL)");
+
+                            t.HasCheckConstraint("ck_profile_projects_key", "key ~ '^[a-z0-9-]{2,40}$'");
+
+                            t.HasCheckConstraint("ck_profile_projects_sector", "sector IS NULL OR sector IN ('textile', 'food', 'pharma', 'paper', 'electronics', 'chemicals', 'steel', 'water')");
+
+                            t.HasCheckConstraint("ck_profile_projects_sort_order", "sort_order >= 0");
+
+                            t.HasCheckConstraint("ck_profile_projects_tech", "tech IN ('siemens', 'mitsubishi', 'delta', 'yaskawa', 'omron', 'schneider', 'other')");
+
+                            t.HasCheckConstraint("ck_profile_projects_text", "length(btrim(title_en)) > 0 AND length(btrim(summary_en)) > 0 AND length(btrim(industry_en)) > 0 AND length(btrim(technology_en)) > 0 AND length(btrim(story_en)) > 0 AND length(btrim(did_en)) > 0");
+
+                            t.HasCheckConstraint("ck_profile_projects_year", "year IS NULL OR year BETWEEN 2000 AND 2100");
+                        });
+                });
+
+            modelBuilder.Entity("Mechware.Domain.Content.ProfileProjectPhoto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CaptionBn")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("caption_bn");
+
+                    b.Property<string>("CaptionEn")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("caption_en");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("FullKey")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("full_key");
+
+                    b.Property<int>("Height")
+                        .HasColumnType("integer")
+                        .HasColumnName("height");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("project_id");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("sha256")
+                        .IsFixedLength();
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("ThumbKey")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("thumb_key");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("integer")
+                        .HasColumnName("width");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId", "Sha256")
+                        .IsUnique()
+                        .HasDatabaseName("ux_profile_project_photos_project_sha256");
+
+                    b.ToTable("profile_project_photos", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_profile_project_photos_caption", "length(btrim(caption_en)) > 0");
+
+                            t.HasCheckConstraint("ck_profile_project_photos_file", "width > 0 AND height > 0 AND sha256 ~ '^[0-9a-f]{64}$'");
+
+                            t.HasCheckConstraint("ck_profile_project_photos_keys", "full_key = 'content/company-profile/projects/' || replace(id::text, '-', '') || '.jpg' AND thumb_key = 'content/company-profile/projects/' || replace(id::text, '-', '') || '-thumb.jpg'");
+
+                            t.HasCheckConstraint("ck_profile_project_photos_sort_order", "sort_order >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Mechware.Domain.Content.ProfileProjectVideo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long>("Bytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bytes");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("key");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("project_id");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("sha256")
+                        .IsFixedLength();
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_profile_project_videos_project_id");
+
+                    b.ToTable("profile_project_videos", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_profile_project_videos_file", "bytes > 0 AND bytes <= 12582912 AND sha256 ~ '^[0-9a-f]{64}$'");
+
+                            t.HasCheckConstraint("ck_profile_project_videos_key", "key = 'content/company-profile/projects/' || replace(id::text, '-', '') || '.mp4'");
+                        });
+                });
+
             modelBuilder.Entity("Mechware.Domain.Content.ShowcasePhoto", b =>
                 {
                     b.Property<Guid>("Id")
@@ -6878,6 +7213,32 @@ namespace Mechware.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Mechware.Domain.Content.ProfileProject", b =>
+                {
+                    b.HasOne("Mechware.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("Mechware.Domain.Content.ProfileProjectPhoto", b =>
+                {
+                    b.HasOne("Mechware.Domain.Content.ProfileProject", null)
+                        .WithMany("Photos")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Mechware.Domain.Content.ProfileProjectVideo", b =>
+                {
+                    b.HasOne("Mechware.Domain.Content.ProfileProject", null)
+                        .WithOne("Video")
+                        .HasForeignKey("Mechware.Domain.Content.ProfileProjectVideo", "ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Mechware.Domain.Content.ShowcasePhoto", b =>
                 {
                     b.HasOne("Mechware.Domain.Identity.User", null)
@@ -7713,6 +8074,13 @@ namespace Mechware.Infrastructure.Persistence.Migrations
                     b.Navigation("Media");
 
                     b.Navigation("Variants");
+                });
+
+            modelBuilder.Entity("Mechware.Domain.Content.ProfileProject", b =>
+                {
+                    b.Navigation("Photos");
+
+                    b.Navigation("Video");
                 });
 
             modelBuilder.Entity("Mechware.Domain.Identity.User", b =>
