@@ -113,7 +113,7 @@ export const SECTOR_KEYS: SectorKey[] = ['textile', 'food', 'pharma', 'paper', '
 const SECTOR_BY_KEY: Record<string, SectorKey> = {
   p01: 'water', p02: 'electronics', p03: 'electronics', p04: 'paper', p05: 'textile', p06: 'steel', p07: 'chemicals', p08: 'electronics',
   p10: 'chemicals', p11: 'textile', p13: 'food', p14: 'food', p15: 'water', p16: 'paper', p17: 'pharma',
-  n01: 'water', n02: 'paper', n05: 'food', n06: 'steel', n08: 'paper', n11: 'steel', n12: 'steel'
+  n01: 'water', n02: 'paper', n05: 'food', n06: 'steel', n07: 'paper', n08: 'paper', n11: 'steel', n12: 'steel', n14: 'pharma'
 };
 
 export const sectorOf = (c: CaseMeta): SectorKey | 'other' => SECTOR_BY_KEY[c.key] ?? 'other';

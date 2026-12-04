@@ -108,7 +108,9 @@ export function countByTech(projects: { techKey: ProjectTech }[]): { key: Projec
  * Companies shown on the "Companies we have worked with" grid: names only, no logos (there is no logo permission yet).
  * Source: the owner's COMPANY_LIST.md, main table, only rows with a project in the profile, a PLC/HMI program backup or
  * machine work. Left out: quotation-only companies, workshops and individuals, "?" lines, suppliers and machine brands.
- * OWNER MUST CONFIRM EACH NAME (spelling and that the company agrees to be named) before this goes public.
+ * 2026-12-04, owner said "update as you see fit": also left out the names whose only evidence is one program folder or
+ * an abbreviation (RPLM, AMCL, PBL, BPIL, Homa, Dysin, Vista, AK Trade, Rancon, Paradise Washing Plant). Add one back
+ * when the owner confirms it. The owner should still check that each company is happy to be named before launch.
  */
 export const COMPANIES: string[] = [
   'PRAN-RFL Group',
@@ -132,24 +134,14 @@ export const COMPANIES: string[] = [
   'TK Group',
   'Meghna Group',
   'Abul Khair',
-  'Rancon',
   'Walton',
   'New Zealand Dairy',
   'Total Food',
   'Abed Textile',
-  'Paradise Washing Plant',
   'Modina Group',
   'Mahabub Group',
   'Bangladesh Foil Pack',
   'Mainetti Packaging Bangladesh',
   'Kiam Metal',
-  'Homa',
-  'Dysin',
-  'Vista',
-  'AK Trade',
-  'Ziska Pharma',
-  'RPLM',
-  'AMCL',
-  'PBL',
-  'BPIL'
+  'Ziska Pharma'
 ];
