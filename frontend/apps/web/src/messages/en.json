@@ -2036,7 +2036,19 @@
       "other": "Other",
       "year": "Year",
       "open": "View details: {name}",
-      "video": "Video"
+      "video": "Video",
+      "sectorLabel": "Show projects by industry",
+      "clear": "Show all projects",
+      "sectors": {
+        "textile": "Textile",
+        "food": "Food & beverage",
+        "pharma": "Pharma",
+        "paper": "Paper & printing",
+        "electronics": "Electronics",
+        "chemicals": "Chemicals",
+        "steel": "Steel & metal",
+        "water": "Water & ETP"
+      }
     },
     "why": {
       "eyebrow": "Why MechWare",
@@ -2228,11 +2240,22 @@
       "items": {
         "p01": {
           "story": "A SCADA system for an effluent treatment plant that opens in a web browser, so the plant can be watched from anywhere.",
-          "did": "We built the web-based SCADA and the plant control behind it."
+          "did": "We built the web-based SCADA and the plant control behind it.",
+          "captions": [
+            "SCADA trend screen with the plant readings",
+            "Control panel with an operator touch screen",
+            "Wired control cabinet for the plant"
+          ]
         },
         "p02": {
           "story": "A production plant for washing machines.",
-          "did": "Installation, commissioning and programming."
+          "did": "Installation, commissioning and programming.",
+          "captions": [
+            "Production machine on the washing machine plant floor",
+            "Control cabinet open on the plant floor",
+            "PLC and drives inside the control cabinet",
+            "Conveyor with a safety guard on the line"
+          ]
         },
         "p03": {
           "story": "A machine that cuts refrigerator back-panel sheets to size.",
@@ -2250,7 +2273,13 @@
         },
         "p05": {
           "story": "A carpet ageing machine, built locally.",
-          "did": "We automated the machine from end to end."
+          "did": "We automated the machine from end to end.",
+          "captions": [
+            "Carpet ageing machine frame in the factory hall",
+            "Carpet roll leaving the machine",
+            "Drives and controller in the machine control panel",
+            "Cutter head working on a carpet edge"
+          ]
         },
         "p06": {
           "story": "An ammonia cracker machine used in blade manufacturing.",
@@ -2273,7 +2302,13 @@
         },
         "p09": {
           "story": "A CNC machine that cuts foam along a drawn path.",
-          "did": "The machine was developed here in Bangladesh, with its control and operator screen."
+          "did": "The machine was developed here in Bangladesh, with its control and operator screen.",
+          "captions": [
+            "CNC foam cutting machine in the factory",
+            "Operator screen and laptop at the machine",
+            "Foam piece cut to shape",
+            "Foam sheet cut along a drawn profile"
+          ]
         },
         "p10": {
           "story": "An automatic dosing system that adds chemicals to tanks in measured amounts, run from a touch screen.",
@@ -2290,7 +2325,13 @@
         },
         "p12": {
           "story": "A chiller that was upgraded instead of replaced.",
-          "did": "We moved it to a new PLC and SCADA."
+          "did": "We moved it to a new PLC and SCADA.",
+          "captions": [
+            "Chiller with its new control panel",
+            "Chiller SCADA screen on the operator panel",
+            "Chiller SCADA lit up on the panel display",
+            "Programming the chiller controller on site"
+          ]
         },
         "p13": {
           "story": "A pouch-making machine with a servo-driven film edge guide and a new operator screen.",
@@ -2317,7 +2358,12 @@
         },
         "p17": {
           "story": "A robotic blister packaging machine for medicines.",
-          "did": "Packaging automation."
+          "did": "Packaging automation.",
+          "captions": [
+            "Servo drives in the machine control cabinet",
+            "Servo motor with its encoder",
+            "Servo drive nameplate on the packaging machine"
+          ]
         },
         "p18": {
           "story": "Injection moulding machines and the utilities that serve them.",
@@ -2523,6 +2569,28 @@
       "title": "Where the signals go",
       "intro": "Every wire in a control panel carries a signal: from sensors and buttons to the PLC, and from the PLC to motors, valves and the screen your operators watch.",
       "note": "Illustration only. The numbers on the screen are simulated."
+    },
+    "featured": {
+      "eyebrow": "Featured project",
+      "title": "One project, up close",
+      "intro": "One project at a time. Use the buttons or the left and right arrow keys to switch.",
+      "region": "Featured projects",
+      "prev": "Previous project",
+      "next": "Next project",
+      "counter": "Project {n} of {total}",
+      "playClip": "Play clip",
+      "pauseClip": "Pause clip",
+      "showPhoto": "Show photo {n}",
+      "photos": "Photos of this project",
+      "viewCase": "See it in the project list",
+      "whatWeDid": "What we did",
+      "hint": "Use the left and right arrow keys to change project."
+    },
+    "clients": {
+      "eyebrow": "Trusted by",
+      "titleAfter": "companies across Bangladesh",
+      "intro": "Factories and groups whose machines, panels or plants we have worked on.",
+      "listLabel": "Companies we have worked with"
     }
   }
 }

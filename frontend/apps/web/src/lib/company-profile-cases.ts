@@ -29,23 +29,23 @@ const project = (i: number, extra: string[] = [], opts: { year?: number; video?:
 });
 
 export const CASES: CaseMeta[] = [
-  project(0),
-  project(1),
+  project(0, ['n01-5', 'n01-3', 'n01-1']),
+  project(1, ids('p02', 1, 2, 3, 4)),
   project(2),
   project(3, ids('p04', 1, 2, 3, 4), { year: 2026, video: true }),
-  project(4),
+  project(4, ids('p05', 1, 2, 3, 4)),
   project(5),
   project(6, ids('p07', 1, 2, 3, 4, 5), { year: 2024 }),
   project(7),
-  project(8, [], { year: 2025 }),
+  project(8, ids('p09', 1, 2, 3, 4), { year: 2025 }),
   project(9, ids('p10', 2, 3, 4), { year: 2024 }),
   project(10),
-  project(11),
+  project(11, ids('p12', 1, 2, 3, 4)),
   project(12, ids('p13', 1, 2, 3, 4, 5), { year: 2026, video: true }),
   project(13),
   project(14),
   project(15),
-  project(16),
+  project(16, ids('p17', 1, 2, 3)),
   project(17),
   { key: 'n01', tech: 'other', year: 2026, photos: ids('n01', 1, 2, 3, 4, 5), video: true },
   { key: 'n02', tech: 'other', year: 2023, photos: ['12_line_5d_emboss', ...ids('n02', 1, 2, 3, 4)], video: true },
@@ -105,3 +105,23 @@ export function buildTimeline(cases: CaseMeta[] = CASES): TimelineYear[] {
 
 /** Cases that have a loop video, in order: the dialog preloads nothing, but the section can say how many there are. */
 export const videoCount = (cases: CaseMeta[] = CASES): number => cases.filter((c) => c.video).length;
+
+/** Industry chips on the project grid. Cases in other industries (foam, moulding, building services...) have no chip. */
+export type SectorKey = 'textile' | 'food' | 'pharma' | 'paper' | 'electronics' | 'chemicals' | 'steel' | 'water';
+export const SECTOR_KEYS: SectorKey[] = ['textile', 'food', 'pharma', 'paper', 'electronics', 'chemicals', 'steel', 'water'];
+
+const SECTOR_BY_KEY: Record<string, SectorKey> = {
+  p01: 'water', p02: 'electronics', p03: 'electronics', p04: 'paper', p05: 'textile', p06: 'steel', p07: 'chemicals', p08: 'electronics',
+  p10: 'chemicals', p11: 'textile', p13: 'food', p14: 'food', p15: 'water', p16: 'paper', p17: 'pharma',
+  n01: 'water', n02: 'paper', n05: 'food', n06: 'steel', n08: 'paper', n11: 'steel', n12: 'steel'
+};
+
+export const sectorOf = (c: CaseMeta): SectorKey | 'other' => SECTOR_BY_KEY[c.key] ?? 'other';
+
+/** How many cases each industry chip covers, in chip order; chips with no case are left out. */
+export function countBySector(cases: CaseMeta[] = CASES): { key: SectorKey; count: number }[] {
+  return SECTOR_KEYS.map((key) => ({ key, count: cases.filter((c) => sectorOf(c) === key).length })).filter((s) => s.count > 0);
+}
+
+/** The cases in the "Featured project" section, in order: the ones with the best media. */
+export const FEATURED_KEYS = ['p01', 'p04', 'p05', 'p12', 'p13'];

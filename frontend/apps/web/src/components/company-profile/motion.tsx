@@ -96,31 +96,54 @@ export function RevealOnScroll({ rootId }: { rootId: string }) {
 export type FilterOption = { key: string; label: string; count: string };
 
 /**
- * Technology chips for the project grid. The cards are server-rendered children; the chosen technology is written to a
- * data attribute and CSS hides the other cards, so filtering costs almost no JavaScript.
+ * Technology and industry chips for the project grid. The cards are server-rendered children; the two chosen values are
+ * written to data attributes and CSS hides the cards that do not match both, so filtering costs almost no JavaScript.
+ * `showing` is keyed `<technology>|<industry>` (every combination, precomputed on the server).
  */
 export function ProjectFilter({
   chips,
+  sectorChips,
   groupLabel,
+  sectorGroupLabel,
+  techTitle,
+  sectorTitle,
+  clearLabel,
   showing,
   children
 }: {
   chips: FilterOption[];
+  sectorChips: FilterOption[];
   groupLabel: string;
+  sectorGroupLabel: string;
+  techTitle: string;
+  sectorTitle: string;
+  clearLabel: string;
   showing: Record<string, string>;
   children: React.ReactNode;
 }) {
   const [filter, setFilter] = useState('all');
+  const [sector, setSector] = useState('all');
   const [pass, setPass] = useState<'' | 'a' | 'b'>('');
 
   const root = useRef<HTMLDivElement>(null);
+  const flip = () => setPass((p) => (p === 'a' ? 'b' : 'a'));
   const choose = (key: string) => {
     if (key === filter) return;
     setFilter(key);
-    setPass((p) => (p === 'a' ? 'b' : 'a'));
+    flip();
+  };
+  const chooseSector = (key: string) => {
+    if (key === sector) return;
+    setSector(key);
+    flip();
+  };
+  const clear = () => {
+    setFilter('all');
+    setSector('all');
+    flip();
   };
 
-  // A link to a card (the timeline dots use #case-<key>) must never land on a card the filter hides: show all, then go there.
+  // A link to a card (the timeline dots use #case-<key>) must never land on a card the filters hide: show all, then go there.
   useEffect(() => {
     const reveal = () => {
       const id = decodeURIComponent(window.location.hash.slice(1));
@@ -128,35 +151,47 @@ export function ProjectFilter({
       const target = document.getElementById(id);
       if (!target || !root.current?.contains(target) || target.offsetParent !== null) return;
       setFilter('all');
-      setPass((p) => (p === 'a' ? 'b' : 'a'));
+      setSector('all');
+      flip();
       requestAnimationFrame(() => requestAnimationFrame(() => target.scrollIntoView({ block: 'start' })));
     };
     window.addEventListener('hashchange', reveal);
     return () => window.removeEventListener('hashchange', reveal);
   }, []);
 
+  const chipClass = (active: boolean) =>
+    `inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors duration-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${
+      active ? 'border-primary bg-primary text-primary-fg' : 'border-surface-border bg-surface text-text hover:border-primary'
+    }`;
+  const row = (label: string, title: string, list: FilterOption[], current: string, pick: (k: string) => void) => (
+    <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2">
+      <span aria-hidden className="w-24 text-sm font-semibold text-text-muted">{title}</span>
+      {list.map((c) => {
+        const active = c.key === current;
+        return (
+          <button key={c.key} type="button" aria-pressed={active} onClick={() => pick(c.key)} className={chipClass(active)}>
+            {c.label}
+            <span className={`rounded-full px-2 py-0.5 text-xs ${active ? 'bg-white/20' : 'bg-bg-muted text-text-muted'}`}>{c.count}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
   return (
-    <div ref={root} className={styles.filterRoot} data-filter={filter} data-pass={pass || undefined}>
-      <div role="group" aria-label={groupLabel} className="flex flex-wrap gap-2">
-        {chips.map((c) => {
-          const active = c.key === filter;
-          return (
-            <button
-              key={c.key}
-              type="button"
-              aria-pressed={active}
-              onClick={() => choose(c.key)}
-              className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors duration-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${
-                active ? 'border-primary bg-primary text-primary-fg' : 'border-surface-border bg-surface text-text hover:border-primary'
-              }`}
-            >
-              {c.label}
-              <span className={`rounded-full px-2 py-0.5 text-xs ${active ? 'bg-white/20' : 'bg-bg-muted text-text-muted'}`}>{c.count}</span>
-            </button>
-          );
-        })}
+    <div ref={root} className={styles.filterRoot} data-filter={filter} data-sector-filter={sector} data-pass={pass || undefined}>
+      <div className="grid gap-3">
+        {row(groupLabel, techTitle, chips, filter, choose)}
+        {row(sectorGroupLabel, sectorTitle, sectorChips, sector, chooseSector)}
       </div>
-      <p aria-live="polite" className="mt-3 text-sm text-text-muted">{showing[filter]}</p>
+      <p className="mt-3 flex flex-wrap items-center gap-x-4 text-sm text-text-muted">
+        <span aria-live="polite">{showing[`${filter}|${sector}`]}</span>
+        {(filter !== 'all' || sector !== 'all') && (
+          <button type="button" onClick={clear} className="min-h-11 font-semibold text-primary underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
+            {clearLabel}
+          </button>
+        )}
+      </p>
       {children}
     </div>
   );

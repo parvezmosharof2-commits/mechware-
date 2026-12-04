@@ -17,6 +17,7 @@ export type CaseView = {
   industry: string;
   technology: string;
   tech: string;
+  sector: string;
   madeInBd: boolean;
   year?: string;
   story: string;

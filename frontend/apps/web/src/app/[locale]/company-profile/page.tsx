@@ -35,6 +35,7 @@ import {
   type LucideIcon
 } from 'lucide-react';
 import { CaseCards } from '../../../components/company-profile/CaseCards';
+import { FeaturedProject } from '../../../components/company-profile/FeaturedProject';
 import { CaseTimeline } from '../../../components/company-profile/CaseTimeline';
 import type { CaseView } from '../../../components/company-profile/CaseDialog';
 import { PanelFlow } from '../../../components/company-profile/PanelFlow';
@@ -47,8 +48,8 @@ import { PhotoRibbon, TextRibbon } from '../../../components/company-profile/Rib
 import { CountUp, ProjectFilter, RevealOnScroll } from '../../../components/company-profile/motion';
 import styles from '../../../components/company-profile/company-profile.module.css';
 import { ContactLines } from '../../../components/layout/ContactLines';
-import { contactEnv, contactLines, countByTech, formatCount, type ProjectTech } from '../../../lib/company-profile';
-import { CASES, buildTimeline, captionIndex, coverPhoto, isCasePhoto } from '../../../lib/company-profile-cases';
+import { COMPANIES, contactEnv, contactLines, countByTech, formatCount, type ProjectTech } from '../../../lib/company-profile';
+import { CASES, FEATURED_KEYS, buildTimeline, captionIndex, countBySector, coverPhoto, isCasePhoto, sectorOf } from '../../../lib/company-profile-cases';
 import {
   PHOTO_H,
   PHOTO_W,
@@ -111,7 +112,8 @@ export default async function CompanyProfilePage() {
   const loc = locale === 'bn' ? 'bn' : 'en';
   const prefix = loc === 'bn' ? '/bn' : '';
 
-  const stats = t.raw('numbers.items') as Stat[];
+  // "Clients served" follows the company grid when that list is longer than the PowerPoint figure.
+  const stats = (t.raw('numbers.items') as Stat[]).map((s, i) => (i === 1 && COMPANIES.length > s.value ? { ...s, value: COMPANIES.length, suffix: '' } : s));
   const services = t.raw('about.services') as Item[];
   const steps = t.raw('process.steps') as Item[];
   const platforms = t.raw('tech.platforms') as Platform[];
@@ -155,6 +157,7 @@ export default async function CompanyProfilePage() {
       industry: base?.industry ?? txt.industry ?? '',
       technology: base?.technology ?? txt.technology ?? '',
       tech: base?.techKey ?? c.tech ?? 'other',
+      sector: sectorOf(c),
       madeInBd: base?.madeInBd ?? false,
       year: c.year ? formatCount(c.year, loc).replace(/[,\u060C]/g, '') : undefined,
       story: txt.story,
@@ -172,10 +175,37 @@ export default async function CompanyProfilePage() {
     { key: 'all', label: t('projects.all'), count: formatCount(cases.length, loc) },
     ...techCounts.map((c) => ({ key: c.key, label: techLabel(c.key), count: formatCount(c.count, loc) }))
   ];
-  const showing: Record<string, string> = Object.fromEntries([
-    ['all', t('projects.showing', { count: cases.length })],
-    ...techCounts.map((c) => [c.key, t('projects.showing', { count: c.count })])
-  ]);
+  const sectorChips = [
+    { key: 'all', label: t('projects.all'), count: formatCount(cases.length, loc) },
+    ...countBySector(CASES).map((c) => ({ key: c.key, label: t(`projects.sectors.${c.key}`), count: formatCount(c.count, loc) }))
+  ];
+  // The count text for every technology x industry combination ("all" included).
+  const showing: Record<string, string> = {};
+  for (const tech of chips.map((c) => c.key)) {
+    for (const sector of sectorChips.map((c) => c.key)) {
+      const n = cases.filter((c) => (tech === 'all' || c.tech === tech) && (sector === 'all' || c.sector === sector)).length;
+      showing[`${tech}|${sector}`] = t('projects.showing', { count: n });
+    }
+  }
+  const featuredItems = FEATURED_KEYS.map((k) => cases.find((c) => c.key === k)).filter((c): c is CaseView => c !== undefined);
+  const featuredLabels = {
+    region: t('featured.region'),
+    hint: t('featured.hint'),
+    prev: t('featured.prev'),
+    next: t('featured.next'),
+    counters: featuredItems.map((_, i) => t('featured.counter', { n: formatCount(i + 1, loc), total: formatCount(featuredItems.length, loc) })),
+    playClip: t('featured.playClip'),
+    pauseClip: t('featured.pauseClip'),
+    showPhoto: t.raw('featured.showPhoto') as string,
+    photos: t('featured.photos'),
+    viewCase: t('featured.viewCase'),
+    whatWeDid: t('featured.whatWeDid'),
+    madeInBd: t('projects.madeInBd'),
+    client: t('projects.client'),
+    industry: t('projects.industry'),
+    technology: t('projects.technology'),
+    year: t('projects.year')
+  };
   const caseCardLabels = {
     madeInBd: t('projects.madeInBd'),
     video: t('projects.video'),
@@ -284,6 +314,28 @@ export default async function CompanyProfilePage() {
             <PhotoRibbon photos={rowOne} alts={alts} label={t('media.rowOne')} seconds={80} />
             <PhotoRibbon photos={rowTwo} alts={alts} label={t('media.rowTwo')} reverse seconds={90} />
           </MarqueeGroup>
+        </div>
+      </section>
+
+      {/* 1c. Featured project: one at a time, no auto-advance */}
+      <section aria-labelledby="cp-featured" className="mx-auto max-w-7xl px-4 py-14 md:py-20">
+        <SectionHead id="cp-featured" eyebrow={t('featured.eyebrow')} title={t('featured.title')} intro={t('featured.intro')} />
+        <div data-reveal className="mt-8">
+          <FeaturedProject
+            labels={featuredLabels}
+            items={featuredItems.map((c) => ({
+              key: c.key,
+              title: c.title,
+              did: c.did,
+              client: c.client,
+              industry: c.industry,
+              technology: c.technology,
+              year: c.year,
+              madeInBd: c.madeInBd,
+              hasVideo: c.hasVideo,
+              photos: [c.cover, ...c.photos.filter((p) => p.id !== c.cover.id)]
+            }))}
+          />
         </div>
       </section>
 
@@ -457,14 +509,39 @@ export default async function CompanyProfilePage() {
           intro={t('projects.intro')}
         />
         <div className="mt-8">
-          <ProjectFilter chips={chips} groupLabel={t('projects.filterLabel')} showing={showing}>
+          <ProjectFilter chips={chips} sectorChips={sectorChips} groupLabel={t('projects.filterLabel')} sectorGroupLabel={t('projects.sectorLabel')} techTitle={t('projects.technology')} sectorTitle={t('projects.industry')} clearLabel={t('projects.clear')} showing={showing}>
             <CaseCards cases={cases} labels={caseCardLabels} dialog={dialogLabels} />
           </ProjectFilter>
         </div>
       </section>
 
-      {/* 7a. Timeline */}
-      <section aria-labelledby="cp-timeline" className="border-y border-surface-border bg-bg-subtle">
+      {/* 7a. Companies we have worked with (names only, no logos) */}
+      <section aria-labelledby="cp-clients" className="border-y border-surface-border bg-bg-subtle">
+        <div className="mx-auto max-w-7xl px-4 py-14 md:py-20">
+          <SectionHead
+            id="cp-clients"
+            eyebrow={t('clients.eyebrow')}
+            title={
+              <>
+                <CountUp value={COMPANIES.length} suffix="" locale={loc} />
+                {loc === 'en' ? ' ' : ''}
+                {t('clients.titleAfter')}
+              </>
+            }
+            intro={t('clients.intro')}
+          />
+          <ul aria-label={t('clients.listLabel')} className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+            {COMPANIES.map((name, i) => (
+              <li key={name} data-reveal style={vars(i % 6)} className="flex min-h-16 items-center justify-center rounded-lg border border-surface-border bg-surface px-3 py-3 text-center text-sm font-bold leading-snug text-primary shadow-sm md:text-base">
+                {name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 7b. Timeline */}
+      <section aria-labelledby="cp-timeline">
         <div className="mx-auto max-w-7xl px-4 py-14 md:py-20">
           <SectionHead id="cp-timeline" eyebrow={t('timeline.eyebrow')} title={t('timeline.title')} intro={t('timeline.intro')} />
           <CaseTimeline
@@ -479,7 +556,7 @@ export default async function CompanyProfilePage() {
         </div>
       </section>
 
-      {/* 7b. Photo gallery */}
+      {/* 7c. Photo gallery */}
       <section aria-labelledby="cp-gallery" className="border-t border-surface-border bg-bg-subtle">
         <div className="mx-auto max-w-7xl px-4 py-14 md:py-20">
           <SectionHead id="cp-gallery" eyebrow={t('media.gallery.eyebrow')} title={t('media.gallery.title')} intro={t('media.gallery.intro')} />

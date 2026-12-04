@@ -585,12 +585,38 @@
   70%, 100% { transform: translateX(100%); }
 }
 
+/* ---------- Featured project ---------- */
+.featStage {
+  aspect-ratio: 16 / 10;
+  background: #0e2c55;
+}
+
+.featFade {
+  animation: featIn 320ms ease both;
+}
+
+@keyframes featIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 /* ---------- Project filter ---------- */
 .filterRoot[data-filter='siemens'] [data-tech]:not([data-tech='siemens']),
 .filterRoot[data-filter='mitsubishi'] [data-tech]:not([data-tech='mitsubishi']),
 .filterRoot[data-filter='delta'] [data-tech]:not([data-tech='delta']),
 .filterRoot[data-filter='yaskawa'] [data-tech]:not([data-tech='yaskawa']),
 .filterRoot[data-filter='other'] [data-tech]:not([data-tech='other']) {
+  display: none;
+}
+
+.filterRoot[data-sector-filter='textile'] [data-tech]:not([data-sector='textile']),
+.filterRoot[data-sector-filter='food'] [data-tech]:not([data-sector='food']),
+.filterRoot[data-sector-filter='pharma'] [data-tech]:not([data-sector='pharma']),
+.filterRoot[data-sector-filter='paper'] [data-tech]:not([data-sector='paper']),
+.filterRoot[data-sector-filter='electronics'] [data-tech]:not([data-sector='electronics']),
+.filterRoot[data-sector-filter='chemicals'] [data-tech]:not([data-sector='chemicals']),
+.filterRoot[data-sector-filter='steel'] [data-tech]:not([data-sector='steel']),
+.filterRoot[data-sector-filter='water'] [data-tech]:not([data-sector='water']) {
   display: none;
 }
 
@@ -639,6 +665,7 @@
   .stepNumber,
   .lightbox,
   .lightboxFigure,
+  .featFade,
   .filterRoot[data-pass] [data-tech] {
     animation: none !important;
   }

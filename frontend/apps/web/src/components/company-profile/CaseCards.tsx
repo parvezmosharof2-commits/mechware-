@@ -27,6 +27,7 @@ export function CaseCards({ cases, labels, dialog }: { cases: CaseView[]; labels
             key={c.key}
             id={`case-${c.key}`}
             data-tech={c.tech}
+            data-sector={c.sector}
             className={`${styles.lift} ${styles.caseCard} relative flex scroll-mt-28 flex-col overflow-hidden rounded-xl border border-surface-border bg-surface shadow-sm hover:shadow-md`}
           >
             <div className={styles.cardMedia}>

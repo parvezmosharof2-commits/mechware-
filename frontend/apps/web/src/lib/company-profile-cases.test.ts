@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { CASES, buildTimeline, captionIndex, caseSrc, caseVideoSrc, coverPhoto, isCasePhoto, videoCount } from './company-profile-cases.ts';
+import { readFileSync } from 'node:fs';
+import { CASES, FEATURED_KEYS, SECTOR_KEYS, buildTimeline, captionIndex, caseSrc, caseVideoSrc, countBySector, coverPhoto, isCasePhoto, sectorOf, videoCount } from './company-profile-cases.ts';
+import { COMPANIES } from './company-profile.ts';
 
 test('every case has a unique key and at least one photo; the first 18 are the PowerPoint projects in order', () => {
   assert.equal(new Set(CASES.map((c) => c.key)).size, CASES.length);
@@ -47,5 +49,40 @@ test('every photo and loop named by a case exists in public/', () => {
   for (const c of CASES) {
     for (const id of c.photos) for (const size of ['lg', 'sm'] as const) assert.ok(existsSync(root + caseSrc(id, size)), caseSrc(id, size));
     if (c.video) assert.ok(existsSync(root + caseVideoSrc(c.key)), c.key);
+  }
+});
+
+test('featured projects exist, have photos and are not repeated', () => {
+  assert.equal(FEATURED_KEYS.length, 5);
+  assert.equal(new Set(FEATURED_KEYS).size, FEATURED_KEYS.length);
+  for (const k of FEATURED_KEYS) {
+    const c = CASES.find((x) => x.key === k);
+    assert.ok(c, k);
+    assert.ok(c.photos.length >= 4, `${k} needs a cover and three more photos for the thumbnails`);
+  }
+});
+
+test('industry chips: every chip has cases and the chips plus the unlisted cases add up to all cases', () => {
+  const chips = countBySector();
+  assert.ok(chips.length >= 6);
+  assert.ok(chips.every((c) => c.count > 0 && SECTOR_KEYS.includes(c.key)));
+  const other = CASES.filter((c) => sectorOf(c) === 'other').length;
+  assert.equal(chips.reduce((n, c) => n + c.count, 0) + other, CASES.length);
+  assert.ok(other < CASES.length / 2, 'most cases belong to a chip');
+});
+
+test('company names are unique, non-empty and the list is long enough to be the "Clients served" figure', () => {
+  assert.equal(new Set(COMPANIES).size, COMPANIES.length);
+  assert.ok(COMPANIES.every((n) => n.trim() === n && n.length > 1));
+  assert.ok(COMPANIES.length >= 30);
+});
+
+test('every case photo has a caption in both languages (alt text)', () => {
+  for (const lang of ['en', 'bn']) {
+    const items = JSON.parse(readFileSync(fileURLToPath(new URL(`../messages/${lang}.json`, import.meta.url)), 'utf8')).CompanyProfile.cases.items;
+    for (const c of CASES) {
+      const need = c.photos.filter(isCasePhoto).length;
+      if (need > 0) assert.equal(items[c.key].captions?.length, need, `${lang} ${c.key}`);
+    }
   }
 });
