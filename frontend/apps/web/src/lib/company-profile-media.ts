@@ -113,14 +113,17 @@ export const PROJECT_PHOTO_IDS: string[] = [
   '41_scada_boiler_cooling' // 18 Injection moulding utilities
 ];
 
-/** Photo for each of the 6 service cards, in message order. */
+/**
+ * Photo for each of the 6 service cards, in message order. 2026-12-04 (owner: "use the good projects, not the weakest"): the best
+ * real pictures from the owner's projects / TOP VIDEO instead of messy shots and mock dashboards; cooling keeps the chiller SCADA.
+ */
 export const SERVICE_PHOTO_IDS: string[] = [
-  '27_line_s71200_panel',
-  'hmi_checkweigher_ad4401a',
-  '37_scada_ho_chiller_main',
-  '01_scada_enterprise_oee',
-  '35_mach_checkweigher_line',
-  '06_scada_web_oee_table'
+  'tv29', // automation and control: stainless control panels with a SCADA screen
+  'tv30', // instrumentation: lab instrument (needle penetration tester)
+  '37_scada_ho_chiller_main', // cooling and HVAC: chiller SCADA
+  'tv22', // SCADA and IIoT: plant SCADA with tanks, pumps and readings
+  'tv14', // custom machines: punching press tooling
+  'tv23' // smart manufacturing: solar and energy monitoring dashboard
 ];
 
 const BY_ID = new Map(PHOTOS.map((p) => [p.id, p]));

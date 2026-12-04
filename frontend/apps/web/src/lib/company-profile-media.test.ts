@@ -54,7 +54,8 @@ test('photo ids are unique and the unsafe photos are not in the catalogue', () =
 test('each of the 18 projects and 6 services maps to a catalogue photo', () => {
   assert.equal(PROJECT_PHOTO_IDS.length, 18);
   assert.equal(SERVICE_PHOTO_IDS.length, 6);
-  for (const id of [...PROJECT_PHOTO_IDS, ...SERVICE_PHOTO_IDS]) assert.ok(photoById(id), id);
+  for (const id of PROJECT_PHOTO_IDS) assert.ok(photoById(id), id);
+  for (const id of SERVICE_PHOTO_IDS) assert.ok(photoById(id) ?? RIBBON_PHOTOS.find((p) => p.id === id), id);
   assert.equal(PROJECT_PHOTO_IDS[0], '03_scada_naturub_etp');
   assert.equal(PROJECT_PHOTO_IDS[3], '22_line_jamuna_paper');
   assert.equal(PROJECT_PHOTO_IDS[8], '07_mach_cnc_foam_live');
