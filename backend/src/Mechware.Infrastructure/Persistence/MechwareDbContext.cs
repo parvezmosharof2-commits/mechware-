@@ -64,6 +64,8 @@ public sealed class MechwareDbContext : DbContext, IDataProtectionKeyContext
     public DbSet<Mechware.Domain.Content.ProfileProjectPhoto> ProfileProjectPhotos => Set<Mechware.Domain.Content.ProfileProjectPhoto>();
     public DbSet<Mechware.Domain.Content.ProfileProjectVideo> ProfileProjectVideos => Set<Mechware.Domain.Content.ProfileProjectVideo>();
     public DbSet<Mechware.Domain.Content.ProfileClient> ProfileClients => Set<Mechware.Domain.Content.ProfileClient>();
+    /// <summary>The company profile's hero: one row of texts and media metadata (files under content/company-profile/hero/...).</summary>
+    public DbSet<Mechware.Domain.Content.ProfileHero> ProfileHeroes => Set<Mechware.Domain.Content.ProfileHero>();
     public DbSet<ProductDocument> ProductDocuments => Set<ProductDocument>();
     public DbSet<AttributeDefinition> Attributes => Set<AttributeDefinition>();
     public DbSet<AttributeValue> AttributeValues => Set<AttributeValue>();

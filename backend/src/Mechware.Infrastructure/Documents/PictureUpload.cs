@@ -54,11 +54,15 @@ internal static class PictureUpload
     /// <summary>The server's own JPEG (longest edge <see cref="FullEdge"/>, no metadata) and its listing copy (<see cref="ThumbEdge"/>).</summary>
     public static PreparedImage Reencode(CheckedPicture picture)
     {
-        var full = ImageReencoding.Reencode(picture.Upload, FullEdge, 85, ProductImageRules.MaxSide, MaxPixels,
-            ProductImageRules.SizeProblem(int.MaxValue, int.MaxValue)!, Unreadable);
+        var full = ReencodeOnly(picture, FullEdge);
         var thumb = ImageReencoding.Reencode(full.Jpeg, ThumbEdge, 80, ProductImageRules.MaxSide, MaxPixels, Unreadable, Unreadable);
         return new PreparedImage(picture.Sha256, full.Jpeg, full.Width, full.Height, thumb.Jpeg);
     }
+
+    /// <summary>Only the server's own JPEG (no metadata), longest edge <paramref name="maxEdge"/>; no small copy (the hero poster).</summary>
+    public static ReencodedImage ReencodeOnly(CheckedPicture picture, int maxEdge) =>
+        ImageReencoding.Reencode(picture.Upload, maxEdge, 85, ProductImageRules.MaxSide, MaxPixels,
+            ProductImageRules.SizeProblem(int.MaxValue, int.MaxValue)!, Unreadable);
 
     /// <summary>A signature as it may be logged: no line breaks (log forging).</summary>
     public static string? LoggableSignature(ScanResult scan) => scan.Signature?.Replace("\r", string.Empty).Replace("\n", string.Empty);

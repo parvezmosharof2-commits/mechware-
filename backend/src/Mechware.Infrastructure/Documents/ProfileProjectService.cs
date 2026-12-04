@@ -26,7 +26,11 @@ internal static class VideoUpload
 {
     public const string WrongType = "Only MP4 videos can be used.";
 
-    public static async Task<CheckedVideo> ReadAsync(string? fileName, Stream source, CancellationToken ct)
+    public static Task<CheckedVideo> ReadAsync(string? fileName, Stream source, CancellationToken ct) =>
+        ReadAsync(fileName, source, ProfileProjectRules.MaxVideoBytes, ct);
+
+    /// <summary>The same gate with another size limit (the company profile's hero videos).</summary>
+    public static async Task<CheckedVideo> ReadAsync(string? fileName, Stream source, long maxBytes, CancellationToken ct)
     {
         using var buffer = new MemoryStream();
         byte[] chunk = new byte[81920];
@@ -34,8 +38,8 @@ internal static class VideoUpload
         int read;
         while ((read = await source.ReadAsync(chunk, ct)) > 0)
         {
-            if (buffer.Length + read > ProfileProjectRules.MaxVideoBytes)
-                throw new PayloadTooLargeException("FILE_TOO_LARGE", $"The video is too large. The limit is {ProfileProjectRules.MaxVideoBytes / (1024 * 1024)} MB.");
+            if (buffer.Length + read > maxBytes)
+                throw new PayloadTooLargeException("FILE_TOO_LARGE", $"The video is too large. The limit is {maxBytes / (1024 * 1024)} MB.");
             buffer.Write(chunk, 0, read);
             if (!checkedType && buffer.Length >= ProfileProjectRules.VideoHeadLength)
             {

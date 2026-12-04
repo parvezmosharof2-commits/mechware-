@@ -1583,6 +1583,144 @@ namespace Mechware.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Mechware.Domain.Content.ProfileHero", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CtaContactBn")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("cta_contact_bn");
+
+                    b.Property<string>("CtaContactEn")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("cta_contact_en");
+
+                    b.Property<string>("CtaProjectsBn")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("cta_projects_bn");
+
+                    b.Property<string>("CtaProjectsEn")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("cta_projects_en");
+
+                    b.Property<string>("EyebrowBn")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("eyebrow_bn");
+
+                    b.Property<string>("EyebrowEn")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("eyebrow_en");
+
+                    b.Property<string>("LeadBn")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)")
+                        .HasColumnName("lead_bn");
+
+                    b.Property<string>("LeadEn")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)")
+                        .HasColumnName("lead_en");
+
+                    b.Property<long?>("PosterBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("poster_bytes");
+
+                    b.Property<string>("PosterContentType")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("poster_content_type");
+
+                    b.Property<string>("PosterKey")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("poster_key");
+
+                    b.Property<DateTime?>("PosterUploadedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("poster_uploaded_at");
+
+                    b.Property<string>("TaglineBn")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("tagline_bn");
+
+                    b.Property<string>("TaglineEn")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("tagline_en");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<long?>("VideoBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("video_bytes");
+
+                    b.Property<string>("VideoContentType")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("video_content_type");
+
+                    b.Property<string>("VideoKey")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("video_key");
+
+                    b.Property<long?>("VideoMobileBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("video_mobile_bytes");
+
+                    b.Property<string>("VideoMobileContentType")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("video_mobile_content_type");
+
+                    b.Property<string>("VideoMobileKey")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("video_mobile_key");
+
+                    b.Property<DateTime?>("VideoMobileUploadedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("video_mobile_uploaded_at");
+
+                    b.Property<DateTime?>("VideoUploadedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("video_uploaded_at");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("profile_hero", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_profile_hero_poster", "(poster_key IS NULL AND poster_content_type IS NULL AND poster_bytes IS NULL AND poster_uploaded_at IS NULL) OR (poster_key ~ '^content/company-profile/hero/[0-9a-f]{32}\\.jpg$' AND poster_content_type = 'image/jpeg' AND poster_bytes > 0 AND poster_bytes <= 16777216 AND poster_uploaded_at IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_profile_hero_singleton", "id = '6d1f3c2a-8b4e-4f7a-9c5d-0e2b1a3c4d5e'");
+
+                            t.HasCheckConstraint("ck_profile_hero_version", "version >= 0");
+
+                            t.HasCheckConstraint("ck_profile_hero_video", "(video_key IS NULL AND video_content_type IS NULL AND video_bytes IS NULL AND video_uploaded_at IS NULL) OR (video_key ~ '^content/company-profile/hero/[0-9a-f]{32}-video\\.mp4$' AND video_content_type = 'video/mp4' AND video_bytes > 0 AND video_bytes <= 26214400 AND video_uploaded_at IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_profile_hero_video_mobile", "(video_mobile_key IS NULL AND video_mobile_content_type IS NULL AND video_mobile_bytes IS NULL AND video_mobile_uploaded_at IS NULL) OR (video_mobile_key ~ '^content/company-profile/hero/[0-9a-f]{32}-video-mobile\\.mp4$' AND video_mobile_content_type = 'video/mp4' AND video_mobile_bytes > 0 AND video_mobile_bytes <= 10485760 AND video_mobile_uploaded_at IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("Mechware.Domain.Content.ProfileProject", b =>
                 {
                     b.Property<Guid>("Id")

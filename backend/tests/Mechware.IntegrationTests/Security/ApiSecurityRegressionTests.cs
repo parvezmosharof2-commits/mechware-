@@ -58,6 +58,10 @@ public class ApiSecurityRegressionTests : IClassFixture<ApiSecurityRegressionTes
         "GET api/v1/storefront/company-profile/projects/photos/{photoId:guid}/thumb",
         "GET api/v1/storefront/company-profile/projects/videos/{videoId:guid}",   // a published project's scanned MP4 (video/mp4, nosniff, ranges); otherwise 404
         "GET api/v1/storefront/company-profile/clients",   // published client names only (ProfileClientTests)
+        "GET api/v1/storefront/company-profile/hero",   // the hero's texts (null = built-in) and our media URLs with ?v=; read-only, 60 s cache (ProfileHeroTests)
+        "GET api/v1/storefront/company-profile/hero/poster",   // our re-encoded JPEG (no EXIF); empty slot = 404
+        "GET api/v1/storefront/company-profile/hero/video",   // the scanned wide MP4 (video/mp4, nosniff, ranges); empty slot = 404
+        "GET api/v1/storefront/company-profile/hero/video-mobile",   // the scanned phone MP4 (same); empty slot = 404
         "GET api/v1/storefront/categories",
         "GET api/v1/storefront/brands",   // name, slug and logo of brands with a published product, public like the category tree (StorefrontReadTests)
         "GET api/v1/search",   // published products only (the index holds nothing else), validated input, storefront rate limit (SearchApiTests)

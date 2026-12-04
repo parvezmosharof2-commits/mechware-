@@ -35,6 +35,8 @@ public sealed partial class AuditRedactionTests
         "content.project.photo_added", "content.project.photos_reordered", "content.project.photo_caption_changed", "content.project.photo_deleted",
         "content.project.video_set", "content.project.video_deleted",
         "content.client.created", "content.client.updated", "content.client.deleted", "content.client.reordered",
+        "content.hero.texts_changed", "content.hero.poster_set", "content.hero.poster_deleted", "content.hero.video_set", "content.hero.video_deleted",
+        "content.hero.video_mobile_set", "content.hero.video_mobile_deleted",
         "credit.adjustment_approved", "credit.adjustment_rejected", "credit.adjustment_requested", "credit.aging_exported", "credit.charge_reduced",
         "credit.hold_ended", "credit.hold_overridden", "credit.hold_started", "credit.on_account_applied", "credit.payment_bounced",
         "credit.payment_recorded", "credit.payment_rejected", "credit.payment_verified", "credit.reconciliation_mismatch", "credit.statement_exported",

@@ -135,6 +135,56 @@ internal sealed class ProfileProjectVideoConfiguration : IEntityTypeConfiguratio
     }
 }
 
+/// <summary>
+/// The company profile's hero: one row (a CHECK pins the id). Each media slot is wholly empty or wholly filled, with our key, our
+/// content type and a size within the slot's limit.
+/// </summary>
+internal sealed class ProfileHeroConfiguration : IEntityTypeConfiguration<ProfileHero>
+{
+    public void Configure(EntityTypeBuilder<ProfileHero> b)
+    {
+        b.ToTable("profile_hero", t =>
+        {
+            t.HasCheckConstraint("ck_profile_hero_singleton", $"id = '{ProfileHeroRules.SingletonId}'");
+            t.HasCheckConstraint("ck_profile_hero_version", "version >= 0");
+            t.HasCheckConstraint("ck_profile_hero_poster", Slot("poster", "\\.jpg", ProfileHeroRules.PosterContentType, ProfileHeroRules.MaxPosterBytes));
+            t.HasCheckConstraint("ck_profile_hero_video", Slot("video", "-video\\.mp4", ProfileHeroRules.VideoContentType, ProfileHeroRules.MaxVideoBytes));
+            t.HasCheckConstraint("ck_profile_hero_video_mobile",
+                Slot("video_mobile", "-video-mobile\\.mp4", ProfileHeroRules.VideoContentType, ProfileHeroRules.MaxVideoMobileBytes));
+        });
+        b.MapAudit();
+        b.Property(h => h.EyebrowEn).HasColumnName("eyebrow_en").HasMaxLength(ProfileHeroRules.MaxEyebrow);
+        b.Property(h => h.EyebrowBn).HasColumnName("eyebrow_bn").HasMaxLength(ProfileHeroRules.MaxEyebrow);
+        b.Property(h => h.TaglineEn).HasColumnName("tagline_en").HasMaxLength(ProfileHeroRules.MaxTagline);
+        b.Property(h => h.TaglineBn).HasColumnName("tagline_bn").HasMaxLength(ProfileHeroRules.MaxTagline);
+        b.Property(h => h.LeadEn).HasColumnName("lead_en").HasMaxLength(ProfileHeroRules.MaxLead);
+        b.Property(h => h.LeadBn).HasColumnName("lead_bn").HasMaxLength(ProfileHeroRules.MaxLead);
+        b.Property(h => h.CtaProjectsEn).HasColumnName("cta_projects_en").HasMaxLength(ProfileHeroRules.MaxCta);
+        b.Property(h => h.CtaProjectsBn).HasColumnName("cta_projects_bn").HasMaxLength(ProfileHeroRules.MaxCta);
+        b.Property(h => h.CtaContactEn).HasColumnName("cta_contact_en").HasMaxLength(ProfileHeroRules.MaxCta);
+        b.Property(h => h.CtaContactBn).HasColumnName("cta_contact_bn").HasMaxLength(ProfileHeroRules.MaxCta);
+        b.Property(h => h.PosterKey).HasColumnName("poster_key").HasMaxLength(120);
+        b.Property(h => h.PosterContentType).HasColumnName("poster_content_type").HasMaxLength(40);
+        b.Property(h => h.PosterBytes).HasColumnName("poster_bytes");
+        b.Property(h => h.PosterUploadedAtUtc).HasColumnName("poster_uploaded_at");
+        b.Property(h => h.VideoKey).HasColumnName("video_key").HasMaxLength(120);
+        b.Property(h => h.VideoContentType).HasColumnName("video_content_type").HasMaxLength(40);
+        b.Property(h => h.VideoBytes).HasColumnName("video_bytes");
+        b.Property(h => h.VideoUploadedAtUtc).HasColumnName("video_uploaded_at");
+        b.Property(h => h.VideoMobileKey).HasColumnName("video_mobile_key").HasMaxLength(120);
+        b.Property(h => h.VideoMobileContentType).HasColumnName("video_mobile_content_type").HasMaxLength(40);
+        b.Property(h => h.VideoMobileBytes).HasColumnName("video_mobile_bytes");
+        b.Property(h => h.VideoMobileUploadedAtUtc).HasColumnName("video_mobile_uploaded_at");
+        b.Property(h => h.Version).HasColumnName("version");
+    }
+
+    /// <summary>All four columns empty, or our key, type, a size in range and a time.</summary>
+    private static string Slot(string column, string keySuffix, string contentType, long maxBytes) =>
+        $"({column}_key IS NULL AND {column}_content_type IS NULL AND {column}_bytes IS NULL AND {column}_uploaded_at IS NULL) OR " +
+        $"({column}_key ~ '^content/company-profile/hero/[0-9a-f]{{32}}{keySuffix}$' AND {column}_content_type = '{contentType}' " +
+        $"AND {column}_bytes > 0 AND {column}_bytes <= {maxBytes} AND {column}_uploaded_at IS NOT NULL)";
+}
+
 /// <summary>The company profile's client names; unique ignoring case through the folded name.</summary>
 internal sealed class ProfileClientConfiguration : IEntityTypeConfiguration<ProfileClient>
 {

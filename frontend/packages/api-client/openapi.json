@@ -1430,6 +1430,176 @@
         }
       }
     },
+    "/api/v1/admin/company-profile/hero": {
+      "get": {
+        "tags": [
+          "AdminCompanyProfileHero"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/company-profile/hero/texts": {
+      "put": {
+        "tags": [
+          "AdminCompanyProfileHero"
+        ],
+        "summary": "All ten texts at once; null or blank clears one (the website then shows its built-in text).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileHeroTexts"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileHeroTexts"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileHeroTexts"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/company-profile/hero/poster": {
+      "put": {
+        "tags": [
+          "AdminCompanyProfileHero"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "File": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              },
+              "encoding": {
+                "File": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "AdminCompanyProfileHero"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/company-profile/hero/video": {
+      "put": {
+        "tags": [
+          "AdminCompanyProfileHero"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "File": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              },
+              "encoding": {
+                "File": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "AdminCompanyProfileHero"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/company-profile/hero/video-mobile": {
+      "put": {
+        "tags": [
+          "AdminCompanyProfileHero"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "File": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              },
+              "encoding": {
+                "File": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "AdminCompanyProfileHero"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/admin/company-profile/photos": {
       "get": {
         "tags": [
@@ -8988,6 +9158,84 @@
         }
       }
     },
+    "/api/v1/storefront/company-profile/hero": {
+      "get": {
+        "tags": [
+          "CompanyProfileHero"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/storefront/company-profile/hero/poster": {
+      "get": {
+        "tags": [
+          "CompanyProfileHero"
+        ],
+        "parameters": [
+          {
+            "name": "v",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/storefront/company-profile/hero/video": {
+      "get": {
+        "tags": [
+          "CompanyProfileHero"
+        ],
+        "parameters": [
+          {
+            "name": "v",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/storefront/company-profile/hero/video-mobile": {
+      "get": {
+        "tags": [
+          "CompanyProfileHero"
+        ],
+        "parameters": [
+          {
+            "name": "v",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/storefront/company-profile/photos": {
       "get": {
         "tags": [
@@ -12321,6 +12569,52 @@
         },
         "additionalProperties": false
       },
+      "ProfileHeroTexts": {
+        "type": "object",
+        "properties": {
+          "eyebrowEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "eyebrowBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "taglineEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "taglineBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "leadEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "leadBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "ctaProjectsEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "ctaProjectsBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "ctaContactEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "ctaContactBn": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "ProfileProjectFields": {
         "type": "object",
         "properties": {
@@ -14014,6 +14308,9 @@
       "name": "AdminCompanyProfileClients"
     },
     {
+      "name": "AdminCompanyProfileHero"
+    },
+    {
       "name": "AdminCompanyProfilePhotos"
     },
     {
@@ -14126,6 +14423,9 @@
     },
     {
       "name": "CompanyProfileClients"
+    },
+    {
+      "name": "CompanyProfileHero"
     },
     {
       "name": "CompanyProfilePhotos"

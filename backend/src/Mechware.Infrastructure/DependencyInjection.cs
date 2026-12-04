@@ -162,6 +162,8 @@ public static class DependencyInjection
         // Its projects (photos through the same gate, an MP4 loop; keys content/company-profile/projects/...) and client names.
         services.TryAddScoped<Mechware.Application.Content.IProfileProjectService, ProfileProjectService>();
         services.TryAddScoped<Mechware.Application.Content.IProfileClientService, ProfileClientService>();
+        // Its hero: texts, a poster (the same picture gate) and two MP4 videos (keys content/company-profile/hero/...).
+        services.TryAddScoped<Mechware.Application.Content.IProfileHeroService, ProfileHeroService>();
         // F2.2 return photos use the same store and scanner (keys uploads/rma/...).
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddScoped<Mechware.Application.Orders.IReturnPhotoService, Orders.ReturnPhotoService>();
