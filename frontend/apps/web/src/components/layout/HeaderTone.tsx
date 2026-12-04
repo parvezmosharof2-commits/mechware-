@@ -20,7 +20,8 @@ export function HeaderTone() {
       under.clear();
       header.removeAttribute('data-tone');
       const r = mark.getBoundingClientRect();
-      const y = Math.round(r.top + r.height / 2);
+      // The phone header can be slid away (HeaderAutoHide), so take the height inside the header, not on screen.
+      const y = Math.round(r.top - header.getBoundingClientRect().top + r.height / 2);
       const x = Math.round(r.left + r.width / 2);
       const margin = `${-y}px ${-(window.innerWidth - x - 1)}px ${-(window.innerHeight - y - 1)}px ${-x}px`;
       io = new IntersectionObserver(

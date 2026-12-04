@@ -8,6 +8,7 @@ import { HeaderCart } from './HeaderCart';
 import { BrandLockup } from './BrandLockup';
 import { DismissibleDetails } from './DismissibleDetails';
 import { HeaderTone } from './HeaderTone';
+import { HeaderAutoHide } from './HeaderAutoHide';
 
 export function SearchForm({ locale, placeholder, label, button, id, large }: {
   locale: 'en' | 'bn';
@@ -49,12 +50,16 @@ export async function SiteHeader() {
   const signedIn = (await cookies()).has('mw_session');
 
   return (
-    <header data-site-header className="group/hdr sticky top-0 z-30 bg-surface/95 backdrop-blur">
+    <header
+      data-site-header
+      className="group/hdr sticky top-0 z-30 bg-surface/95 backdrop-blur transition-transform duration-300 ease-out motion-reduce:transition-none max-md:data-[hidden]:-translate-y-full"
+    >
       <HeaderTone />
+      <HeaderAutoHide />
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg">
         {t('skipToContent')}
       </a>
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-1.5">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-1 md:gap-y-2 md:py-1.5">
         <Link prefetch={false} href={prefix || '/'} className="order-1 shrink-0">
           <BrandLockup size="text" />
         </Link>
@@ -65,7 +70,7 @@ export async function SiteHeader() {
 
         <div className="order-4 flex w-full items-center gap-2 md:order-3 md:w-auto">
           <DismissibleDetails className="group relative">
-            <summary className="flex h-10 cursor-pointer list-none items-center gap-1 rounded-md border border-surface-border bg-bg-subtle px-3 text-sm font-semibold text-text hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
+            <summary className="flex h-9 md:h-10 cursor-pointer list-none items-center gap-1 rounded-md border border-surface-border bg-bg-subtle px-3 text-sm font-semibold text-text hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
               {t('categories')}
               <span aria-hidden className="text-xs text-text-muted transition-transform group-open:rotate-180">▾</span>
             </summary>
@@ -82,7 +87,7 @@ export async function SiteHeader() {
               </ul>
             </nav>
           </DismissibleDetails>
-          <Link prefetch={false} href={`${prefix}/quick-order`} className="flex h-10 items-center rounded-md border border-surface-border bg-bg-subtle px-3 text-sm font-semibold text-text hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <Link prefetch={false} href={`${prefix}/quick-order`} className="flex h-9 md:h-10 items-center rounded-md border border-surface-border bg-bg-subtle px-3 text-sm font-semibold text-text hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
             {t('quickOrder')}
           </Link>
           <div className="ml-auto md:ml-0">
