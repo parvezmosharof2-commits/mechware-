@@ -43,7 +43,7 @@ export function HeaderAccountMenu({
       <button
         type="button"
         onClick={onOpenSignInModal}
-        className="rounded-md bg-brand-primary px-4 py-2 text-xs font-semibold text-fg-on-accent transition-colors hover:bg-brand-primary-hover"
+        className="shrink-0 whitespace-nowrap rounded-md bg-brand-primary px-2 py-2 min-[350px]:px-2.5 text-xs font-semibold text-fg-on-accent transition-colors hover:bg-brand-primary-hover min-[380px]:px-3 sm:px-4"
       >
         {locale === 'bn' ? 'সাইন ইন' : 'Sign in'}
       </button>

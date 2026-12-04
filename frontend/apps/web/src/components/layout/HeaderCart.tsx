@@ -58,7 +58,7 @@ export function HeaderCart({ locale }: { locale: 'en' | 'bn' }) {
       prefetch={false}
       href={locale === 'bn' ? '/bn/cart' : '/cart'}
       aria-label={count > 0 ? t('cartItems', { count }) : t('cart')}
-      className="relative flex h-10 w-10 items-center justify-center rounded-md border border-surface-border bg-bg-subtle text-text hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-surface-border bg-bg-subtle text-text hover:bg-surface min-[380px]:h-10 min-[380px]:w-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
       <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="9" cy="20" r="1.5" />

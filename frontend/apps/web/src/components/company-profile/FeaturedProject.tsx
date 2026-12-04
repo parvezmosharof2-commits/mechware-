@@ -181,7 +181,7 @@ export function FeaturedProject({ items, labels }: { items: FeaturedItem[]; labe
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           {item.photos.length > 1 && (
-            <ul aria-label={labels.photos} className="flex gap-2">
+            <ul aria-label={labels.photos} className="flex flex-wrap gap-2">
               {item.photos.slice(0, 4).map((p, i) => (
                 <li key={p.key}>
                   <button

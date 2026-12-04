@@ -1042,7 +1042,9 @@
     "contactPlaceholder": "যোগাযোগের তথ্য শীঘ্রই দেওয়া হবে।",
     "copyright": "© {year} MECHWARE। সর্বস্বত্ব সংরক্ষিত।",
     "searchLabelHeader": "MECHWARE-এ খুঁজুন",
-    "quickOrder": "দ্রুত অর্ডার"
+    "quickOrder": "দ্রুত অর্ডার",
+    "openSearch": "খুঁজুন",
+    "menu": "মেনু"
   },
   "Legal": {
     "draftNotice": "খসড়া — এই লেখাটি আইনি পর্যালোচনার অপেক্ষায় আছে এবং এখনো কার্যকর নয়।",

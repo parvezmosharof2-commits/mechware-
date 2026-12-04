@@ -7,7 +7,7 @@ export function BrandLockup({ size = 'md', priority = false }: { size?: 'md' | '
   if (size === 'text') {
     // In the glass header the name turns white while a dark block is behind it (HeaderTone sets data-tone on the header).
     return (
-      <span data-brand-mark className="font-bold tracking-[0.08em] text-[#0B2545] text-lg transition-colors duration-200 sm:text-xl group-data-[tone=dark]/hdr:text-white" style={{ fontFamily: '"Times New Roman", Times, serif' }}>
+      <span data-brand-mark className="whitespace-nowrap font-bold tracking-[0.04em] text-[#0B2545] text-[15px] min-[350px]:text-base min-[380px]:text-lg min-[380px]:tracking-[0.08em] transition-colors duration-200 sm:text-xl group-data-[tone=dark]/hdr:text-white" style={{ fontFamily: '"Times New Roman", Times, serif' }}>
         MECHWARE
       </span>
     );
