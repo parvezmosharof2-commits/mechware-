@@ -7,8 +7,23 @@ import styles from './company-profile.module.css';
  * Hero background: the poster image is always there (and is what the browser paints first, so it is the largest
  * contentful element, not the video). The muted clip fades in over it only when the visitor has not asked for reduced
  * motion or Save-Data, it is paused while the hero is off screen, and it never loads more than its metadata until then.
+ * Phones only ever see the centre strip of the clip (cover in a tall box), so `narrow` sources carry just that strip at
+ * about 40% of the bytes. Wide sources come first: a browser that ignores `media` on <source> keeps the full clip.
  */
-export function HeroMedia({ poster, mp4, webm }: { poster: string; mp4: string; webm: string }) {
+const WIDE = '(min-width: 641px)';
+const NARROW = '(max-width: 640px)';
+
+export function HeroMedia({
+  poster,
+  mp4,
+  webm,
+  narrow,
+}: {
+  poster: string;
+  mp4: string;
+  webm: string;
+  narrow?: { mp4: string; webm: string };
+}) {
   const video = useRef<HTMLVideoElement>(null);
   const [allowed, setAllowed] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -47,8 +62,10 @@ export function HeroMedia({ poster, mp4, webm }: { poster: string; mp4: string; 
           tabIndex={-1}
           onPlaying={() => setPlaying(true)}
         >
-          <source src={webm} type="video/webm" />
-          <source src={mp4} type="video/mp4" />
+          <source src={webm} type="video/webm" media={narrow && WIDE} />
+          <source src={mp4} type="video/mp4" media={narrow && WIDE} />
+          {narrow && <source src={narrow.webm} type="video/webm" media={NARROW} />}
+          {narrow && <source src={narrow.mp4} type="video/mp4" media={NARROW} />}
         </video>
       )}
     </div>
