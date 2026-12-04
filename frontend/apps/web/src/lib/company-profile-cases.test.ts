@@ -53,7 +53,7 @@ test('every photo and loop named by a case exists in public/', () => {
 });
 
 test('featured projects exist, have photos and are not repeated', () => {
-  assert.equal(FEATURED_KEYS.length, 5);
+  assert.equal(FEATURED_KEYS.length, 7);
   assert.equal(new Set(FEATURED_KEYS).size, FEATURED_KEYS.length);
   for (const k of FEATURED_KEYS) {
     const c = CASES.find((x) => x.key === k);

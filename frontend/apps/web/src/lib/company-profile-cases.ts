@@ -133,5 +133,9 @@ export function countBySector(cases: CaseMeta[] = CASES): { key: SectorKey; coun
   return SECTOR_KEYS.map((key) => ({ key, count: cases.filter((c) => sectorOf(c) === key).length })).filter((s) => s.count > 0);
 }
 
-/** The cases in the "Featured project" section, in order: the ones with the best media. */
-export const FEATURED_KEYS = ['p01', 'p04', 'p05', 'p12', 'p13'];
+/**
+ * The cases in the "Featured project" section, in order: the ones with the best media. 2026-12-04 (owner: "add the TOP VIDEO
+ * projects here"): p01 (ETP SCADA), n23 (EXCELTECH winding machine) and n21 (film lamination) are the projects whose footage is
+ * in the TOP VIDEO folder; the other TOP VIDEO clips have no project name yet.
+ */
+export const FEATURED_KEYS = ['p01', 'n23', 'n21', 'p04', 'p05', 'p12', 'p13'];
