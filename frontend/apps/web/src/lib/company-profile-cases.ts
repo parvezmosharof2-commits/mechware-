@@ -100,8 +100,8 @@ export type TimelineYear = { year: number; keys: string[]; /** 0..100, position 
  * The timeline: one entry per year from the earliest dated case to the latest (empty years too, so spacing is honest).
  * Cases without a year are left out.
  */
-export function buildTimeline(cases: CaseMeta[] = CASES): TimelineYear[] {
-  const dated = cases.filter((c): c is CaseMeta & { year: number } => typeof c.year === 'number');
+export function buildTimeline(cases: { key: string; year?: number }[] = CASES): TimelineYear[] {
+  const dated = cases.filter((c): c is { key: string; year: number } => typeof c.year === 'number');
   if (dated.length === 0) return [];
   const min = Math.min(...dated.map((c) => c.year));
   const max = Math.max(...dated.map((c) => c.year));

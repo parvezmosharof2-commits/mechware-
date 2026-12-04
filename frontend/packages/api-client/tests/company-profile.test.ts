@@ -55,3 +55,57 @@ test('admin and public calls use the right routes and unwrap data', async () => 
   assert.deepEqual(await createPublicCompanyProfileApi(client).photos(), []);
   assert.equal(calls.at(-1)!.path, '/api/v1/storefront/company-profile/photos');
 });
+
+test('project form: required English, limits, key, year', async () => {
+  const { projectToForm, validateProject, validateProjectVideo, validateClientName, projectErrorText, clientErrorText } = await import('../src/company-profile-model.ts');
+  const form = projectToForm(null);
+  const bad = validateProject(form, true);
+  assert.equal(bad.input, null);
+  assert.ok(bad.errors.key && bad.errors.titleEn && bad.errors.storyEn && !bad.errors.clientEn);
+  for (const k of ['titleEn', 'summaryEn', 'industryEn', 'technologyEn', 'storyEn', 'didEn'] as const) form.texts[k] = 'x';
+  form.key = 'pharma-line'; form.year = '2024'; form.texts.clientEn = '  ';
+  const ok = validateProject(form, true);
+  assert.equal(ok.input?.clientEn, null);
+  assert.equal(ok.input?.year, 2024);
+  assert.equal(ok.input?.sector, null);
+  form.year = '1999'; form.texts.titleBn = 'y'.repeat(121);
+  const e = validateProject(form, false).errors;
+  assert.ok(e.year && e.titleBn && !e.key);
+  assert.equal(validateProjectVideo('a.mov', 5), 'Choose an MP4 video.');
+  assert.match(validateProjectVideo('a.mp4', 13 * MB)!, /12 MB/);
+  assert.equal(validateProjectVideo('a.MP4', 5 * MB), null);
+  assert.match(validateClientName(' acme ', ['ACME'])!, /already/);
+  assert.equal(validateClientName('x'.repeat(101))?.includes('100'), true);
+  assert.match(projectErrorText(err({ status: 409, code: 'PROJECT_KEY_EXISTS' })), /key/);
+  assert.match(clientErrorText(err({ status: 409, code: 'CLIENT_EXISTS' })), /already/);
+});
+
+test('projects and clients calls use the right routes', async () => {
+  const { createCompanyProfileProjectsApi, createCompanyProfileClientsApi } = await import('../src/company-profile.ts');
+  const calls: { path: string; init?: RequestInit }[] = [];
+  const client = {
+    fetch: async (path: string, init?: RequestInit) => { calls.push({ path, init }); return { data: [] }; },
+    upload: async (path: string, form: FormData) => { calls.push({ path, init: { body: form } }); return { data: {} }; },
+    fetchBytes: async (path: string) => { calls.push({ path }); return new ArrayBuffer(0); }
+  } as never;
+  const p = createCompanyProfileProjectsApi(client);
+  await p.setFeatured(['a']); await p.reorderPhotos('p', ['x']); await p.setCaption('p', 'x', ' E ', ' ');
+  await p.setVideo('p', new File(['x'], 'a.mp4')); await p.removeVideo('p'); await p.videoBytes('p'); await p.photoBytes('p', 'x');
+  await p.uploadPhoto('p', new File(['x'], 'a.png'), ' C ', '');
+  const c = createCompanyProfileClientsApi(client);
+  await c.create(' Acme ', true); await c.reorder(['a']);
+  assert.deepEqual(calls.map((x) => `${x.init?.method ?? ''} ${x.path}`.trim()), [
+    'PUT /api/v1/admin/company-profile/projects/featured',
+    'PUT /api/v1/admin/company-profile/projects/p/photos/order',
+    'PUT /api/v1/admin/company-profile/projects/p/photos/x/caption',
+    'PUT /api/v1/admin/company-profile/projects/p/video',
+    'DELETE /api/v1/admin/company-profile/projects/p/video',
+    '/api/v1/admin/company-profile/projects/p/video/file',
+    '/api/v1/admin/company-profile/projects/p/photos/x/file?thumb=true',
+    '/api/v1/admin/company-profile/projects/p/photos',
+    'POST /api/v1/admin/company-profile/clients',
+    'PUT /api/v1/admin/company-profile/clients/order'
+  ]);
+  assert.equal(calls[2]!.init!.body, JSON.stringify({ captionEn: 'E', captionBn: null }));
+  assert.equal(calls[8]!.init!.body, JSON.stringify({ name: 'Acme', isPublished: true }));
+});

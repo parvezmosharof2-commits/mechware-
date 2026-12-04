@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { BadgeCheck, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
-import { caseSrc, caseVideoSrc } from '../../lib/company-profile-cases';
 import type { CasePhoto } from './CaseDialog';
 import styles from './company-profile.module.css';
 
@@ -15,7 +14,7 @@ export type FeaturedItem = {
   technology: string;
   year?: string;
   madeInBd: boolean;
-  hasVideo: boolean;
+  video?: string;
   photos: CasePhoto[];
 };
 
@@ -57,7 +56,7 @@ export function FeaturedProject({ items, labels }: { items: FeaturedItem[]; labe
 
   const item = items[index]!;
   const photo = item.photos[shot] ?? item.photos[0]!;
-  const showVideo = motion && item.hasVideo && shot === 0;
+  const showVideo = motion && item.video !== undefined && shot === 0;
   const playing = showVideo && wantPlay && visible;
 
   useEffect(() => setMotion(canMove()), []);
@@ -100,8 +99,8 @@ export function FeaturedProject({ items, labels }: { items: FeaturedItem[]; labe
           <video
             key={item.key}
             ref={video}
-            src={caseVideoSrc(item.key)}
-            poster={caseSrc(item.photos[0]!.id, 'lg')}
+            src={item.video}
+            poster={item.photos[0]!.lg}
             aria-label={item.title}
             muted
             loop
@@ -112,8 +111,8 @@ export function FeaturedProject({ items, labels }: { items: FeaturedItem[]; labe
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            key={`${item.key}-${photo.id}`}
-            src={caseSrc(photo.id, 'lg')}
+            key={`${item.key}-${photo.key}`}
+            src={photo.lg}
             alt={photo.alt}
             width={1200}
             height={750}
@@ -184,7 +183,7 @@ export function FeaturedProject({ items, labels }: { items: FeaturedItem[]; labe
           {item.photos.length > 1 && (
             <ul aria-label={labels.photos} className="flex gap-2">
               {item.photos.slice(0, 4).map((p, i) => (
-                <li key={p.id}>
+                <li key={p.key}>
                   <button
                     type="button"
                     aria-label={labels.showPhoto.replace('{n}', String(i + 1))}
@@ -193,7 +192,7 @@ export function FeaturedProject({ items, labels }: { items: FeaturedItem[]; labe
                     className={`block h-12 w-[4.5rem] overflow-hidden rounded-md border-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${shot === i ? 'border-[#F4B48C]' : 'border-transparent opacity-75 hover:opacity-100'}`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={caseSrc(p.id, 'sm')} alt="" width={640} height={400} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                    <img src={p.sm} alt="" width={640} height={400} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                   </button>
                 </li>
               ))}

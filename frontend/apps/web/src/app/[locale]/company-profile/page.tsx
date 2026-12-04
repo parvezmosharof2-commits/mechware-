@@ -37,7 +37,6 @@ import {
 import { CaseCards } from '../../../components/company-profile/CaseCards';
 import { FeaturedProject } from '../../../components/company-profile/FeaturedProject';
 import { CaseTimeline } from '../../../components/company-profile/CaseTimeline';
-import type { CaseView } from '../../../components/company-profile/CaseDialog';
 import { PanelFlow } from '../../../components/company-profile/PanelFlow';
 import { ScadaTile } from '../../../components/company-profile/ScadaTile';
 import { HeroMedia } from '../../../components/company-profile/HeroMedia';
@@ -50,7 +49,18 @@ import { CountUp, ProjectFilter, RevealOnScroll } from '../../../components/comp
 import styles from '../../../components/company-profile/company-profile.module.css';
 import { ContactLines } from '../../../components/layout/ContactLines';
 import { COMPANIES, contactEnv, contactLines, countByTech, formatCount, type ProjectTech } from '../../../lib/company-profile';
-import { CASES, FEATURED_KEYS, buildTimeline, captionIndex, countBySector, coverPhoto, isCasePhoto, sectorOf } from '../../../lib/company-profile-cases';
+import { FEATURED_KEYS, buildTimeline } from '../../../lib/company-profile-cases';
+import {
+  casesFromApi,
+  featuredFromApi,
+  featuredPhotos,
+  parseClients,
+  pickFeatured,
+  sectorCounts,
+  staticCases,
+  type CaseView,
+  type StaticCaseText
+} from '../../../lib/company-profile-cms';
 import {
   PHOTO_H,
   PHOTO_W,
@@ -58,13 +68,12 @@ import {
   RIBBON_PHOTOS,
   mergeRibbon,
   SERVICE_PHOTO_IDS,
-  photoById,
   photoSrc,
   photosInGroup,
   ribbonRows,
   type PhotoGroup
 } from '../../../lib/company-profile-media';
-import { PUBLIC_API_BASE_URL, companyProfilePhotos } from '../../../lib/storefront-server';
+import { PUBLIC_API_BASE_URL, companyProfileClients, companyProfilePhotos, companyProfileProjects } from '../../../lib/storefront-server';
 import { jsonLdString } from '../../../lib/json-ld';
 import { absoluteUrl } from '../../../lib/site-url';
 
@@ -78,8 +87,14 @@ const SERVICE_ICONS: LucideIcon[] = [Cpu, Gauge, Snowflake, MonitorDot, Wrench, 
 const INDUSTRY_ICONS: LucideIcon[] = [Factory, Shirt, UtensilsCrossed, Package, Pill, FlaskConical, Cylinder, Anvil, BrickWall, Zap, Droplets, Fan];
 const WHY_ICONS: LucideIcon[] = [Target, Workflow, Layers, History, Network, Headset];
 const LIFECYCLE_ICONS: LucideIcon[] = [CalendarCheck, RefreshCw, GraduationCap, Wrench, SlidersHorizontal, FileText];
-const TECH_LABEL: Record<Exclude<ProjectTech, 'other'>, string> = { siemens: 'Siemens', mitsubishi: 'Mitsubishi', delta: 'Delta', yaskawa: 'Yaskawa' };
-type CaseText = { title?: string; summary?: string; client?: string; industry?: string; technology?: string; story: string; did: string; captions?: string[] };
+const TECH_LABEL: Record<Exclude<ProjectTech, 'other'>, string> = {
+  siemens: 'Siemens',
+  mitsubishi: 'Mitsubishi',
+  delta: 'Delta',
+  yaskawa: 'Yaskawa',
+  omron: 'Omron',
+  schneider: 'Schneider'
+};
 
 const vars = (i: number) => ({ '--i': i }) as React.CSSProperties;
 
@@ -112,12 +127,15 @@ function SectionHead({ id, eyebrow, title, intro, center = false }: { id: string
 }
 
 export default async function CompanyProfilePage() {
-  const [t, locale] = await Promise.all([getTranslations('CompanyProfile'), getLocale()]);
+  const [t, locale, rawProjects, rawClients] = await Promise.all([getTranslations('CompanyProfile'), getLocale(), companyProfileProjects(), companyProfileClients()]);
   const loc = locale === 'bn' ? 'bn' : 'en';
   const prefix = loc === 'bn' ? '/bn' : '';
 
+  // Staff-managed client names win when the API returns any; otherwise the built-in list.
+  const apiClients = parseClients(rawClients);
+  const companies = apiClients.length > 0 ? apiClients : COMPANIES;
   // "Clients served" follows the company grid when that list is longer than the PowerPoint figure.
-  const stats = (t.raw('numbers.items') as Stat[]).map((s, i) => (i === 1 && COMPANIES.length > s.value ? { ...s, value: COMPANIES.length, suffix: '' } : s));
+  const stats = (t.raw('numbers.items') as Stat[]).map((s, i) => (i === 1 && companies.length > s.value ? { ...s, value: companies.length, suffix: '' } : s));
   const services = t.raw('about.services') as Item[];
   const steps = t.raw('process.steps') as Item[];
   const platforms = t.raw('tech.platforms') as Platform[];
@@ -145,35 +163,15 @@ export default async function CompanyProfilePage() {
   };
   const platformItems = [...platforms.map((p) => ({ name: p.name, strong: true })), ...stack.map((name) => ({ name }))];
 
-  const caseText = t.raw('cases.items') as Record<string, CaseText>;
-  const cases: CaseView[] = CASES.map((c, i) => {
-    const base = c.project !== undefined ? projects[c.project] : undefined;
-    const txt = caseText[c.key]!;
-    const title = base?.title ?? txt.title ?? c.key;
-    const photoAlt = (id: string) => (isCasePhoto(id) ? txt.captions?.[captionIndex(c, id)] : alts[id]) ?? title;
-    const withPos = (id: string) => ({ id, alt: photoAlt(id), pos: photoById(id)?.pos });
-    return {
-      key: c.key,
-      number: formatCount(i + 1, loc).padStart(2, loc === 'bn' ? '০' : '0'),
-      title,
-      summary: base?.summary ?? txt.summary ?? '',
-      client: base?.client ?? txt.client,
-      industry: base?.industry ?? txt.industry ?? '',
-      technology: base?.technology ?? txt.technology ?? '',
-      tech: base?.techKey ?? c.tech ?? 'other',
-      sector: sectorOf(c),
-      madeInBd: base?.madeInBd ?? false,
-      year: c.year ? formatCount(c.year, loc).replace(/[,\u060C]/g, '') : undefined,
-      story: txt.story,
-      did: txt.did,
-      hasVideo: c.video,
-      cover: withPos(coverPhoto(c)),
-      photos: c.photos.map(withPos)
-    };
-  });
+  const caseText = t.raw('cases.items') as Record<string, StaticCaseText>;
+  // Staff-managed projects win when the API returns any; otherwise the built-in cases (exactly as before).
+  const apiCases = casesFromApi(rawProjects, loc, PUBLIC_API_BASE_URL);
+  const fromApi = apiCases.length > 0;
+  const cases: CaseView[] = fromApi ? apiCases : staticCases(projects, caseText, alts, loc);
+  const featuredKeys = fromApi ? featuredFromApi(rawProjects) : FEATURED_KEYS;
   const caseNames = Object.fromEntries(cases.map((c) => [c.key, c.title]));
-  const timeline = buildTimeline();
-  const techCounts = countByTech(CASES.map((c, i) => ({ techKey: cases[i]!.tech as ProjectTech })));
+  const timeline = buildTimeline(cases.map((c) => ({ key: c.key, year: c.yearNum })));
+  const techCounts = countByTech(cases.map((c) => ({ techKey: c.tech })));
   const techLabel = (k: ProjectTech) => (k === 'other' ? t('projects.other') : TECH_LABEL[k]);
   const chips = [
     { key: 'all', label: t('projects.all'), count: formatCount(cases.length, loc) },
@@ -181,7 +179,7 @@ export default async function CompanyProfilePage() {
   ];
   const sectorChips = [
     { key: 'all', label: t('projects.all'), count: formatCount(cases.length, loc) },
-    ...countBySector(CASES).map((c) => ({ key: c.key, label: t(`projects.sectors.${c.key}`), count: formatCount(c.count, loc) }))
+    ...sectorCounts(cases).map((c) => ({ key: c.key, label: t(`projects.sectors.${c.key}`), count: formatCount(c.count, loc) }))
   ];
   // The count text for every technology x industry combination ("all" included).
   const showing: Record<string, string> = {};
@@ -191,7 +189,7 @@ export default async function CompanyProfilePage() {
       showing[`${tech}|${sector}`] = t('projects.showing', { count: n });
     }
   }
-  const featuredItems = FEATURED_KEYS.map((k) => cases.find((c) => c.key === k)).filter((c): c is CaseView => c !== undefined);
+  const featuredItems = pickFeatured(cases, featuredKeys);
   const featuredLabels = {
     region: t('featured.region'),
     hint: t('featured.hint'),
@@ -328,6 +326,7 @@ export default async function CompanyProfilePage() {
       </section>
 
       {/* 1c. Featured project: one at a time, no auto-advance */}
+      {featuredItems.length > 0 && (
       <section aria-labelledby="cp-featured" className="mx-auto max-w-7xl px-4 py-14 md:py-20">
         <SectionHead id="cp-featured" eyebrow={t('featured.eyebrow')} title={t('featured.title')} intro={t('featured.intro')} />
         <div data-reveal className="mt-8">
@@ -342,12 +341,13 @@ export default async function CompanyProfilePage() {
               technology: c.technology,
               year: c.year,
               madeInBd: c.madeInBd,
-              hasVideo: c.hasVideo,
-              photos: [c.cover, ...c.photos.filter((p) => p.id !== c.cover.id)]
+              video: c.video,
+              photos: featuredPhotos(c)
             }))}
           />
         </div>
       </section>
+      )}
 
       {/* 2. Numbers */}
       <section aria-labelledby="cp-numbers" className="border-b border-surface-border bg-bg-subtle">
@@ -533,7 +533,7 @@ export default async function CompanyProfilePage() {
             eyebrow={t('clients.eyebrow')}
             title={
               <>
-                <CountUp value={COMPANIES.length} suffix="" locale={loc} />
+                <CountUp value={companies.length} suffix="" locale={loc} />
                 {loc === 'en' ? ' ' : ''}
                 {t('clients.titleAfter')}
               </>
@@ -541,7 +541,7 @@ export default async function CompanyProfilePage() {
             intro={t('clients.intro')}
           />
           <ul aria-label={t('clients.listLabel')} className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-            {COMPANIES.map((name, i) => (
+            {companies.map((name, i) => (
               <li key={name} data-reveal style={vars(i % 6)} className="flex min-h-16 items-center justify-center rounded-lg border border-surface-border bg-surface px-3 py-3 text-center text-sm font-bold leading-snug text-primary shadow-sm md:text-base">
                 {name}
               </li>

@@ -3,7 +3,6 @@
 import { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { BadgeCheck, Play } from 'lucide-react';
-import { caseSrc } from '../../lib/company-profile-cases';
 import type { CaseDialogLabels, CaseView } from './CaseDialog';
 import styles from './company-profile.module.css';
 
@@ -32,8 +31,8 @@ export function CaseCards({ cases, labels, dialog }: { cases: CaseView[]; labels
           >
             <div className={styles.cardMedia}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={caseSrc(c.cover.id, 'sm')} alt={c.cover.alt} width={640} height={400} loading="lazy" decoding="async" className={styles.zoomIn} style={c.cover.pos ? { objectPosition: c.cover.pos } : undefined} />
-              {c.hasVideo && (
+              <img src={c.cover.sm} alt={c.cover.alt} width={640} height={400} loading="lazy" decoding="async" className={styles.zoomIn} style={c.cover.pos ? { objectPosition: c.cover.pos } : undefined} />
+              {c.video && (
                 <span className="absolute bottom-2 end-2 inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold text-white">
                   <Play aria-hidden className="h-3 w-3 fill-current" />
                   {labels.video}

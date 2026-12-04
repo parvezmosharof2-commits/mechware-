@@ -3,29 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BadgeCheck, ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react';
-import { caseSrc, caseVideoSrc } from '../../lib/company-profile-cases';
+import type { CaseView } from '../../lib/company-profile-cms';
 import { stepIndex } from '../../lib/company-profile-media';
 import styles from './company-profile.module.css';
 
-export type CasePhoto = { id: string; alt: string; pos?: string };
-export type CaseView = {
-  key: string;
-  number: string;
-  title: string;
-  summary: string;
-  client?: string;
-  industry: string;
-  technology: string;
-  tech: string;
-  sector: string;
-  madeInBd: boolean;
-  year?: string;
-  story: string;
-  did: string;
-  hasVideo: boolean;
-  cover: CasePhoto;
-  photos: CasePhoto[];
-};
+export type { CasePhoto, CaseView } from '../../lib/company-profile-cms';
 export type CaseDialogLabels = {
   label: string;
   close: string;
@@ -140,8 +122,9 @@ function CaseBody({ c, labels }: { c: CaseView; labels: CaseDialogLabels }) {
   const [sel, setSel] = useState(0);
   const [playing, setPlaying] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
-  const showVideo = c.hasVideo && sel === 0;
-  const photoAt = c.hasVideo ? sel - 1 : sel;
+  const hasVideo = c.video !== undefined;
+  const showVideo = hasVideo && sel === 0;
+  const photoAt = hasVideo ? sel - 1 : sel;
   const photo = c.photos[Math.max(0, photoAt)] ?? c.cover;
 
   useEffect(() => {
@@ -159,8 +142,8 @@ function CaseBody({ c, labels }: { c: CaseView; labels: CaseDialogLabels }) {
   };
 
   const thumbs: { label: string; src: string; alt: string }[] = [
-    ...(c.hasVideo ? [{ label: labels.video, src: caseSrc(c.cover.id, 'sm'), alt: '' }] : []),
-    ...c.photos.map((p, i) => ({ label: labels.showPhoto.replace('{n}', String(i + 1)), src: caseSrc(p.id, 'sm'), alt: '' }))
+    ...(hasVideo ? [{ label: labels.video, src: c.cover.sm, alt: '' }] : []),
+    ...c.photos.map((p, i) => ({ label: labels.showPhoto.replace('{n}', String(i + 1)), src: p.sm, alt: '' }))
   ];
 
   return (
@@ -171,8 +154,8 @@ function CaseBody({ c, labels }: { c: CaseView; labels: CaseDialogLabels }) {
             <>
               <video
                 ref={video}
-                src={caseVideoSrc(c.key)}
-                poster={caseSrc(c.cover.id, 'lg')}
+                src={c.video}
+                poster={c.cover.lg}
                 aria-label={labels.video}
                 muted
                 loop
@@ -188,7 +171,7 @@ function CaseBody({ c, labels }: { c: CaseView; labels: CaseDialogLabels }) {
             </>
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={photo.id} src={caseSrc(photo.id, 'lg')} alt={photo.alt} width={1200} height={750} decoding="async" className={`${styles.dialogPhoto} h-full w-full object-cover`} style={photo.pos ? { objectPosition: photo.pos } : undefined} />
+            <img key={photo.key} src={photo.lg} alt={photo.alt} width={1200} height={750} decoding="async" className={`${styles.dialogPhoto} h-full w-full object-cover`} style={photo.pos ? { objectPosition: photo.pos } : undefined} />
           )}
         </div>
         {thumbs.length > 1 && (
@@ -204,7 +187,7 @@ function CaseBody({ c, labels }: { c: CaseView; labels: CaseDialogLabels }) {
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={t.src} alt={t.alt} width={640} height={400} loading="lazy" decoding="async" className="h-full w-full object-cover" />
-                  {c.hasVideo && i === 0 && (
+                  {hasVideo && i === 0 && (
                     <span aria-hidden className="absolute inset-0 flex items-center justify-center bg-black/45">
                       <Play className="h-5 w-5 fill-white text-white" />
                     </span>
