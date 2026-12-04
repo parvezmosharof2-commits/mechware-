@@ -12,7 +12,7 @@ const START = { produced: 1284, rejected: 21 };
 const SPACING_MS = (LINE.cycle / LINE.count) * 1000;
 
 /**
- * The SCADA tiles under the production line. Every product spacing the "produced" counter ticks up, and once per belt
+ * The SCADA instrument strip under the production line. Every product spacing the "produced" counter ticks up, and once per belt
  * cycle the "rejected" counter does too, in step with the reject gate. Counts only while the line is on screen and the
  * visitor has not asked for reduced motion; otherwise the starting numbers stay put.
  */
@@ -43,19 +43,49 @@ export function LineCounters({ labels }: { labels: Labels }) {
   const yieldText = `${new Intl.NumberFormat(locale === 'bn' ? 'bn-BD' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(pct)}%`;
 
   const tiles = [
-    { label: labels.produced, value: formatCount(produced, locale), tone: 'text-[#7FD6DD]' },
-    { label: labels.rejected, value: formatCount(rejected, locale), tone: 'text-[#F4A3A3]' },
+    { label: labels.produced, value: formatCount(produced, locale), tone: 'text-[#9FDDE2]' },
+    { label: labels.rejected, value: formatCount(rejected, locale), tone: 'text-[#F28B5E]' },
     { label: labels.yield, value: yieldText, tone: 'text-[#8FE3B5]' }
   ];
 
   return (
-    <div ref={ref} aria-hidden className={`${styles.counters} mt-3 grid grid-cols-3 gap-2`}>
+    <div ref={ref} aria-hidden className={styles.strip}>
       {tiles.map((t) => (
-        <div key={t.label} className="rounded-lg border border-white/15 bg-white/5 px-3 py-2">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-white/70">{t.label}</p>
-          <p className={`font-display text-xl font-extrabold tabular-nums md:text-2xl ${t.tone}`}>{t.value}</p>
+        <div key={t.label} className={styles.stat}>
+          <span className={styles.statLabel}>{t.label}</span>
+          {/* the key restarts the small "tick" animation whenever the value changes */}
+          <span key={t.value} className={`${styles.statValue} ${t.tone}`}>
+            {t.value}
+          </span>
         </div>
       ))}
+    </div>
+  );
+}
+
+const PPM = Math.round(60 / (LINE.cycle / LINE.count));
+
+/** Top status strip of the HMI card: blinking RUN lamp, line id, line speed and a live clock (set after mount, so no hydration mismatch). */
+export function LineStatus() {
+  const [time, setTime] = useState('--:--:--');
+
+  useEffect(() => {
+    const fmt = () => new Date().toLocaleTimeString('en-GB', { hour12: false });
+    setTime(fmt());
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = setInterval(() => setTime(fmt()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <div aria-hidden className={styles.hmiBar}>
+      <span>
+        <i className={styles.lamp} />
+        RUN
+      </span>
+      <span>LINE-01</span>
+      <span>{PPM} ppm</span>
+      <span>{time}</span>
     </div>
   );
 }

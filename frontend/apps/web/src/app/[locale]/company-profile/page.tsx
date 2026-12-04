@@ -274,7 +274,7 @@ export default async function CompanyProfilePage() {
         <div aria-hidden className={styles.heroShade} />
         <div aria-hidden className={styles.heroGrid} />
         <div aria-hidden className={styles.heroGlow} />
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 md:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 md:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,36rem)]">
           <div>
             <p className={`${styles.enter} text-sm font-semibold uppercase tracking-[0.14em] text-[#9FDDE2]`} style={vars(0)}>{t('hero.eyebrow')}</p>
             <h1 id="cp-hero" className={`${styles.enter} mt-4 font-display text-4xl font-extrabold tracking-tight md:text-6xl`} style={vars(1)}>
@@ -290,7 +290,7 @@ export default async function CompanyProfilePage() {
               <a href="#contact" className={btnGhost}>{t('hero.ctaContact')}</a>
             </div>
           </div>
-          <div className={`${styles.enter} mx-auto w-full max-w-xl rounded-2xl border border-white/15 bg-[#0b2545]/70 p-3 shadow-2xl md:p-4`} style={vars(4)}>
+          <div className={`${styles.enter} mx-auto w-full max-w-xl lg:mx-0 lg:max-w-none lg:justify-self-end`} style={vars(4)}>
             <ProductionLine
               labels={{
                 title: t('hero.line.title'),

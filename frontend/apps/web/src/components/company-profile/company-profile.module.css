@@ -197,11 +197,94 @@
   transform-origin: left;
 }
 
-/* ---------- Production line (sensor -> PLC -> actuator -> quality -> SCADA) ---------- */
+/* ---------- Production line (engineering-schematic HMI: sensor -> PLC -> actuator -> quality -> SCADA) ---------- */
+.hmi {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 14px;
+  padding: 10px 12px 0;
+  border: 1px solid rgba(159, 221, 226, 0.22);
+  background: linear-gradient(180deg, rgba(13, 42, 80, 0.94), rgba(5, 20, 41, 0.96));
+  box-shadow: 0 28px 60px -24px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  font-variant-numeric: tabular-nums;
+}
+
+/* faint engineering grid inside a hairline inner border */
+.hmi::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border-radius: 10px;
+  border: 1px solid rgba(159, 221, 226, 0.1);
+  background-image: linear-gradient(rgba(159, 221, 226, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(159, 221, 226, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+}
+
+/* one slow light sheen every ~11 s */
+.hmi::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 38%;
+  z-index: 3;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+  transform: translateX(-130%) skewX(-14deg);
+  animation: sheen 11s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes sheen {
+  0%, 62% { transform: translateX(-130%) skewX(-14deg); }
+  100% { transform: translateX(340%) skewX(-14deg); }
+}
+
+.mono {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+.hmiBar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  padding: 0 2px 8px;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(232, 244, 246, 0.82);
+  white-space: nowrap;
+}
+
+.hmiBar > span:last-child {
+  margin-inline-start: auto;
+}
+
+.lamp {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 6px rgba(74, 222, 128, 0.7);
+  vertical-align: 0;
+  animation: lamp 2.4s ease-in-out infinite;
+}
+
+@keyframes lamp {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
 .line {
   /* display comes from the Tailwind classes (which layout shows at which width) */
   width: 100%;
   height: auto;
+  overflow: visible;
 }
 
 /* Products ride the belt: one full trip every --cycle seconds, spaced evenly by their negative --d delays. */
@@ -243,7 +326,7 @@
 
 @keyframes badMark {
   0%, 56% { opacity: 0; }
-  68%, 100% { opacity: 0.85; }
+  68%, 100% { opacity: 1; }
 }
 
 /* Pushers sit retracted until a product arrives: the actuator presses on every one, the gate only on the bad one. */
@@ -271,29 +354,56 @@
   6% { transform: translateY(var(--retract)); }
 }
 
-/* Stations flash as a product passes (one product every --spacing seconds). */
-.ring {
-  transform-box: fill-box;
-  transform-origin: center;
-  opacity: 0;
-  animation: ringFlash var(--spacing) ease-out infinite;
+/* Status LEDs light as a product (or the signal pulse) reaches their station. */
+.led {
+  opacity: 0.3;
+  animation: ledOn var(--spacing) ease-out infinite;
   animation-delay: var(--fd, 0s);
 }
 
-@keyframes ringFlash {
-  0% { transform: scale(0.92); opacity: 0.85; }
-  40%, 100% { transform: scale(1.22); opacity: 0; }
-}
-
-.beam {
-  opacity: 0.25;
-  animation: beamFlash var(--spacing) ease-out infinite;
-  animation-delay: var(--fd, 0s);
-}
-
-@keyframes beamFlash {
+@keyframes ledOn {
   0% { opacity: 1; }
-  35%, 100% { opacity: 0.25; }
+  45%, 100% { opacity: 0.3; }
+}
+
+/* Photo-eye beam: broken while a product crosses it. */
+.beam {
+  opacity: 0.85;
+  animation: beamBreak var(--spacing) ease-out infinite;
+  animation-delay: var(--fd, 0s);
+}
+
+@keyframes beamBreak {
+  0%, 32% { opacity: 0.12; }
+  44%, 100% { opacity: 0.85; }
+}
+
+/* Signal pulse that travels along the control wire, station to station, once per product. */
+.pulse {
+  opacity: 0;
+  animation: pulse var(--spacing) ease-in-out infinite;
+  animation-delay: var(--fd, 0s);
+}
+
+@keyframes pulse {
+  0% { opacity: 0; transform: translateX(0); }
+  4% { opacity: 1; }
+  22% { opacity: 1; transform: translateX(var(--seg)); }
+  26%, 100% { opacity: 0; transform: translateX(var(--seg)); }
+}
+
+/* Vision camera: a scan line sweeps the product as it passes under the cone. */
+.scan {
+  opacity: 0;
+  animation: scan var(--spacing) ease-in-out infinite;
+  animation-delay: calc(var(--fd, 0s) - 0.5s);
+}
+
+@keyframes scan {
+  0% { opacity: 0; transform: translateY(0); }
+  8% { opacity: 1; }
+  50% { opacity: 1; transform: translateY(var(--scan-h)); }
+  60%, 100% { opacity: 0; transform: translateY(var(--scan-h)); }
 }
 
 .beltDash {
@@ -304,16 +414,23 @@
   to { transform: translateX(40px); }
 }
 
-.bar {
+.roller {
   transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: barGrow 2.4s ease-in-out infinite alternate;
-  animation-delay: calc(var(--d, 0) * -0.6s);
+  transform-origin: center;
+  animation: spin var(--rev, 1.2s) linear infinite;
 }
 
-@keyframes barGrow {
-  from { transform: scaleY(0.45); }
-  to { transform: scaleY(1); }
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* SCADA trend: two periods of the curve scroll left by one period, forever. */
+.trend {
+  animation: trend 7s linear infinite;
+}
+
+@keyframes trend {
+  to { transform: translateX(-36px); }
 }
 
 .blink {
@@ -322,7 +439,57 @@
 
 @keyframes blink {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.25; }
+  50% { opacity: 0.3; }
+}
+
+/* Instrument strip under the line: three readouts divided by hairlines. */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 4px -12px 0;
+  border-top: 1px solid rgba(159, 221, 226, 0.18);
+  background: rgba(3, 14, 30, 0.55);
+}
+
+.stat {
+  padding: 8px 12px 10px;
+  min-width: 0;
+}
+
+.stat + .stat {
+  border-inline-start: 1px solid rgba(159, 221, 226, 0.14);
+}
+
+.statLabel {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(232, 244, 246, 0.74);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.statValue {
+  display: block;
+  margin-top: 2px;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  animation: tick 0.5s ease-out;
+}
+
+@media (min-width: 768px) {
+  .statValue { font-size: 1.6rem; }
+}
+
+@keyframes tick {
+  from { opacity: 0.45; transform: translateY(2px); }
+  to { opacity: 1; transform: none; }
 }
 
 /* ---------- Ribbons (moving photo rows and the platform strip) ---------- */
@@ -752,12 +919,17 @@
   .heroGrid,
   .heroGlow,
   .enter,
-  .bar,
   .blink,
+  .lamp,
   .connector::after,
   .track::after,
   .beltDash,
-  .beam,
+  .roller,
+  .trend,
+  .led,
+  .scan,
+  .statValue,
+  .hmi::after,
   .actuator,
   .gate,
   .galleryItem,
@@ -777,9 +949,23 @@
   }
 
   .reject,
-  .ring {
+  .pulse,
+  .scan {
     animation: none !important;
     opacity: 0 !important;
+  }
+
+  .beam {
+    animation: none !important;
+    opacity: 0.85;
+  }
+
+  .led {
+    opacity: 0.9;
+  }
+
+  .hmi::after {
+    display: none;
   }
 
   .actuator {
