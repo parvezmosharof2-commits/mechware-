@@ -262,7 +262,7 @@ export default async function CompanyProfilePage() {
 
       {/* 1. Hero */}
       <section aria-labelledby="cp-hero" className={styles.hero}>
-        <HeroMedia poster="/company-profile/video/hero-poster.webp" mp4="/company-profile/video/hero.mp4" webm="/company-profile/video/hero.webm" />
+        <HeroMedia poster="/company-profile/video/hero-reel-poster.webp" mp4="/company-profile/video/hero-reel.mp4" webm="/company-profile/video/hero-reel.webm" />
         <div aria-hidden className={styles.heroShade} />
         <div aria-hidden className={styles.heroGrid} />
         <div aria-hidden className={styles.heroGlow} />
