@@ -2698,10 +2698,21 @@
       "goTo": "Go to project: {name}"
     },
     "live": {
-      "eyebrow": "Inside a control panel",
-      "title": "Where the signals go",
-      "intro": "Every wire in a control panel carries a signal: from sensors and buttons to the PLC, and from the PLC to motors, valves and the screen your operators watch.",
-      "note": "Illustration only. The numbers on the screen are simulated."
+      "eyebrow": "Our own SCADA software",
+      "title": "The whole plant's power on one screen",
+      "intro": "We write SCADA software ourselves. This recording is our solar SCADA: solar inverters, grid lines and diesel generators on one live screen, with alarms, today's energy and the money saved.",
+      "features": {
+        "live": "Solar, grid and generator, live",
+        "alarms": "Alarms the moment a line or device fails",
+        "savings": "Daily energy, savings in taka and CO₂ avoided"
+      },
+      "note": "Screen recording from a demo site. The numbers are sample data.",
+      "tag": "Solar SCADA · live demo",
+      "videoLabel": "Screen recording of the MECHWARE solar SCADA software on a demo site",
+      "pause": "Pause video",
+      "play": "Play video",
+      "larger": "Watch larger",
+      "close": "Close video"
     },
     "featured": {
       "eyebrow": "Featured project",

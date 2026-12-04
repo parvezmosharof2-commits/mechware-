@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import {
   ArrowRight,
+  BellRing,
   BrickWall,
   CalendarCheck,
   Cpu,
@@ -18,12 +19,14 @@ import {
   MonitorDot,
   Network,
   Package,
+  PiggyBank,
   Pill,
   Quote,
   RefreshCw,
   Shirt,
   SlidersHorizontal,
   Snowflake,
+  Sun,
   Target,
   UtensilsCrossed,
   Workflow,
@@ -37,8 +40,7 @@ import {
 import { CaseCards } from '../../../components/company-profile/CaseCards';
 import { FeaturedProject } from '../../../components/company-profile/FeaturedProject';
 import { CaseTimeline } from '../../../components/company-profile/CaseTimeline';
-import { PanelFlow } from '../../../components/company-profile/PanelFlow';
-import { ScadaTile } from '../../../components/company-profile/ScadaTile';
+import { SolarScadaFrame } from '../../../components/company-profile/SolarScadaFrame';
 import { HeroMedia } from '../../../components/company-profile/HeroMedia';
 import { REEL_TAGS } from '../../../lib/hero-reel';
 import { MarqueeGroup } from '../../../components/company-profile/MarqueeGroup';
@@ -470,19 +472,39 @@ export default async function CompanyProfilePage() {
         </ul>
       </section>
 
-      {/* 5b. Inside a control panel: wiring flow and a live-looking SCADA tile (decorative) */}
-      <section aria-labelledby="cp-live" className={styles.hero}>
-        <div aria-hidden className={styles.heroGrid} />
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 md:py-20 lg:grid-cols-[1fr_1.15fr]">
-          <div data-reveal>
+      {/* 5b. Our own SCADA: screen recording of the solar SCADA in a control-room monitor frame */}
+      <section aria-labelledby="cp-live" className={styles.cabSection}>
+        <div className="mx-auto grid max-w-[1700px] items-center gap-10 px-4 py-14 md:py-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] lg:gap-12">
+          <div data-reveal className="min-w-0">
             <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#F4B48C]">{t('live.eyebrow')}</p>
             <h2 id="cp-live" className="mt-2 font-display text-2xl font-extrabold tracking-tight md:text-4xl">{t('live.title')}</h2>
             <p className="mt-4 max-w-xl leading-relaxed text-white/85 md:text-lg">{t('live.intro')}</p>
-            <p className="mt-4 text-sm text-white/70">{t('live.note')}</p>
+            <ul className="mt-6 grid max-w-xl gap-3">
+              {([
+                [Sun, 'live.features.live'],
+                [BellRing, 'live.features.alarms'],
+                [PiggyBank, 'live.features.savings']
+              ] as const).map(([Icon, key]) => (
+                <li key={key} className="flex items-start gap-3">
+                  <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#9FDDE2]/30 bg-[#1F6F78]/30 text-[#9FDDE2]">
+                    <Icon aria-hidden className="h-5 w-5" />
+                  </span>
+                  <span className="pt-1.5 font-medium leading-snug text-white">{t(key)}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 text-sm text-white/75">{t('live.note')}</p>
           </div>
-          <div data-reveal style={vars(1)} className="grid gap-4">
-            <PanelFlow />
-            <ScadaTile />
+          <div data-reveal style={vars(1)} className="min-w-0">
+            <SolarScadaFrame
+              src={{
+                poster: '/company-profile/video/solar-scada-poster.webp',
+                mp4: '/company-profile/video/solar-scada.mp4',
+                webm: '/company-profile/video/solar-scada.webm',
+                narrow: { mp4: '/company-profile/video/solar-scada-m.mp4', webm: '/company-profile/video/solar-scada-m.webm' }
+              }}
+              labels={{ tag: t('live.tag'), videoLabel: t('live.videoLabel'), pause: t('live.pause'), play: t('live.play'), larger: t('live.larger'), close: t('live.close') }}
+            />
           </div>
         </div>
       </section>

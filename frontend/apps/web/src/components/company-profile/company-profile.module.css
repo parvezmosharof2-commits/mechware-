@@ -1223,19 +1223,9 @@
   }
 }
 
-/* ---------- Inside a control panel: wiring flow + SCADA tile ---------- */
-.panelSvg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
+/* ---------- Our own SCADA: screen recording in a control-room monitor frame ---------- */
 .led {
   animation: ledBlink 1.4s ease-in-out infinite;
-}
-
-.spin {
-  animation: spinSlow 3s linear infinite;
 }
 
 @keyframes ledBlink {
@@ -1243,74 +1233,84 @@
   50% { opacity: 0.25; }
 }
 
-@keyframes spinSlow {
-  to { transform: rotate(360deg); }
-}
-
-.scada {
-  background: linear-gradient(160deg, #0b2545, #10375a);
-  color: #fff;
-}
-
-.tank {
+.cabSection {
   position: relative;
-  width: 34px;
-  height: 92px;
   overflow: hidden;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.3);
+  isolation: isolate;
+  color: #fff;
+  border-block: 1px solid rgba(159, 221, 226, 0.16);
+  background:
+    radial-gradient(60% 90% at 78% 45%, rgba(31, 111, 120, 0.3), transparent 70%),
+    linear-gradient(180deg, #071729 0%, #0a2038 55%, #071527 100%);
 }
 
-.tankFill {
+/* Fine dot grid (the hero uses lines), faded toward the edges. */
+.cabSection::before {
+  content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #4fc3d0, #1f6f78);
-  transform-origin: bottom;
-  transition: transform 900ms ease;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(159, 221, 226, 0.16) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(80% 90% at 60% 50%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(80% 90% at 60% 50%, #000 30%, transparent 100%);
 }
 
-.liveDot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 9999px;
-  background: #4ade80;
-  animation: ledBlink 1.2s ease-in-out infinite;
+.monitor {
+  border: 1px solid rgba(207, 233, 237, 0.2);
+  border-radius: 16px;
+  background: linear-gradient(165deg, #1b2733 0%, #0c141d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 40px 70px -34px rgba(0, 0, 0, 0.8),
+    0 0 80px -30px rgba(31, 111, 120, 0.55);
 }
 
-.trend {
-  height: 60px;
+.screen {
+  position: relative;
   overflow: hidden;
+  aspect-ratio: 1280 / 608;
+  border-radius: 8px;
+  background: #000;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
-.trendSvg {
-  display: block;
-  width: 200%;
-  height: 60px;
-  animation: trendScroll 9s linear infinite;
+.screen > img,
+.screen > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-@keyframes trendScroll {
-  to { transform: translateX(-50%); }
+.screen > video {
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+
+.screen > video[data-playing] {
+  opacity: 1;
+}
+
+/* Soft reflection of the room light across the glass. */
+.screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 38%);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .dialogBackdrop,
   .dialogPanel,
   .dialogPhoto,
-  .led,
-  .spin,
-  .liveDot,
-  .trendSvg {
+  .led {
     animation: none !important;
   }
 
-  .pulses {
-    display: none;
-  }
-
-  .tankFill,
   .tlLine,
   .tlMarker,
   .tlDot,
@@ -1324,4 +1324,10 @@
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+/* Letter-spacing pulls Bangla conjuncts and vowel signs apart: the wide-tracked eyebrows and mono labels keep normal spacing in bn. */
+.root:lang(bn) [class*='tracking-[0.'],
+.root:lang(bn) [class*='tracking-wide'] {
+  letter-spacing: normal;
 }
