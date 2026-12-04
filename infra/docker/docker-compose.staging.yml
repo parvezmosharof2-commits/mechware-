@@ -39,6 +39,16 @@ x-api-env: &api-env
   # refused in Production; Live needs Invoicing__IssuerSellerId, __LegalNameEn/Bn, __Bin, __RegisteredAddressEn/Bn and
   # __ResponsiblePersonName/Designation or the API and Worker do not start (owner decision O1 picks the production mode).
   Invoicing__Mode: ${INVOICING_MODE:-Off}
+  # Google sign-in on the API: must match the web build arg below, or the button shows but sign-in is refused.
+  Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
+  # Bank transfer at checkout (test account details on staging); empty = not offered.
+  Payments__BankTransfer__AccountName: ${BANK_ACCOUNT_NAME:-}
+  Payments__BankTransfer__AccountNumber: ${BANK_ACCOUNT_NUMBER:-}
+  Payments__BankTransfer__BankName: ${BANK_NAME:-}
+  Payments__BankTransfer__Branch: ${BANK_BRANCH:-}
+  Payments__BankTransfer__RoutingNumber: ${BANK_ROUTING_NUMBER:-}
+  Payments__BankTransfer__PayWithinWorkingDays: ${BANK_TRANSFER_PAY_DAYS:-3}
+  CatalogImport__ImageHosts: ${CATALOG_IMAGE_HOSTS:-}
 
 services:
   # Deploy step: applies pending migrations and exits (non-zero on failure, which keeps api/worker from starting).
@@ -106,6 +116,11 @@ services:
         NEXT_PUBLIC_API_BASE_URL: ${PUBLIC_API_BASE_URL:?set PUBLIC_API_BASE_URL (public https address of the API)}
         NEXT_PUBLIC_SITE_URL: ${STOREFRONT_BASE_URL:?set STOREFRONT_BASE_URL}
         NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+        NEXT_PUBLIC_CONTACT_PHONE: ${CONTACT_PHONE:-}
+        NEXT_PUBLIC_CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+        NEXT_PUBLIC_CONTACT_ADDRESS_EN: ${CONTACT_ADDRESS_EN:-}
+        NEXT_PUBLIC_CONTACT_ADDRESS_BN: ${CONTACT_ADDRESS_BN:-}
+        NEXT_PUBLIC_CONTACT_LINKEDIN: ${CONTACT_LINKEDIN:-}
     image: mechware-web:staging
     restart: unless-stopped
     environment:
