@@ -28,7 +28,7 @@
         "tags": [
           "AdminAudit"
         ],
-        "summary": "Audit rows, newest first (G5.2b). Filters (exact matches): `actorId`, `action`, `entityName`, `entityId`,\r\n`correlationId`; `from`/`to` are Dhaka dates (yyyy-MM-dd, inclusive). `pageSize` at most 50. No values (see the\r\ndetail). A bad filter is 400. The read is itself audited (`audit.searched`). `private, no-store`.",
+        "summary": "Audit rows, newest first (G5.2b). Filters (exact matches): `actorId`, `action`, `entityName`, `entityId`,\n`correlationId`; `from`/`to` are Dhaka dates (yyyy-MM-dd, inclusive). `pageSize` at most 50. No values (see the\ndetail). A bad filter is 400. The read is itself audited (`audit.searched`). `private, no-store`.",
         "parameters": [
           {
             "name": "actorId",
@@ -111,7 +111,7 @@
         "tags": [
           "AdminAudit"
         ],
-        "summary": "One audit row with `oldValues`/`newValues` as JSON, redacted on the server: secrets, codes, hashes, tokens, encrypted business\r\nnumbers and bank references read \"[hidden]\"; nothing is decrypted. 404 for an unknown id. Audited (`audit.viewed`). `private, no-store`.",
+        "summary": "One audit row with `oldValues`/`newValues` as JSON, redacted on the server: secrets, codes, hashes, tokens, encrypted business\nnumbers and bank references read \"[hidden]\"; nothing is decrypted. 404 for an unknown id. Audited (`audit.viewed`). `private, no-store`.",
         "parameters": [
           {
             "name": "id",
@@ -2814,7 +2814,7 @@
         "tags": [
           "AdminCreditPayments"
         ],
-        "summary": "Applies the company's on-account money to its open orders (§6, CS9; B3.5b): oldest money first, named orders first, then the\r\noldest due. No second person and no code: the money was verified by four eyes and stays the company's. Idempotency-Key required.",
+        "summary": "Applies the company's on-account money to its open orders (§6, CS9; B3.5b): oldest money first, named orders first, then the\noldest due. No second person and no code: the money was verified by four eyes and stays the company's. Idempotency-Key required.",
         "parameters": [
           {
             "name": "companyId",
@@ -3264,7 +3264,7 @@
         "tags": [
           "AdminInvoices"
         ],
-        "summary": "Newest first. Filters: `number`, `orderNumber` (prefixes), `companyId`, `from`/`to` (Dhaka days, inclusive), `kind`\r\n(tax_invoice, credit_note), `mode` (live, specimen). `pageSize` at most 50. A bad filter is 400.",
+        "summary": "Newest first. Filters: `number`, `orderNumber` (prefixes), `companyId`, `from`/`to` (Dhaka days, inclusive), `kind`\n(tax_invoice, credit_note), `mode` (live, specimen). `pageSize` at most 50. A bad filter is 400.",
         "parameters": [
           {
             "name": "number",
@@ -3647,7 +3647,7 @@
         "tags": [
           "AdminOrders"
         ],
-        "summary": "Cancels a confirmed, processing or packed order (E7.2): stock back to the warehouses it came from, a credit order's charge\r\nreduced (paid money goes on account), captured gateway payments into the refund queue. Always an authenticator code and a\r\nreason (5-500). Calling it again for a cancelled order answers 200 with `alreadyCancelled` and changes nothing else.",
+        "summary": "Cancels a confirmed, processing or packed order (E7.2): stock back to the warehouses it came from, a credit order's charge\nreduced (paid money goes on account), captured gateway payments into the refund queue. Always an authenticator code and a\nreason (5-500). Calling it again for a cancelled order answers 200 with `alreadyCancelled` and changes nothing else.",
         "parameters": [
           {
             "name": "orderId",
@@ -3690,7 +3690,7 @@
         "tags": [
           "AdminOrders"
         ],
-        "summary": "Orders past a legal deadline right now (E8.3): past the delivery deadline and not delivered, or past the courier handover\r\ndeadline and not shipped. Order number, status, district and deadlines only. `pageSize` is at most 50.",
+        "summary": "Orders past a legal deadline right now (E8.3): past the delivery deadline and not delivered, or past the courier handover\ndeadline and not shipped. Order number, status, district and deadlines only. `pageSize` is at most 50.",
         "parameters": [
           {
             "name": "page",
@@ -3723,7 +3723,7 @@
         "tags": [
           "AdminOrders"
         ],
-        "summary": "Staff order list (G5.5), newest first. Filters: `status` (wire name), `companyId`, `orderNumber` (prefix), `from`/`to`\r\n(Dhaka dates, inclusive), `paymentState` (none, on_credit, pending, captured, failed, needs_refund, refunded), `overdue`.\r\n`pageSize` at most 50. A bad filter is 400. No buyer name, phone or address. `private, no-store`.",
+        "summary": "Staff order list (G5.5), newest first. Filters: `status` (wire name), `companyId`, `orderNumber` (prefix), `from`/`to`\n(Dhaka dates, inclusive), `paymentState` (none, on_credit, pending, captured, failed, needs_refund, refunded), `overdue`.\n`pageSize` at most 50. A bad filter is 400. No buyer name, phone or address. `private, no-store`.",
         "parameters": [
           {
             "name": "status",
@@ -3806,7 +3806,7 @@
         "tags": [
           "AdminOrders"
         ],
-        "summary": "One order in full for staff (G5.5): lines with the price snapshot, totals, shipping, delivery address, buyer name and phone (personal\r\ndata, never logged), status timeline, payments with refunds (no provider references or card data), credit standing, quote link.\r\n404 for an unknown id. `private, no-store`.",
+        "summary": "One order in full for staff (G5.5): lines with the price snapshot, totals, shipping, delivery address, buyer name and phone (personal\ndata, never logged), status timeline, payments with refunds (no provider references or card data), credit standing, quote link.\n404 for an unknown id. `private, no-store`.",
         "parameters": [
           {
             "name": "orderId",
@@ -4124,7 +4124,7 @@
         "tags": [
           "AdminPriceLists"
         ],
-        "summary": "Approve the version the approver reviewed: `expectedContentHash` from the detail and exactly its\r\n`belowFloorEntryIds`. Needs a fresh authenticator code in `X-Step-Up-Code`; the floors are checked again now.",
+        "summary": "Approve the version the approver reviewed: `expectedContentHash` from the detail and exactly its\n`belowFloorEntryIds`. Needs a fresh authenticator code in `X-Step-Up-Code`; the floors are checked again now.",
         "parameters": [
           {
             "name": "priceListId",
@@ -4167,7 +4167,7 @@
         "tags": [
           "AdminPriceLists"
         ],
-        "summary": "Back to Draft with a reason. No step-up: a rejection can never make a price apply or change what a buyer pays, it only\r\nsends the list back to its authors (like a refund rejection).",
+        "summary": "Back to Draft with a reason. No step-up: a rejection can never make a price apply or change what a buyer pays, it only\nsends the list back to its authors (like a refund rejection).",
         "parameters": [
           {
             "name": "priceListId",
@@ -4617,7 +4617,7 @@
         "tags": [
           "AdminProducts"
         ],
-        "summary": "C1.9: one new DRAFT product with its first SKU, checked by the CSV import's rules (400 with the refused fields). The\r\n`Idempotency-Key` header is required: the same key and body again is 200 with the first product, another body 409.",
+        "summary": "C1.9: one new DRAFT product with its first SKU, checked by the CSV import's rules (400 with the refused fields). The\n`Idempotency-Key` header is required: the same key and body again is 200 with the first product, another body 409.",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -5383,7 +5383,7 @@
         "tags": [
           "AdminQuotes"
         ],
-        "summary": "The RFQ inbox. `status`: `open` (Submitted or Quoting, oldest first) or one status; `assigned`: `me`, `none`\r\nor a staff user id; `companyId`; `q` (number or company name); `page`, `pageSize` (at most 50).",
+        "summary": "The RFQ inbox. `status`: `open` (Submitted or Quoting, oldest first) or one status; `assigned`: `me`, `none`\nor a staff user id; `companyId`; `q` (number or company name); `page`, `pageSize` (at most 50).",
         "parameters": [
           {
             "name": "status",
@@ -5584,7 +5584,7 @@
         "tags": [
           "AdminQuotes"
         ],
-        "summary": "Quotes, newest first. `status`: `draft`, `pending_approval`, `sent`, `expired`, `accepted`, `rejected`,\r\n`withdrawn` (of the latest version) or `closed`; `assigned`, `companyId`, `q`, `page`, `pageSize`.",
+        "summary": "Quotes, newest first. `status`: `draft`, `pending_approval`, `sent`, `expired`, `accepted`, `rejected`,\n`withdrawn` (of the latest version) or `closed`; `assigned`, `companyId`, `q`, `page`, `pageSize`.",
         "parameters": [
           {
             "name": "status",
@@ -5693,7 +5693,7 @@
         "tags": [
           "AdminQuotes"
         ],
-        "summary": "Replaces a Draft's whole content (header and every line) and answers the quote with the new `rowVersion`. A stale\r\n`rowVersion` or a version that is no longer a Draft is 409; a staff member of the company is 403 `QUOTE_CONFLICT_OF_INTEREST`;\r\na new contact must be an effective Buyer or Admin member and may change only while no version waits, is sent or is accepted.",
+        "summary": "Replaces a Draft's whole content (header and every line) and answers the quote with the new `rowVersion`. A stale\n`rowVersion` or a version that is no longer a Draft is 409; a staff member of the company is 403 `QUOTE_CONFLICT_OF_INTEREST`;\na new contact must be an effective Buyer or Admin member and may change only while no version waits, is sent or is accepted.",
         "parameters": [
           {
             "name": "quoteId",
@@ -5745,7 +5745,7 @@
         "tags": [
           "AdminQuotes"
         ],
-        "summary": "What a send of this (unsaved) content would do now: totals, the buyer's own price per line, the flags and the reasons a send would be\r\nrefused; cost and floor only with `pricing.view_cost`. Same body as the edit (its `rowVersion` is not needed); nothing is saved.",
+        "summary": "What a send of this (unsaved) content would do now: totals, the buyer's own price per line, the flags and the reasons a send would be\nrefused; cost and floor only with `pricing.view_cost`. Same body as the edit (its `rowVersion` is not needed); nothing is saved.",
         "parameters": [
           {
             "name": "quoteId",
@@ -5797,7 +5797,7 @@
         "tags": [
           "AdminQuotes"
         ],
-        "summary": "Sends a Draft (D4.8): the server checks every line now (catalogue, the buyer's own price, cost and floor) and freezes the version.\r\nNo flag: `sent`, valid from now, the live version superseded. Flags (below floor, over the discount authority, long validity):\r\n`pending_approval` for a second person. A fixed delivery takes the site's address of now; a removed site is 409\r\n`QUOTE_DELIVERY_SITE_GONE`, a line below cost 409 `QUOTE_BELOW_COST`.",
+        "summary": "Sends a Draft (D4.8): the server checks every line now (catalogue, the buyer's own price, cost and floor) and freezes the version.\nNo flag: `sent`, valid from now, the live version superseded. Flags (below floor, over the discount authority, long validity):\n`pending_approval` for a second person. A fixed delivery takes the site's address of now; a removed site is 409\n`QUOTE_DELIVERY_SITE_GONE`, a line below cost 409 `QUOTE_BELOW_COST`.",
         "parameters": [
           {
             "name": "quoteId",
@@ -5830,7 +5830,7 @@
         "tags": [
           "AdminQuotes"
         ],
-        "summary": "Approves a pending version, which sends it (valid from now). Needs `quotes.approve` (and `quotes.approve_below_floor` for a\r\nbelow-floor line) and a fresh authenticator code in `X-Step-Up-Code`; the approver did not create, change or submit the version;\r\n`contentHash` is the one reviewed (409 `QUOTE_CHANGED`) and both line lists equal the flags checked again now (409\r\n`QUOTE_FLAGS_NOT_ACKNOWLEDGED`, whose message names the lines).",
+        "summary": "Approves a pending version, which sends it (valid from now). Needs `quotes.approve` (and `quotes.approve_below_floor` for a\nbelow-floor line) and a fresh authenticator code in `X-Step-Up-Code`; the approver did not create, change or submit the version;\n`contentHash` is the one reviewed (409 `QUOTE_CHANGED`) and both line lists equal the flags checked again now (409\n`QUOTE_FLAGS_NOT_ACKNOWLEDGED`, whose message names the lines).",
         "parameters": [
           {
             "name": "quoteId",
@@ -6440,7 +6440,7 @@
         "tags": [
           "AdminReturns"
         ],
-        "summary": "Received → inspected: every line once, `acceptedQty` 0..asked, `restockQty` 0..accepted (the rest is scrapped), an internal\r\n`note` (≤ 500). The restocked units go back to the warehouses the order took them from, after the commit; `restockPending`\r\nsays the stock step has not finished (the stock sweep finishes it). The return then awaits its refund or credit note.",
+        "summary": "Received → inspected: every line once, `acceptedQty` 0..asked, `restockQty` 0..accepted (the rest is scrapped), an internal\n`note` (≤ 500). The restocked units go back to the warehouses the order took them from, after the commit; `restockPending`\nsays the stock step has not finished (the stock sweep finishes it). The return then awaits its refund or credit note.",
         "parameters": [
           {
             "name": "returnId",
@@ -6483,7 +6483,7 @@
         "tags": [
           "AdminReturns"
         ],
-        "summary": "Inspected → money asked, body `{rowVersion}`; idempotent (the return is the key: asked already = the same answer). The order's Live\r\n6.3 → a credit-note request of the accepted units (`settlement.creditNoteRequestId`); none → a credit order's credit reduction\r\n(approve below) or an E4 refund of the paid gateway payment (`settlement.refundId`).",
+        "summary": "Inspected → money asked, body `{rowVersion}`; idempotent (the return is the key: asked already = the same answer). The order's Live\n6.3 → a credit-note request of the accepted units (`settlement.creditNoteRequestId`); none → a credit order's credit reduction\n(approve below) or an E4 refund of the paid gateway payment (`settlement.refundId`).",
         "parameters": [
           {
             "name": "returnId",
@@ -9485,7 +9485,7 @@
         "tags": [
           "CompanyQuotes"
         ],
-        "summary": "The PDF of a version the caller may see, as sent (D4.11; `locale` = `en` or `bn`, default `en`). Rendered on the first request, then served from\r\nstorage after its SHA-256 is checked; anything the caller may not see is the same 404 as the reads. Rate limited like by-number.",
+        "summary": "The PDF of a version the caller may see, as sent (D4.11; `locale` = `en` or `bn`, default `en`). Rendered on the first request, then served from\nstorage after its SHA-256 is checked; anything the caller may not see is the same 404 as the reads. Rate limited like by-number.",
         "parameters": [
           {
             "name": "companyId",
@@ -9586,7 +9586,7 @@
         "tags": [
           "CompanyQuotes"
         ],
-        "summary": "Accepts the version as one order of all its lines (§8.3). `Idempotency-Key` required: 201 with the order (and `quoteNumber`),\r\n200 for a replay with the same key and body (also after the order was cancelled), 409 `IDEMPOTENCY_KEY_REUSED` for another body.",
+        "summary": "Accepts the version as one order of all its lines (§8.3). `Idempotency-Key` required: 201 with the order (and `quoteNumber`),\n200 for a replay with the same key and body (also after the order was cancelled), 409 `IDEMPOTENCY_KEY_REUSED` for another body.",
         "parameters": [
           {
             "name": "companyId",
@@ -10269,7 +10269,7 @@
         "tags": [
           "Orders"
         ],
-        "summary": "What delivery would cost for these lines and destination, per seller, without placing an order or holding stock (E8.2).\r\nRefused with 422 `SHIPPING_NOT_AVAILABLE`, `SHIPPING_QUOTE_ONLY` or `VARIANT_WEIGHT_MISSING`, as placement would be.",
+        "summary": "What delivery would cost for these lines and destination, per seller, without placing an order or holding stock (E8.2).\nRefused with 422 `SHIPPING_NOT_AVAILABLE`, `SHIPPING_QUOTE_ONLY` or `VARIANT_WEIGHT_MISSING`, as placement would be.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -10473,7 +10473,7 @@
         "tags": [
           "Payments"
         ],
-        "summary": "The provider's server-to-server notification. Anonymous by nature: its authority is the signature, which is checked\r\nover the exact raw body, so the body is read as text rather than bound to a model.",
+        "summary": "The provider's server-to-server notification. Anonymous by nature: its authority is the signature, which is checked\nover the exact raw body, so the body is read as text rather than bound to a model.",
         "parameters": [
           {
             "name": "provider",
@@ -10573,7 +10573,7 @@
         "tags": [
           "ReturnPhotos"
         ],
-        "summary": "Multipart field `file`. 413 `FILE_TOO_LARGE`; 400 not JPEG/PNG/WebP by its first bytes, infected or unreadable; 503\r\n`SCAN_UNAVAILABLE`; 409 `RETURN_PHOTOS_CLOSED` (received or later, withdrawn, rejected), `RETURN_PHOTOS_FULL` (five).",
+        "summary": "Multipart field `file`. 413 `FILE_TOO_LARGE`; 400 not JPEG/PNG/WebP by its first bytes, infected or unreadable; 503\n`SCAN_UNAVAILABLE`; 409 `RETURN_PHOTOS_CLOSED` (received or later, withdrawn, rejected), `RETURN_PHOTOS_FULL` (five).",
         "parameters": [
           {
             "name": "returnId",
@@ -10702,7 +10702,7 @@
         "tags": [
           "Returns"
         ],
-        "summary": "Opens a return of a delivered order within the return window (409 `RETURN_ORDER_NOT_DELIVERED`, `RETURN_WINDOW_CLOSED`,\r\n`RETURN_QUANTITY_EXCEEDED`; 422 `RETURN_LINE_NOT_RETURNABLE`). The `Idempotency-Key` header is required: the same key and\r\nbody answer 200 with the first return, another body is 409 `IDEMPOTENCY_KEY_REUSED`.",
+        "summary": "Opens a return of a delivered order within the return window (409 `RETURN_ORDER_NOT_DELIVERED`, `RETURN_WINDOW_CLOSED`,\n`RETURN_QUANTITY_EXCEEDED`; 422 `RETURN_LINE_NOT_RETURNABLE`). The `Idempotency-Key` header is required: the same key and\nbody answer 200 with the first return, another body is 409 `IDEMPOTENCY_KEY_REUSED`.",
         "parameters": [
           {
             "name": "orderNumber",
@@ -11069,7 +11069,7 @@
         "tags": [
           "Storefront"
         ],
-        "summary": "Looks a manufacturer part number up, written any way (\"6ES7 214-1AG40-0XB0\" = \"6es72141ag400xb0\"). A query string, not a\r\npath segment: part numbers contain '/' and '.'. 200 with the matches (`exact` false means \"did you mean\"), 404 when\r\nnone, 400 when fewer than two letters or digits are left.",
+        "summary": "Looks a manufacturer part number up, written any way (\"6ES7 214-1AG40-0XB0\" = \"6es72141ag400xb0\"). A query string, not a\npath segment: part numbers contain '/' and '.'. 200 with the matches (`exact` false means \"did you mean\"), 404 when\nnone, 400 when fewer than two letters or digits are left.",
         "parameters": [
           {
             "name": "q",
@@ -11091,7 +11091,7 @@
         "tags": [
           "Storefront"
         ],
-        "summary": "A datasheet, CAD model or certificate of a published product. Always a download (never shown in the page), with the type we\r\ndetected when it was uploaded, not one the client chose. Anything else, including a product that is not published, is a 404.",
+        "summary": "A datasheet, CAD model or certificate of a published product. Always a download (never shown in the page), with the type we\ndetected when it was uploaded, not one the client chose. Anything else, including a product that is not published, is a 404.",
         "parameters": [
           {
             "name": "slug",
@@ -11463,7 +11463,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "What accepting a quote carries (ADR-0011 §8.1, QT2): the version and the content hash the buyer saw, the total the accept preview showed\r\n(required), and the buyer's own choices: payment on company credit, delivery site or saved address (calculated delivery only), cost\r\ncentre and PO number. There are no lines, quantities, prices, coupons or company id in it: other JSON members are ignored."
+        "description": "What accepting a quote carries (ADR-0011 §8.1, QT2): the version and the content hash the buyer saw, the total the accept preview showed\n(required), and the buyer's own choices: payment on company credit, delivery site or saved address (calculated delivery only), cost\ncentre and PO number. There are no lines, quantities, prices, coupons or company id in it: other JSON members are ignored."
       },
       "AddCartItemBody": {
         "type": "object",
@@ -11479,7 +11479,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "What the buyer asks for. Nothing else is bound: a price, unit price or total in the JSON is ignored, because every price\r\non the response is the server's own. `Quantity` is required (no default)."
+        "description": "What the buyer asks for. Nothing else is bound: a price, unit price or total in the JSON is ignored, because every price\non the response is the server's own. `Quantity` is required (no default)."
       },
       "AddMemberRequest": {
         "type": "object",
@@ -11933,7 +11933,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "What an RFQ request carries. `source` is `cart`, `text`, `csv` or `product`; only that source's own member is read\r\n(`text`, or `variantId` and `quantity`). There is no line list, price or company in it: other JSON members are ignored."
+        "description": "What an RFQ request carries. `source` is `cart`, `text`, `csv` or `product`; only that source's own member is read\n(`text`, or `variantId` and `quantity`). There is no line list, price or company in it: other JSON members are ignored."
       },
       "CreateStaffQuoteRequest": {
         "type": "object",
@@ -12250,7 +12250,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "What the buyer asks to return: order lines and quantities, a reason (`damaged`, `wrong_item`, `not_as_described`,\r\n`other`) and an optional note (plain text, at most 1000; required for `other`). `CompanyId` names the company of a\r\ncompany order and is empty for a personal one; it is checked against the order, never stored from here."
+        "description": "What the buyer asks to return: order lines and quantities, a reason (`damaged`, `wrong_item`, `not_as_described`,\n`other`) and an optional note (plain text, at most 1000; required for `other`). `CompanyId` names the company of a\ncompany order and is empty for a personal one; it is checked against the order, never stored from here."
       },
       "OrderStepRequest": {
         "type": "object",
@@ -12347,7 +12347,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "What the buyer asks for: items and quantities, and which saved address or company site to deliver to. Every price,\r\ntax, discount, total and the address text itself are the server's own; other JSON members are not bound and are ignored.\r\n`ExpectedGrandTotalMinor`, the total the buyer was shown, can only refuse the order (409 `PRICE_CHANGED` when the\r\nserver's total is higher); it never sets a price."
+        "description": "What the buyer asks for: items and quantities, and which saved address or company site to deliver to. Every price,\ntax, discount, total and the address text itself are the server's own; other JSON members are not bound and are ignored.\n`ExpectedGrandTotalMinor`, the total the buyer was shown, can only refuse the order (409 `PRICE_CHANGED` when the\nserver's total is higher); it never sets a price."
       },
       "PlaceOrderLine": {
         "type": "object",

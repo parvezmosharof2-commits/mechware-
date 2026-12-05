@@ -21,7 +21,7 @@ export function ContactLines({
         const external = l.kind === 'linkedin';
         return (
           <li key={l.kind} className="flex items-start gap-3">
-            <Icon aria-hidden className={page ? 'mt-0.5 h-5 w-5 shrink-0 text-[#7FD6DD]' : 'mt-0.5 h-4 w-4 shrink-0 text-text-muted'} />
+            <Icon aria-hidden className={page ? 'mt-0.5 h-5 w-5 shrink-0 text-mw-teal-glow' : 'mt-0.5 h-4 w-4 shrink-0 text-text-muted'} />
             <span className="min-w-0">
               <span className={page ? 'block text-xs font-semibold uppercase tracking-wider text-white/70' : 'sr-only'}>{labels[l.kind]}</span>
               {l.href ? (

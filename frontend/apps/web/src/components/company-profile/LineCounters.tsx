@@ -43,9 +43,9 @@ export function LineCounters({ labels }: { labels: Labels }) {
   const yieldText = `${new Intl.NumberFormat(locale === 'bn' ? 'bn-BD' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(pct)}%`;
 
   const tiles = [
-    { label: labels.produced, value: formatCount(produced, locale), tone: 'text-[#9FDDE2]' },
-    { label: labels.rejected, value: formatCount(rejected, locale), tone: 'text-[#F28B5E]' },
-    { label: labels.yield, value: yieldText, tone: 'text-[#8FE3B5]' }
+    { label: labels.produced, value: formatCount(produced, locale), tone: 'text-mw-teal-light' },
+    { label: labels.rejected, value: formatCount(rejected, locale), tone: 'text-mw-coral' },
+    { label: labels.yield, value: yieldText, tone: 'text-mw-mint' }
   ];
 
   return (

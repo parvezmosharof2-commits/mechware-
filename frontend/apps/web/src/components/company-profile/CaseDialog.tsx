@@ -183,7 +183,7 @@ function CaseBody({ c, labels }: { c: CaseView; labels: CaseDialogLabels }) {
                   aria-label={t.label}
                   aria-pressed={sel === i}
                   onClick={() => setSel(i)}
-                  className={`relative block h-14 w-[5.5rem] overflow-hidden rounded-md border-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${sel === i ? 'border-[#F4B48C]' : 'border-transparent opacity-75 hover:opacity-100'}`}
+                  className={`relative block h-14 w-[5.5rem] overflow-hidden rounded-md border-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${sel === i ? 'border-mw-peach' : 'border-transparent opacity-75 hover:opacity-100'}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={t.src} alt={t.alt} width={640} height={400} loading="lazy" decoding="async" className="h-full w-full object-cover" />
@@ -202,16 +202,16 @@ function CaseBody({ c, labels }: { c: CaseView; labels: CaseDialogLabels }) {
         <div className="flex flex-wrap items-center gap-2">
           {c.year && <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold">{labels.year.replace('{year}', c.year)}</span>}
           {c.madeInBd && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#0F7B4F] px-2.5 py-1 text-xs font-semibold text-white">
+            <span className="inline-flex items-center gap-1 rounded-full bg-mw-green px-2.5 py-1 text-xs font-semibold text-white">
               <BadgeCheck aria-hidden className="h-3.5 w-3.5" />
               {labels.madeInBd}
             </span>
           )}
         </div>
         <h2 id="case-dialog-title" className="mt-3 font-display text-2xl font-extrabold leading-snug md:text-3xl">{c.title}</h2>
-        <h3 className="mt-5 text-sm font-bold uppercase tracking-wider text-[#9FDDE2]">{labels.whatItIs}</h3>
+        <h3 className="mt-5 text-sm font-bold uppercase tracking-wider text-mw-teal-light">{labels.whatItIs}</h3>
         <p id="case-dialog-story" className="mt-1 leading-relaxed text-white/90">{c.story}</p>
-        <h3 className="mt-4 text-sm font-bold uppercase tracking-wider text-[#9FDDE2]">{labels.whatWeDid}</h3>
+        <h3 className="mt-4 text-sm font-bold uppercase tracking-wider text-mw-teal-light">{labels.whatWeDid}</h3>
         <p className="mt-1 leading-relaxed text-white/90">{c.did}</p>
         <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-t border-white/15 pt-3 text-sm">
           {c.client && (

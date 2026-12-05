@@ -27,6 +27,17 @@ def run(cmd, **kw):
     subprocess.run(cmd, check=True, shell=shell, **kw)
 
 
+def _lf(value):
+    """Every string in the document with CRLF / CR line breaks turned into LF."""
+    if isinstance(value, str):
+        return value.replace("\r\n", "\n").replace("\r", "\n")
+    if isinstance(value, list):
+        return [_lf(v) for v in value]
+    if isinstance(value, dict):
+        return {_lf(k): _lf(v) for k, v in value.items()}
+    return value
+
+
 def main():
     dll = DLL
     build = ["dotnet", "build", str(API_DIR), "-c", "Release", "--nologo", "-v", "q"]
@@ -43,6 +54,9 @@ def main():
         # cwd = the Api project so appsettings.Development.json is found (dummy local keys only).
         run(["dotnet", "swagger", "tofile", "--output", str(raw), str(dll), "v1"], cwd=API_DIR, env=env)
         doc = json.loads(raw.read_text(encoding="utf-8"))
+    # XML doc comments carry the source file's line endings: CRLF on a Windows checkout, LF in CI. One form, so the
+    # snapshot is the same on every machine.
+    doc = _lf(doc)
     SNAPSHOT.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     run(["pnpm", "--dir", str(CLIENT), "run", "generate:types"])
     print(f"OK: {SNAPSHOT.relative_to(ROOT)} and src/schema.d.ts regenerated")

@@ -60,7 +60,7 @@ export default async function HomePage() {
     <main id="main">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
 
-      <section className="border-b border-surface-border bg-gradient-to-b from-[#FFEFE4] via-[#FFF7F1] to-bg">
+      <section className="border-b border-surface-border bg-gradient-to-b from-mw-cream via-mw-cream-light to-bg">
         <div className="mx-auto max-w-4xl px-4 py-12 text-center md:py-20">
           <h1 className="font-display text-3xl font-extrabold tracking-tight text-text md:text-5xl">{t('heroTitle')}</h1>
           <p className="mx-auto mt-3 max-w-2xl text-text-muted md:text-lg">{t('heroSubtitle')}</p>

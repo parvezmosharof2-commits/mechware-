@@ -144,8 +144,8 @@ export async function SiteHeader() {
           </DismissibleDetails>
         </div>
       </div>
-      <div aria-hidden className="h-0.5 bg-[#0B2545]" />
-      <div aria-hidden className="mt-0.5 h-px bg-[#1F6F78]" />
+      <div aria-hidden className="h-0.5 bg-mw-navy" />
+      <div aria-hidden className="mt-0.5 h-px bg-mw-teal" />
     </header>
   );
 }

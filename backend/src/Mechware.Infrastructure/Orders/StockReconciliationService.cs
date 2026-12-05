@@ -75,6 +75,7 @@ public sealed class StockReconciliationService(MechwareDbContext db, IInventoryS
         {
             await using (var cmd = db.Database.GetDbConnection().CreateCommand())
             {
+                // nosemgrep: csharp.lang.security.sqli.csharp-sqli.csharp-sqli -- LockSql is a compile-time constant made only of constants; no input reaches it.
                 cmd.CommandText = LockSql;
                 if (await cmd.ExecuteScalarAsync(ct) is not true) return new StockReconciliationPass(true, 0, 0);
             }

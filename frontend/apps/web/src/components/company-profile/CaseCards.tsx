@@ -91,7 +91,7 @@ export function CaseCards({ cases, labels, dialog, more, locale, scrollToId }: {
                   {c.year ? ` · ${c.year}` : ''}
                 </span>
                 {c.madeInBd && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#0F7B4F]/10 px-2.5 py-1 text-xs font-semibold text-[#0B6B44]">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-mw-green/10 px-2.5 py-1 text-xs font-semibold text-mw-green-dark">
                     <BadgeCheck aria-hidden className="h-3.5 w-3.5" />
                     {labels.madeInBd}
                   </span>

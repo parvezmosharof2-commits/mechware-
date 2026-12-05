@@ -289,10 +289,10 @@ export default async function CompanyProfilePage() {
         <div aria-hidden className={styles.heroGlow} />
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 md:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,36rem)]">
           <div>
-            <p className={`${styles.enter} text-sm font-semibold uppercase tracking-[0.14em] text-[#9FDDE2]`} style={vars(0)}>{heroText.eyebrow}</p>
+            <p className={`${styles.enter} text-sm font-semibold uppercase tracking-[0.14em] text-mw-teal-light`} style={vars(0)}>{heroText.eyebrow}</p>
             <h1 id="cp-hero" className={`${styles.enter} mt-4 font-display text-4xl font-extrabold tracking-tight md:text-6xl`} style={vars(1)}>
               MECHWARE
-              <span className="mt-2 block text-2xl font-bold text-[#F4B48C] md:text-4xl">{heroText.tagline}</span>
+              <span className="mt-2 block text-2xl font-bold text-mw-peach md:text-4xl">{heroText.tagline}</span>
             </h1>
             <p className={`${styles.enter} mt-5 max-w-xl text-base leading-relaxed text-white/85 md:text-lg`} style={vars(2)}>{heroText.lead}</p>
             <div className={`${styles.enter} mt-8 flex flex-col gap-3 min-[420px]:flex-row`} style={vars(3)}>
@@ -389,8 +389,8 @@ export default async function CompanyProfilePage() {
           </div>
           <div className="grid gap-4 self-start">
             {(['vision', 'mission'] as const).map((k, i) => (
-              <div key={k} data-reveal style={vars(i)} className="rounded-xl border-s-4 border-[#1F6F78] bg-bg-subtle p-5">
-                <p className="text-sm font-bold uppercase tracking-wider text-[#1F6F78]">{t(`about.${k}Title`)}</p>
+              <div key={k} data-reveal style={vars(i)} className="rounded-xl border-s-4 border-mw-teal bg-bg-subtle p-5">
+                <p className="text-sm font-bold uppercase tracking-wider text-mw-teal">{t(`about.${k}Title`)}</p>
                 <p className="mt-1 leading-relaxed text-text">{t(`about.${k}`)}</p>
               </div>
             ))}
@@ -418,7 +418,7 @@ export default async function CompanyProfilePage() {
                   </div>
                 </div>
                 <div className="p-5">
-                  <span className="relative -mt-10 flex h-11 w-11 items-center justify-center rounded-lg bg-[#002060] text-white shadow-md ring-4 ring-surface">
+                  <span className="relative -mt-10 flex h-11 w-11 items-center justify-center rounded-lg bg-mw-navy-deep text-white shadow-md ring-4 ring-surface">
                     <Icon aria-hidden className="h-5 w-5" />
                   </span>
                   <h4 className="mt-3 font-semibold text-text">{s.title}</h4>
@@ -443,7 +443,7 @@ export default async function CompanyProfilePage() {
                 className={`relative flex gap-4 lg:block ${i === steps.length - 1 ? styles.lastStep : ''} ${i % 4 === 3 ? styles.rowEnd : ''}`}
               >
                 <span aria-hidden className={styles.connector} />
-                <span className={`${styles.stepNumber} inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#002060] font-display text-base font-bold text-white ring-4 ring-bg-subtle`}>
+                <span className={`${styles.stepNumber} inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-mw-navy-deep font-display text-base font-bold text-white ring-4 ring-bg-subtle`}>
                   {formatCount(i + 1, loc)}
                 </span>
                 <div className="pb-1 lg:mt-4">
@@ -475,7 +475,7 @@ export default async function CompanyProfilePage() {
         <h3 data-reveal className="mt-10 font-semibold text-text">{t('tech.stackTitle')}</h3>
         <ul data-reveal className="mt-3 flex flex-wrap gap-2">
           {stack.map((s) => (
-            <li key={s} className="rounded-full border border-[#1F6F78]/40 bg-[#1F6F78]/10 px-3 py-1.5 text-sm font-medium text-text">{s}</li>
+            <li key={s} className="rounded-full border border-mw-teal/40 bg-mw-teal/10 px-3 py-1.5 text-sm font-medium text-text">{s}</li>
           ))}
         </ul>
       </section>
@@ -485,7 +485,7 @@ export default async function CompanyProfilePage() {
         {/* While the live SCADA demo is open (figure[data-live]) the section turns into one column, so the SCADA gets the full width. */}
         <div className="mx-auto grid max-w-[1700px] items-center gap-10 px-4 py-14 md:py-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] lg:gap-12 lg:has-[[data-live]]:grid-cols-1">
           <div data-reveal className="min-w-0">
-            <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#F4B48C]">{t('live.eyebrow')}</p>
+            <p className="text-sm font-bold uppercase tracking-[0.14em] text-mw-peach">{t('live.eyebrow')}</p>
             <h2 id="cp-live" className="mt-2 font-display text-2xl font-extrabold tracking-tight md:text-4xl">{t('live.title')}</h2>
             <p className="mt-4 max-w-xl leading-relaxed text-white/85 md:text-lg">{t('live.intro')}</p>
             <ul className="mt-6 grid max-w-xl gap-3">
@@ -495,7 +495,7 @@ export default async function CompanyProfilePage() {
                 [PiggyBank, 'live.features.savings']
               ] as const).map(([Icon, key]) => (
                 <li key={key} className="flex items-start gap-3">
-                  <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#9FDDE2]/30 bg-[#1F6F78]/30 text-[#9FDDE2]">
+                  <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-mw-teal-light/30 bg-mw-teal/30 text-mw-teal-light">
                     <Icon aria-hidden className="h-5 w-5" />
                   </span>
                   <span className="pt-1.5 font-medium leading-snug text-white">{t(key)}</span>
@@ -530,7 +530,7 @@ export default async function CompanyProfilePage() {
               const Icon = INDUSTRY_ICONS[i] ?? Factory;
               return (
                 <li key={name} data-reveal style={vars(i % 4)} className="flex items-center gap-3 rounded-lg border border-surface-border bg-surface p-3 md:p-4">
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#1F6F78]/10 text-[#1F6F78]">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-mw-teal/10 text-mw-teal">
                     <Icon aria-hidden className="h-5 w-5" />
                   </span>
                   <span className="text-sm font-semibold leading-snug text-text md:text-base">{name}</span>
@@ -588,7 +588,7 @@ export default async function CompanyProfilePage() {
                       // eslint-disable-next-line @next/next/no-img-element -- small static WebP, sized; next/image adds nothing here
                       <img src={logo.src} alt="" width={logo.width} height={logo.height} loading="lazy" decoding="async" className="h-auto max-h-12 w-auto max-w-full object-contain" />
                     ) : (
-                      <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#0B2545]/20 bg-[#F1F5F9] text-base font-bold tracking-wide text-[#0B2545]">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-full border border-mw-navy/20 bg-mw-mist text-base font-bold tracking-wide text-mw-navy">
                         {clientInitials(name)}
                       </span>
                     )}
@@ -647,8 +647,8 @@ export default async function CompanyProfilePage() {
               );
             })}
           </ul>
-          <figure data-reveal className="mt-12 rounded-xl bg-[#002060] p-6 text-white md:p-8">
-            <Quote aria-hidden className="h-7 w-7 text-[#F4B48C]" />
+          <figure data-reveal className="mt-12 rounded-xl bg-mw-navy-deep p-6 text-white md:p-8">
+            <Quote aria-hidden className="h-7 w-7 text-mw-peach" />
             <blockquote className="mt-3 font-display text-lg font-semibold leading-relaxed md:text-2xl">{t('why.quote')}</blockquote>
           </figure>
         </div>
@@ -662,7 +662,7 @@ export default async function CompanyProfilePage() {
             const Icon = LIFECYCLE_ICONS[i] ?? Wrench;
             return (
               <li key={l.title} data-reveal style={vars(i % 3)} className="flex gap-4 rounded-xl border border-surface-border bg-surface p-5">
-                <Icon aria-hidden className="mt-0.5 h-6 w-6 shrink-0 text-[#1F6F78]" />
+                <Icon aria-hidden className="mt-0.5 h-6 w-6 shrink-0 text-mw-teal" />
                 <div>
                   <h3 className="font-semibold text-text">{l.title}</h3>
                   <p className="mt-1 text-sm leading-relaxed text-text-muted">{l.body}</p>
@@ -684,7 +684,7 @@ export default async function CompanyProfilePage() {
                 key={s.tag}
                 data-reveal
                 style={vars(i)}
-                className={`rounded-xl border p-6 ${i === 0 ? 'border-[#002060] bg-[#002060] text-white' : 'border-surface-border bg-surface text-text'}`}
+                className={`rounded-xl border p-6 ${i === 0 ? 'border-mw-navy-deep bg-mw-navy-deep text-white' : 'border-surface-border bg-surface text-text'}`}
               >
                 <p className={`inline-block rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${i === 0 ? 'bg-accent text-accent-fg' : 'bg-bg-muted text-text'}`}>
                   {s.tag}
@@ -703,7 +703,7 @@ export default async function CompanyProfilePage() {
         <div aria-hidden className={styles.heroGrid} />
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:py-20 lg:grid-cols-[1.2fr_1fr]">
           <div data-reveal>
-            <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#F4B48C]">{t('contact.eyebrow')}</p>
+            <p className="text-sm font-bold uppercase tracking-[0.14em] text-mw-peach">{t('contact.eyebrow')}</p>
             <h2 id="cp-contact" className="mt-2 font-display text-3xl font-extrabold tracking-tight md:text-4xl">{t('contact.title')}</h2>
             <p className="mt-4 max-w-xl leading-relaxed text-white/85 md:text-lg">{t('contact.body')}</p>
             <div className="mt-8 flex flex-col gap-3 min-[420px]:flex-row">

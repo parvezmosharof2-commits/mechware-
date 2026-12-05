@@ -27,7 +27,7 @@ const btn =
   'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/10 px-3 text-sm font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
 // The call to action: the same shape, in the SCADA's "running" green.
 const liveBtn =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#4ADE80]/60 bg-[#4ADE80] px-3.5 text-sm font-bold text-[#052e16] transition-colors hover:bg-[#86EFAC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-mw-run/60 bg-mw-run px-3.5 text-sm font-bold text-mw-run-ink transition-colors hover:bg-mw-run-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
 
 /**
  * The solar SCADA screen recording in a control-room monitor frame. The poster is a plain <img> (painted first); the muted
@@ -114,10 +114,10 @@ export function SolarScadaFrame({ src, labels, demoUrl, demoEmbed = false, live 
   return (
     <figure ref={wrap} data-live={(showLive && canEmbed) || undefined} className={`${styles.monitor} m-0 scroll-mt-20 p-2 md:p-3`}>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-1">
-        <p className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#CFE9ED] [&:lang(bn)]:tracking-normal md:text-xs">
-          <span aria-hidden className="h-2 w-2 rounded-full bg-[#4ADE80] shadow-[0_0_8px_#4ADE80]" />
+        <p className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-mw-ice [&:lang(bn)]:tracking-normal md:text-xs">
+          <span aria-hidden className="h-2 w-2 rounded-full bg-mw-run shadow-[0_0_8px_#4ADE80]" />
           {labels.tag}
-          <span aria-hidden className="rounded border border-[#4ADE80]/50 px-1 text-[10px] text-[#4ADE80]">
+          <span aria-hidden className="rounded border border-mw-run/50 px-1 text-[10px] text-mw-run">
             RUN
           </span>
         </p>
@@ -176,7 +176,7 @@ export function SolarScadaFrame({ src, labels, demoUrl, demoEmbed = false, live 
               referrerPolicy="no-referrer"
             />
           </div>
-          <p className="mt-2 px-1 text-xs text-[#CFE9ED]/80">{live!.note}</p>
+          <p className="mt-2 px-1 text-xs text-mw-ice/80">{live!.note}</p>
         </>
       )}
 
@@ -205,12 +205,12 @@ export function SolarScadaFrame({ src, labels, demoUrl, demoEmbed = false, live 
         aria-label={labels.tag}
         onClose={() => setBig(false)}
         onClick={(e) => e.target === e.currentTarget && setBig(false)}
-        className="m-auto w-[min(96vw,1500px)] max-w-none overflow-hidden rounded-xl border border-white/20 bg-[#050f1c] p-0 text-white backdrop:bg-black/85"
+        className="m-auto w-[min(96vw,1500px)] max-w-none overflow-hidden rounded-xl border border-white/20 bg-mw-night p-0 text-white backdrop:bg-black/85"
       >
         {big && (
           <div>
             <div className="flex items-center justify-between gap-3 px-3 py-2">
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#CFE9ED] [&:lang(bn)]:tracking-normal">{labels.tag}</p>
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-mw-ice [&:lang(bn)]:tracking-normal">{labels.tag}</p>
               <button type="button" autoFocus onClick={() => setBig(false)} aria-label={labels.close} className={btn}>
                 <X aria-hidden className="h-5 w-5" />
               </button>

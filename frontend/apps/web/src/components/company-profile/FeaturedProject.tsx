@@ -133,7 +133,7 @@ export function FeaturedProject({ items, labels }: { items: FeaturedItem[]; labe
         )}
       </div>
 
-      <div data-surface="dark" className="flex flex-col rounded-2xl bg-[#0b2545] p-5 text-white md:p-7">
+      <div data-surface="dark" className="flex flex-col rounded-2xl bg-mw-navy p-5 text-white md:p-7">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1">
             <button type="button" aria-label={labels.prev} onClick={() => go(-1)} className={round}>
@@ -149,14 +149,14 @@ export function FeaturedProject({ items, labels }: { items: FeaturedItem[]; labe
 
         <div className="mt-5 flex-1">
           {item.madeInBd && (
-            <p className="inline-flex items-center gap-1.5 text-sm font-bold uppercase tracking-[0.12em] text-[#F4B48C]">
+            <p className="inline-flex items-center gap-1.5 text-sm font-bold uppercase tracking-[0.12em] text-mw-peach">
               <BadgeCheck aria-hidden className="h-4 w-4" />
               {labels.madeInBd}
             </p>
           )}
           <h3 className="mt-1 font-display text-2xl font-extrabold leading-snug md:text-3xl">{item.title}</h3>
           <p className="mt-3 leading-relaxed text-white/90">
-            <span className="font-semibold text-[#9FDDE2]">{labels.whatWeDid}: </span>
+            <span className="font-semibold text-mw-teal-light">{labels.whatWeDid}: </span>
             {item.did}
           </p>
           <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-t border-white/15 pt-4 text-sm">
@@ -189,7 +189,7 @@ export function FeaturedProject({ items, labels }: { items: FeaturedItem[]; labe
                     aria-label={labels.showPhoto.replace('{n}', String(i + 1))}
                     aria-pressed={shot === i}
                     onClick={() => setShot(i)}
-                    className={`block h-12 w-[4.5rem] overflow-hidden rounded-md border-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${shot === i ? 'border-[#F4B48C]' : 'border-transparent opacity-75 hover:opacity-100'}`}
+                    className={`block h-12 w-[4.5rem] overflow-hidden rounded-md border-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${shot === i ? 'border-mw-peach' : 'border-transparent opacity-75 hover:opacity-100'}`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={p.sm} alt="" width={640} height={400} loading="lazy" decoding="async" className="h-full w-full object-cover" />
@@ -200,7 +200,7 @@ export function FeaturedProject({ items, labels }: { items: FeaturedItem[]; labe
           )}
           <a
             href={`#case-${item.key}`}
-            className="inline-flex min-h-11 items-center text-sm font-semibold text-[#9FDDE2] underline underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-mw-teal-light underline underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             {labels.viewCase}
           </a>

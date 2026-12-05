@@ -68,7 +68,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
   return (
     <main id="main" className="mx-auto max-w-7xl px-4 py-6">
       {/* Structured data: serialised with < > & escaped, so product text cannot close the tag. */}
+      {/* nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml -- jsonLdString escapes < > & (json-ld.ts) */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(productLd) }} />
+      {/* nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml -- jsonLdString escapes < > & (json-ld.ts) */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbLd) }} />
       <nav aria-label={t('breadcrumb')} className="mb-4 text-sm">
         <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-text-muted">
