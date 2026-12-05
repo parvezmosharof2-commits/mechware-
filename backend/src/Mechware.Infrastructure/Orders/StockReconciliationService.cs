@@ -64,7 +64,9 @@ public sealed class StockReconciliationService(MechwareDbContext db, IInventoryS
     public const string AuditAction = "inventory.reconciled";
     /// <summary>The sweep's session advisory lock (per database); nothing else uses this key.</summary>
     public const string LockKey = "hashtextextended('stock-reconciliation', 0)";
-    private const string LockSql = $"SELECT pg_try_advisory_lock({LockKey})", UnlockSql = $"SELECT pg_advisory_unlock({LockKey})";
+    // Plain literals (the same key as LockKey): SQL text built by interpolation reads as injectable to scanners, even from constants.
+    private const string LockSql = "SELECT pg_try_advisory_lock(hashtextextended('stock-reconciliation', 0))";
+    private const string UnlockSql = "SELECT pg_advisory_unlock(hashtextextended('stock-reconciliation', 0))";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     public async Task<StockReconciliationPass> RunOnceAsync(DateTime nowUtc, CancellationToken ct = default)
@@ -75,7 +77,6 @@ public sealed class StockReconciliationService(MechwareDbContext db, IInventoryS
         {
             await using (var cmd = db.Database.GetDbConnection().CreateCommand())
             {
-                // nosemgrep: csharp.lang.security.sqli.csharp-sqli.csharp-sqli -- LockSql is a compile-time constant made only of constants; no input reaches it.
                 cmd.CommandText = LockSql;
                 if (await cmd.ExecuteScalarAsync(ct) is not true) return new StockReconciliationPass(true, 0, 0);
             }
