@@ -35,11 +35,12 @@ const liveBtn =
  * is near the viewport, and plays only while it is on screen. A Pause/Play button (WCAG 2.2.2) and a "Watch larger" button
  * (native modal <dialog>: focus trap, Esc, focus returns to the button) sit on the frame's top bar.
  *
- * With `demoUrl` (SCADA_DEMO_URL, a view-only demo on simulated data) a "Try the live demo" button swaps the video for the
- * real SCADA in an iframe. Nothing of the demo loads until that click. Phones get a link to a new tab instead: the SCADA's
- * screens are laid out for a desktop window.
+ * With `demoUrl` (SCADA_DEMO_URL) a "Try the live demo" button opens the real SCADA in a new tab, with its own sign-in page.
+ * With `demoEmbed` too (SCADA_DEMO_EMBED=1, only for a demo that lets visitors in without a sign-in: a login cannot work
+ * inside another site's frame) the button on a desktop instead swaps the video for the SCADA in an iframe. Nothing of the
+ * demo loads until that click. Phones always get the new tab: the SCADA's screens are laid out for a desktop window.
  */
-export function SolarScadaFrame({ src, labels, demoUrl, live }: { src: Src; labels: Labels; demoUrl?: string | null; live?: LiveLabels }) {
+export function SolarScadaFrame({ src, labels, demoUrl, demoEmbed = false, live }: { src: Src; labels: Labels; demoUrl?: string | null; demoEmbed?: boolean; live?: LiveLabels }) {
   const video = useRef<HTMLVideoElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const dlg = useRef<HTMLDialogElement>(null);
@@ -53,6 +54,7 @@ export function SolarScadaFrame({ src, labels, demoUrl, live }: { src: Src; labe
   const liveFrame = useRef<HTMLIFrameElement>(null);
   const tryBtn = useRef<HTMLButtonElement>(null);
   const hasLive = Boolean(demoUrl && live);
+  const canEmbed = hasLive && demoEmbed;
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -110,7 +112,7 @@ export function SolarScadaFrame({ src, labels, demoUrl, live }: { src: Src; labe
   const running = enabled && wantPlay;
 
   return (
-    <figure ref={wrap} data-live={(showLive && hasLive) || undefined} className={`${styles.monitor} m-0 scroll-mt-20 p-2 md:p-3`}>
+    <figure ref={wrap} data-live={(showLive && canEmbed) || undefined} className={`${styles.monitor} m-0 scroll-mt-20 p-2 md:p-3`}>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-1">
         <p className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#CFE9ED] [&:lang(bn)]:tracking-normal md:text-xs">
           <span aria-hidden className="h-2 w-2 rounded-full bg-[#4ADE80] shadow-[0_0_8px_#4ADE80]" />
@@ -120,7 +122,7 @@ export function SolarScadaFrame({ src, labels, demoUrl, live }: { src: Src; labe
           </span>
         </p>
         <div className="flex flex-wrap items-center gap-2">
-          {showLive && hasLive ? (
+          {showLive && canEmbed ? (
             <>
               <button type="button" onClick={closeLive} className={btn}>
                 <Film aria-hidden className="h-4 w-4" />
@@ -135,16 +137,18 @@ export function SolarScadaFrame({ src, labels, demoUrl, live }: { src: Src; labe
             <>
               {hasLive && (
                 <>
-                  {/* Phones: the demo opens in its own tab. */}
-                  <a href={demoUrl!} target="_blank" rel="noopener noreferrer" className={`${liveBtn} md:hidden`}>
+                  {/* A new tab (phones always; everywhere unless the demo may be framed). */}
+                  <a href={demoUrl!} target="_blank" rel="noopener noreferrer" className={`${liveBtn} ${demoEmbed ? 'md:hidden' : ''}`}>
                     <MousePointerClick aria-hidden className="h-4 w-4" />
                     <span>{live!.tryLive}</span>
                     <ExternalLink aria-hidden className="h-3.5 w-3.5 opacity-80" />
                   </a>
-                  <button ref={tryBtn} type="button" onClick={openLive} className={`${liveBtn} max-md:hidden`}>
-                    <MousePointerClick aria-hidden className="h-4 w-4" />
-                    <span>{live!.tryLive}</span>
-                  </button>
+                  {demoEmbed && (
+                    <button ref={tryBtn} type="button" onClick={openLive} className={`${liveBtn} max-md:hidden`}>
+                      <MousePointerClick aria-hidden className="h-4 w-4" />
+                      <span>{live!.tryLive}</span>
+                    </button>
+                  )}
                 </>
               )}
               <button type="button" onClick={toggle} aria-label={running ? labels.pause : labels.play} className={btn}>
@@ -159,7 +163,7 @@ export function SolarScadaFrame({ src, labels, demoUrl, live }: { src: Src; labe
         </div>
       </div>
 
-      {showLive && hasLive && (
+      {showLive && canEmbed && (
         <>
           <div className={styles.liveScreen}>
             <iframe
@@ -176,7 +180,7 @@ export function SolarScadaFrame({ src, labels, demoUrl, live }: { src: Src; labe
         </>
       )}
 
-      <div className={styles.screen} hidden={showLive && hasLive}>
+      <div className={styles.screen} hidden={showLive && canEmbed}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src.poster} alt="" width={1280} height={608} loading="lazy" decoding="async" />
         {enabled && (

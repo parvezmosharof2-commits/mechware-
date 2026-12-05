@@ -41,6 +41,17 @@ function scadaDemoOrigin(raw, isDev) {
 }
 
 /**
+ * SCADA_DEMO_EMBED=1: show the live SCADA demo inside the company profile box. Only for a demo that lets visitors in without a
+ * sign-in: inside another site's frame the SCADA's sign-in cookie (SameSite=Strict) is never sent, so a login cannot work there.
+ * Unset (the default): the "Try the live demo" button opens the demo, with its sign-in page, in a new tab.
+ *
+ * @returns {boolean}
+ */
+function scadaDemoEmbed() {
+  return process.env.SCADA_DEMO_EMBED === '1';
+}
+
+/**
  * @param {{ apiBaseUrl?: string, googleSignIn?: boolean, isDev?: boolean, frameOrigins?: string[], nonce: string }} options
  * @returns {string}
  */
@@ -132,7 +143,9 @@ function applyNonceCsp(requestHeaders, options = defaultCspOptions()) {
  */
 function defaultCspOptions({ withScadaDemo = false } = {}) {
   const isDev = process.env.NODE_ENV !== 'production';
-  const demo = withScadaDemo ? scadaDemoOrigin(process.env.SCADA_DEMO_URL, isDev) : null;
+  // Framed only when SCADA_DEMO_EMBED=1 (the demo lets visitors in without a sign-in); otherwise the demo opens in a new tab
+  // and nothing needs to be framed.
+  const demo = withScadaDemo && scadaDemoEmbed() ? scadaDemoOrigin(process.env.SCADA_DEMO_URL, isDev) : null;
   return {
     apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:5000',
     googleSignIn: Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID),
@@ -150,4 +163,4 @@ function isAssetOrApiPath(pathname) {
   return /^\/api(\/|$)/.test(pathname) || /\.[^/]+$/.test(pathname);
 }
 
-module.exports = { securityHeaders, applyNonceCsp, defaultCspOptions, isAssetOrApiPath, scadaDemoOrigin };
+module.exports = { securityHeaders, applyNonceCsp, defaultCspOptions, isAssetOrApiPath, scadaDemoOrigin, scadaDemoEmbed };

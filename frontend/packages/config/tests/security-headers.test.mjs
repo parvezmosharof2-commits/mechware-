@@ -75,14 +75,21 @@ test('the live SCADA demo origin is the only extra frame, and only when it is sa
   assert.equal(scadaDemoOrigin(undefined, true), null);
 });
 
-test('the console never frames the SCADA demo (only the web app asks for it)', () => {
-  const saved = process.env.SCADA_DEMO_URL;
+test('the SCADA demo is framed only by the web app and only with SCADA_DEMO_EMBED=1 (otherwise it opens in a new tab)', () => {
+  const saved = { url: process.env.SCADA_DEMO_URL, embed: process.env.SCADA_DEMO_EMBED };
   process.env.SCADA_DEMO_URL = 'https://scada-demo.mechware.com.bd';
   try {
-    assert.deepEqual(defaultCspOptions().frameOrigins, []);
+    delete process.env.SCADA_DEMO_EMBED;
+    assert.deepEqual(defaultCspOptions({ withScadaDemo: true }).frameOrigins, [], 'new-tab mode frames nothing');
+    process.env.SCADA_DEMO_EMBED = 'true';
+    assert.deepEqual(defaultCspOptions({ withScadaDemo: true }).frameOrigins, [], 'only the exact value 1 turns it on');
+    process.env.SCADA_DEMO_EMBED = '1';
+    assert.deepEqual(defaultCspOptions().frameOrigins, [], 'the console never frames it');
     assert.deepEqual(defaultCspOptions({ withScadaDemo: true }).frameOrigins, ['https://scada-demo.mechware.com.bd']);
   } finally {
-    if (saved === undefined) delete process.env.SCADA_DEMO_URL;
-    else process.env.SCADA_DEMO_URL = saved;
+    for (const [k, v] of [['SCADA_DEMO_URL', saved.url], ['SCADA_DEMO_EMBED', saved.embed]]) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
   }
 });

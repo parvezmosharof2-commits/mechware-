@@ -53,7 +53,7 @@ import { ContactLines } from '../../../components/layout/ContactLines';
 import { COMPANIES, contactEnv, contactLines, countByTech, formatCount, type ProjectTech } from '../../../lib/company-profile';
 import { FEATURED_KEYS, buildTimeline } from '../../../lib/company-profile-cases';
 import { clientInitials, clientLogo } from '../../../lib/company-profile-logos';
-import { scadaDemoOrigin } from '@mechware/config/security-headers';
+import { scadaDemoEmbed as scadaDemoEmbedOn, scadaDemoOrigin } from '@mechware/config/security-headers';
 import {
   casesFromApi,
   featuredFromApi,
@@ -146,6 +146,8 @@ export default async function CompanyProfilePage() {
   // The live SCADA demo (view only, simulated data): shown only when SCADA_DEMO_URL passes the same check that puts its
   // origin into the page's frame-src, so the button never points at a frame the browser would block.
   const scadaDemoUrl = scadaDemoOrigin(process.env.SCADA_DEMO_URL, process.env.NODE_ENV !== 'production') ? process.env.SCADA_DEMO_URL!.trim() : null;
+  // Inside the box only for a demo without sign-in (SCADA_DEMO_EMBED=1); otherwise a new tab, where the SCADA's sign-in works.
+  const scadaDemoEmbed = scadaDemoEmbedOn();
 
   // Staff-managed client names win when the API returns any; otherwise the built-in list.
   const apiClients = parseClients(rawClients);
@@ -512,6 +514,7 @@ export default async function CompanyProfilePage() {
               }}
               labels={{ tag: t('live.tag'), videoLabel: t('live.videoLabel'), pause: t('live.pause'), play: t('live.play'), larger: t('live.larger'), close: t('live.close') }}
               demoUrl={scadaDemoUrl}
+              demoEmbed={scadaDemoEmbed}
               live={{ tryLive: t('live.demo.try'), backToVideo: t('live.demo.back'), newTab: t('live.demo.newTab'), frameTitle: t('live.demo.frameTitle'), note: t('live.demo.note') }}
             />
           </div>

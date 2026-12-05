@@ -205,6 +205,8 @@ services:
       # Live SCADA demo on the company profile (https only; empty = no "Try the live demo" button). Read at runtime: a new
       # address needs `docker compose up -d web`, not a rebuild.
       SCADA_DEMO_URL: ${SCADA_DEMO_URL:-}
+      # 1 = inside the box (only for a SCADA demo without sign-in); empty = new tab with the SCADA sign-in page
+      SCADA_DEMO_EMBED: ${SCADA_DEMO_EMBED:-}
     read_only: true
     tmpfs: [/tmp, "/repo/frontend/apps/web/.next/cache:uid=1000,gid=1000"]
     cap_drop: [ALL]
