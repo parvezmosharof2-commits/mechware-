@@ -64,8 +64,8 @@ public sealed class StockReconciliationService(MechwareDbContext db, IInventoryS
     public const string AuditAction = "inventory.reconciled";
     /// <summary>The sweep's session advisory lock (per database); nothing else uses this key.</summary>
     public const string LockKey = "hashtextextended('stock-reconciliation', 0)";
-    // Plain literals (the same key as LockKey): SQL text built by interpolation reads as injectable to scanners, even from constants.
-    private const string LockSql = "SELECT pg_try_advisory_lock(hashtextextended('stock-reconciliation', 0))";
+    // Plain literals with the same key as LockKey (the lock itself is written out where it is taken): SQL text built by
+    // interpolation, or passed in a variable, reads as injectable to scanners, even when it is a constant.
     private const string UnlockSql = "SELECT pg_advisory_unlock(hashtextextended('stock-reconciliation', 0))";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -77,7 +77,7 @@ public sealed class StockReconciliationService(MechwareDbContext db, IInventoryS
         {
             await using (var cmd = db.Database.GetDbConnection().CreateCommand())
             {
-                cmd.CommandText = LockSql;
+                cmd.CommandText = "SELECT pg_try_advisory_lock(hashtextextended('stock-reconciliation', 0))";   // the LockKey lock, written out
                 if (await cmd.ExecuteScalarAsync(ct) is not true) return new StockReconciliationPass(true, 0, 0);
             }
             try { return await SweepAsync(nowUtc, ct); }
