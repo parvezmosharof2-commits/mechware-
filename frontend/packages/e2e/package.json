@@ -44,6 +44,6 @@
     "test:console-catalog-new": "node tests/console-catalog-new.mjs"
   },
   "devDependencies": {
-    "playwright": "1.63.0"
+    "playwright": "1.65.2"
   }
 }
