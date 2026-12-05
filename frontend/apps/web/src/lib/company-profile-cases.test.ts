@@ -74,7 +74,7 @@ test('industry chips: every chip has cases and the chips plus the unlisted cases
 test('company names are unique, non-empty and the list is long enough to be the "Clients served" figure', () => {
   assert.equal(new Set(COMPANIES).size, COMPANIES.length);
   assert.ok(COMPANIES.every((n) => n.trim() === n && n.length > 1));
-  assert.ok(COMPANIES.length >= 30);
+  assert.ok(COMPANIES.length >= 20);
 });
 
 test('every case photo has a caption in both languages (alt text)', () => {

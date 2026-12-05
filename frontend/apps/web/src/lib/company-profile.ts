@@ -105,13 +105,15 @@ export function countByTech(projects: { techKey: ProjectTech }[]): { key: Projec
 }
 
 /**
- * Companies shown on the "Companies we have worked with" grid: names only, no logos (there is no logo permission yet).
+ * Companies shown on the "Companies we have worked with" grid (logos: company-profile-logos.ts, added at the owner's request
+ * on 2026-12-05).
  * Source: the owner's COMPANY_LIST.md, main table, only rows with a project in the profile, a PLC/HMI program backup or
  * machine work. Left out: quotation-only companies, workshops and individuals, "?" lines, suppliers and machine brands.
  * 2026-12-04, owner said "update as you see fit": also left out the names whose only evidence is one program folder or
  * an abbreviation (RPLM, AMCL, PBL, BPIL, Homa, Dysin, Vista, AK Trade, Rancon, Paradise Washing Plant). Add one back
  * when the owner confirms it. 2026-12-04: the owner confirmed these names and that the companies agree to be named, and
  * confirmed the two-station winding machine (case n23) was done for EXCELTECH, so EXCELTECH is listed too.
+ * 2026-12-05: the owner took Getwell, TK Group, Meghna Group, Abul Khair, Walton and EXCELTECH off this grid.
  */
 export const COMPANIES: string[] = [
   'PRAN-RFL Group',
@@ -123,7 +125,6 @@ export const COMPANIES: string[] = [
   'HAMKO Group',
   'Bengal Group',
   'Chaity Group',
-  'Getwell',
   'Square Food & Beverage',
   'MH Group',
   'Fair Electronics',
@@ -132,10 +133,6 @@ export const COMPANIES: string[] = [
   'Kallol Chemicals',
   'Mondol Group',
   'Incepta',
-  'TK Group',
-  'Meghna Group',
-  'Abul Khair',
-  'Walton',
   'New Zealand Dairy',
   'Total Food',
   'Abed Textile',
@@ -144,6 +141,5 @@ export const COMPANIES: string[] = [
   'Bangladesh Foil Pack',
   'Mainetti Packaging Bangladesh',
   'Kiam Metal',
-  'Ziska Pharma',
-  'EXCELTECH'
+  'Ziska Pharma'
 ];

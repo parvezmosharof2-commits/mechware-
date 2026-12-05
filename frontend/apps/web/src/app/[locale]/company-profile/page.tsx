@@ -52,6 +52,7 @@ import styles from '../../../components/company-profile/company-profile.module.c
 import { ContactLines } from '../../../components/layout/ContactLines';
 import { COMPANIES, contactEnv, contactLines, countByTech, formatCount, type ProjectTech } from '../../../lib/company-profile';
 import { FEATURED_KEYS, buildTimeline } from '../../../lib/company-profile-cases';
+import { clientInitials, clientLogo } from '../../../lib/company-profile-logos';
 import {
   casesFromApi,
   featuredFromApi,
@@ -551,7 +552,7 @@ export default async function CompanyProfilePage() {
         </div>
       </section>
 
-      {/* 7a. Companies we have worked with (names only, no logos) */}
+      {/* 7a. Companies we have worked with: logo (or initials when there is no logo file) above the name */}
       <section aria-labelledby="cp-clients" className="border-y border-surface-border bg-bg-subtle">
         <div className="mx-auto max-w-7xl px-4 py-14 md:py-20">
           <SectionHead
@@ -567,11 +568,25 @@ export default async function CompanyProfilePage() {
             intro={t('clients.intro')}
           />
           <ul aria-label={t('clients.listLabel')} className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-            {companies.map((name, i) => (
-              <li key={name} data-reveal style={vars(i % 6)} className="flex min-h-16 items-center justify-center rounded-lg border border-surface-border bg-surface px-3 py-3 text-center text-sm font-bold leading-snug text-primary shadow-sm md:text-base">
-                {name}
-              </li>
-            ))}
+            {companies.map((name, i) => {
+              const logo = clientLogo(name);
+              return (
+                <li key={name} data-reveal style={vars(i % 6)} className="flex flex-col overflow-hidden rounded-lg border border-surface-border bg-surface shadow-sm">
+                  {/* The logo tile stays white in both themes: the logos are drawn for a white background. */}
+                  <div aria-hidden className="flex h-20 items-center justify-center border-b border-surface-border bg-white px-3 py-3">
+                    {logo ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- small static WebP, sized; next/image adds nothing here
+                      <img src={logo.src} alt="" width={logo.width} height={logo.height} loading="lazy" decoding="async" className="h-auto max-h-12 w-auto max-w-full object-contain" />
+                    ) : (
+                      <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#0B2545]/20 bg-[#F1F5F9] text-base font-bold tracking-wide text-[#0B2545]">
+                        {clientInitials(name)}
+                      </span>
+                    )}
+                  </div>
+                  <p className="flex flex-1 items-center justify-center px-3 py-2.5 text-center text-sm font-bold leading-snug text-primary md:text-base">{name}</p>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </section>
