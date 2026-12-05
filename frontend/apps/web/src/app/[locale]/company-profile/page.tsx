@@ -146,7 +146,7 @@ export default async function CompanyProfilePage() {
   // The live SCADA demo (view only, simulated data): shown only when SCADA_DEMO_URL passes the same check that puts its
   // origin into the page's frame-src, so the button never points at a frame the browser would block.
   const scadaDemoUrl = scadaDemoOrigin(process.env.SCADA_DEMO_URL, process.env.NODE_ENV !== 'production') ? process.env.SCADA_DEMO_URL!.trim() : null;
-  // Inside the box only for a demo without sign-in (SCADA_DEMO_EMBED=1); otherwise a new tab, where the SCADA's sign-in works.
+  // Inside the box once the SCADA demo runs in website mode (SCADA_DEMO_EMBED=1); otherwise a new tab.
   const scadaDemoEmbed = scadaDemoEmbedOn();
 
   // Staff-managed client names win when the API returns any; otherwise the built-in list.

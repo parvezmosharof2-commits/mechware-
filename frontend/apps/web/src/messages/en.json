@@ -2723,8 +2723,8 @@
         "try": "Try the live demo",
         "back": "Back to the video",
         "newTab": "Open in a new tab",
-        "frameTitle": "MECHWARE solar SCADA, live demo (view only)",
-        "note": "The real SCADA software on a simulated plant. View only: nothing you click reaches a machine."
+        "frameTitle": "MECHWARE solar SCADA, live demo",
+        "note": "The real SCADA software on a simulated plant. Sign in with the demo account you received from us; nothing here reaches a real machine."
       }
     },
     "featured": {

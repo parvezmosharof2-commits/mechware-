@@ -41,9 +41,9 @@ function scadaDemoOrigin(raw, isDev) {
 }
 
 /**
- * SCADA_DEMO_EMBED=1: show the live SCADA demo inside the company profile box. Only for a demo that lets visitors in without a
- * sign-in: inside another site's frame the SCADA's sign-in cookie (SameSite=Strict) is never sent, so a login cannot work there.
- * Unset (the default): the "Try the live demo" button opens the demo, with its sign-in page, in a new tab.
+ * SCADA_DEMO_EMBED=1: show the live SCADA demo inside the company profile box. Only once the SCADA demo runs in website mode
+ * (WEBSITE-DEMO.cmd: it lets this site frame it, and its sign-in cookie is SameSite=None; Partitioned so signing in works in the
+ * box); before that the browser would refuse the frame. Unset (the default): the button opens the demo in a new tab.
  *
  * @returns {boolean}
  */
@@ -143,7 +143,7 @@ function applyNonceCsp(requestHeaders, options = defaultCspOptions()) {
  */
 function defaultCspOptions({ withScadaDemo = false } = {}) {
   const isDev = process.env.NODE_ENV !== 'production';
-  // Framed only when SCADA_DEMO_EMBED=1 (the demo lets visitors in without a sign-in); otherwise the demo opens in a new tab
+  // Framed only when SCADA_DEMO_EMBED=1 (the SCADA demo runs in website mode); otherwise the demo opens in a new tab
   // and nothing needs to be framed.
   const demo = withScadaDemo && scadaDemoEmbed() ? scadaDemoOrigin(process.env.SCADA_DEMO_URL, isDev) : null;
   return {

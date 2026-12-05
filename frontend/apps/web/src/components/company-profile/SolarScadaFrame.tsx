@@ -36,8 +36,8 @@ const liveBtn =
  * (native modal <dialog>: focus trap, Esc, focus returns to the button) sit on the frame's top bar.
  *
  * With `demoUrl` (SCADA_DEMO_URL) a "Try the live demo" button opens the real SCADA in a new tab, with its own sign-in page.
- * With `demoEmbed` too (SCADA_DEMO_EMBED=1, only for a demo that lets visitors in without a sign-in: a login cannot work
- * inside another site's frame) the button on a desktop instead swaps the video for the SCADA in an iframe. Nothing of the
+ * With `demoEmbed` too (SCADA_DEMO_EMBED=1, once the SCADA demo runs in website mode, which lets this site frame it and keeps
+ * its sign-in working inside the frame) the button on a desktop instead swaps the video for the SCADA in an iframe. Nothing of the
  * demo loads until that click. Phones always get the new tab: the SCADA's screens are laid out for a desktop window.
  */
 export function SolarScadaFrame({ src, labels, demoUrl, demoEmbed = false, live }: { src: Src; labels: Labels; demoUrl?: string | null; demoEmbed?: boolean; live?: LiveLabels }) {
