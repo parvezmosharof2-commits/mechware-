@@ -1,24 +1,37 @@
 version: 2
+# One grouped pull request per ecosystem per month (at most 3 Dependabot branches at a time), minor and patch updates only.
+# Major versions (TypeScript 7, framer-motion 14, ...) break things and are upgraded on purpose, in their own unit.
+# Security updates are separate: GitHub opens those at once when a vulnerability is published.
 updates:
   - package-ecosystem: nuget
     directory: /backend
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+      interval: monthly
+    open-pull-requests-limit: 1
     groups:
-      microsoft:
-        patterns: [ "Microsoft.*", "System.*", "Npgsql*" ]
+      backend:
+        patterns: [ "*" ]
+    ignore:
+      - dependency-name: "*"
+        update-types: [ "version-update:semver-major" ]
 
   - package-ecosystem: npm
     directory: /frontend
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+      interval: monthly
+    open-pull-requests-limit: 1
     groups:
-      next-react:
-        patterns: [ "next", "react", "react-dom", "eslint-config-next", "@next/*" ]
+      frontend:
+        patterns: [ "*" ]
+    ignore:
+      - dependency-name: "*"
+        update-types: [ "version-update:semver-major" ]
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    open-pull-requests-limit: 1
+    groups:
+      actions:
+        patterns: [ "*" ]
