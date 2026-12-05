@@ -5,3 +5,27 @@
 8e706edb08ff73632e47cf1f71d92f61cc7c4366:src/components/Phase3IdentityWorkbench.tsx:jwt:87
 # Truncated example request body in the API contract.
 ce7782a68266346cd8bc705402cb2d60e56b94c2:docs/API_CONTRACT.md:generic-api-key:98
+
+# Reviewed false positives (2026-12-05, PR #69).
+# Test-only TOTP secret of the seeded staff user in the integration tests (base32 of a plain sentence), never a real account.
+fcb591b7488e27e8127de33bacabdfeb42ead3c6:backend/tests/Mechware.IntegrationTests/Api/ProfileHeroTests.cs:generic-api-key:30
+# Test-only TOTP secret of the seeded staff user in the integration tests (base32 of a plain sentence), never a real account.
+6e5a6ca14845ef7d0761dbc8cdcbb5c50ba0fbc5:backend/tests/Mechware.IntegrationTests/Api/ProfileProjectTests.cs:generic-api-key:30
+# Test-only TOTP secret of the seeded staff user in the integration tests (base32 of a plain sentence), never a real account.
+8746d1c33d1a61c63d3d4bea44fe68ae4ec454c3:backend/tests/Mechware.IntegrationTests/Api/ShowcasePhotoTests.cs:generic-api-key:31
+# Test-only TOTP secret of the seeded staff user in the integration tests (base32 of a plain sentence), never a real account.
+2be5ca2a15c3c5adc392cf6bb4e92c103d30bddb:backend/tests/Mechware.IntegrationTests/Api/CatalogImageDownloadTests.cs:generic-api-key:44
+# Test-only TOTP secret of the seeded staff user in the integration tests (base32 of a plain sentence), never a real account.
+8fd7f5b263684f69fd2062f6e5c4f27a4c5ad452:backend/tests/Mechware.IntegrationTests/Api/ProductImageZipImportTests.cs:generic-api-key:29
+# Test-only TOTP secret of the seeded staff user in the integration tests (base32 of a plain sentence), never a real account.
+339b53c9dcf12456fa8bcbaacaa9f0db03352ad6:backend/tests/Mechware.IntegrationTests/Api/CategoryAdminEndpointsTests.cs:generic-api-key:27
+# Test-only TOTP secret of the seeded staff user in the integration tests (base32 of a plain sentence), never a real account.
+9a59b7ec448ecc580a707a0ab2d7eb050b8d87ea:backend/tests/Mechware.IntegrationTests/Api/ProductImageUploadTests.cs:generic-api-key:29
+# Test input: names a photo upload must refuse (path traversal, too long, wrong type).
+d18c4838e674958964d3d22278fa7918ac1148f9:backend/tests/Mechware.UnitTests/Orders/ReturnPhotoTests.cs:generic-api-key:61
+# Module card text (file names in a work log), not a key.
+04346bd77faa2407c4ba623687dafda853167e33:docs/modules/F3.md:generic-api-key:59
+# Test idempotency key "key-12345678".
+619ebf71a91bd6fd1ad1356a2b6722b1d6940b1c:backend/tests/Mechware.UnitTests/Credit/CreditPaymentTests.cs:generic-api-key:266
+# A Siemens part number used as a search test value.
+8626d79487f959442c4121eba2fcc77b18f630af:backend/tests/Mechware.IntegrationTests/Search/MeilisearchSearchProviderTests.cs:generic-api-key:99

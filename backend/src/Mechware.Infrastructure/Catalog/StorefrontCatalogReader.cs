@@ -21,7 +21,7 @@ namespace Mechware.Infrastructure.Catalog;
 /// </summary>
 public sealed class StorefrontCatalogReader : IStorefrontCatalogReader
 {
-    public const int LowStockDisplayThreshold = 5;
+    public const int LowStockDisplayThreshold = StockDto.LowStockDisplayThreshold;
 
     private static readonly Func<MechwareDbContext, string, Task<Product?>> ProductBySlug =
         EF.CompileAsyncQuery((MechwareDbContext db, string slug) =>
@@ -197,7 +197,8 @@ public sealed class StorefrontCatalogReader : IStorefrontCatalogReader
                 .Select(d => new PublicDocumentDto(d.Id, d.Kind.ToString().ToLowerInvariant(), d.FileName, d.ContentType, d.SizeBytes,
                     $"/api/v1/storefront/products/{product.Slug}/documents/{d.Id}"))],
             Media = product.Media.OrderBy(m => m.Position)
-                .Select(m => new MediaDto(m.Url, m.AltText, m.Type == MediaType.Video ? "video" : "image", m.Width, m.Height, m.BlurDataUrl, m.VariantId))
+                .Select(m => new MediaDto(m.Url, m.AltText, m.Type == MediaType.Video ? "video" : "image", m.Width, m.Height, m.BlurDataUrl, m.VariantId,
+                    m.AltTextBn, m.StorageKey == null ? null : ProductImageRules.PublicThumbUrl(m.Id)))
                 .ToList(),
             Variants = product.Variants.Where(v => v.Status == VariantStatus.Active)
                 .OrderByDescending(v => v.IsDefault).ThenBy(v => v.PriceMinor).ThenBy(v => v.Sku, StringComparer.Ordinal)
@@ -214,7 +215,8 @@ public sealed class StorefrontCatalogReader : IStorefrontCatalogReader
                     SaleStartsAtUtc = v.SaleStartsAtUtc,
                     SaleEndsAtUtc = v.SaleEndsAtUtc,
                     MinOrderQty = v.MinOrderQty,
-                    PackSize = v.PackSize
+                    PackSize = v.PackSize,
+                    ManufacturerPartNumber = v.ManufacturerPartNumber
                 }).ToList()
         };
     }
@@ -259,15 +261,10 @@ public sealed class StorefrontCatalogReader : IStorefrontCatalogReader
         d.RatingCount, d.SoldCount, d.DatasheetUrl, d.CadModelUrl, d.Media,
         d.Variants.Select(v => new VariantDto(
             v.Id, v.Sku, v.Options, v.IsDefault, PriceFor(v, d.VatRate, nowUtc),
-            ToStock(stock.TryGetValue(v.Id, out var a) ? a : 0), v.MinOrderQty, v.PackSize)).ToList(),
+            ToStock(stock.TryGetValue(v.Id, out var a) ? a : 0), v.MinOrderQty, v.PackSize, v.ManufacturerPartNumber)).ToList(),
         d.SupplyStatus, d.Successor, d.Alternatives, d.Documents);
 
-    internal static StockDto ToStock(int available) => new(Math.Max(available, 0), available switch
-    {
-        <= 0 => "out_of_stock",
-        <= LowStockDisplayThreshold => "low_stock",
-        _ => "in_stock"
-    });
+    internal static StockDto ToStock(int available) => StockDto.Of(available);
 
     internal static VariantPriceDto PriceFor(CachedVariant v, decimal vatRate, DateTime nowUtc)
     {
@@ -318,7 +315,8 @@ public sealed class StorefrontCatalogReader : IStorefrontCatalogReader
         if (cached.HasValue)
             return JsonSerializer.Deserialize<List<CategoryNodeDto>>((string)cached!, CacheJson.Options) ?? [];
 
-        var all = await _db.Categories.AsNoTracking().OrderBy(c => c.SortOrder).ThenBy(c => c.NameEn).ToListAsync(ct);
+        // Hidden categories (and everything under them) are left out of the menus.
+        var all = await _db.Categories.AsNoTracking().Where(c => !c.IsHidden).OrderBy(c => c.SortOrder).ThenBy(c => c.NameEn).ToListAsync(ct);
         var byParent = all.ToLookup(c => c.ParentId);
         CategoryNodeDto Build(Category c) => new(c.Id, c.NameEn, c.NameBn, c.Slug, c.MaterializedPath, c.Depth, c.ImageUrl,
             byParent[c.Id].Select(Build).ToList());
@@ -326,6 +324,23 @@ public sealed class StorefrontCatalogReader : IStorefrontCatalogReader
 
         await redis.StringSetAsync(StorefrontCacheKeys.Categories, JsonSerializer.Serialize(tree, CacheJson.Options), Jitter(StorefrontCacheKeys.ProductTtl));
         return tree;
+    }
+
+    public async Task<IReadOnlyList<BrandListItemDto>> GetBrandsAsync(CancellationToken ct = default)
+    {
+        var redis = _redis.GetDatabase();
+        var cached = await redis.StringGetAsync(StorefrontCacheKeys.Brands);
+        if (cached.HasValue)
+            return JsonSerializer.Deserialize<List<BrandListItemDto>>((string)cached!, CacheJson.Options) ?? [];
+
+        var brands = await _db.Brands.AsNoTracking()
+            .Where(b => !b.IsHidden && _db.Products.Any(p => p.BrandId == b.Id && p.Status == ProductStatus.Active && p.DeletedAtUtc == null))
+            .OrderBy(b => b.Name).ThenBy(b => b.Slug)
+            .Select(b => new BrandListItemDto(b.Slug, b.Name, b.LogoUrl))
+            .ToListAsync(ct);
+
+        await redis.StringSetAsync(StorefrontCacheKeys.Brands, JsonSerializer.Serialize(brands, CacheJson.Options), Jitter(StorefrontCacheKeys.BrandsTtl));
+        return brands;
     }
 
     public async Task<SlugLookupResult<PagedResult<ProductCardDto>>> ListProductsByCategoryAsync(
@@ -354,6 +369,11 @@ public sealed class StorefrontCatalogReader : IStorefrontCatalogReader
                 : SlugLookupResult<PagedResult<ProductCardDto>>.MovedTo(movedTo);
         }
 
+        // A hidden category, or one under a hidden category, has no storefront page.
+        var path = category.MaterializedPath;
+        if (await _db.Categories.AsNoTracking().AnyAsync(c => c.IsHidden && (c.Id == category.Id || path.StartsWith(c.MaterializedPath + ".")), ct))
+            return SlugLookupResult<PagedResult<ProductCardDto>>.NotFound();
+
         var prefix = category.MaterializedPath + ".";
         var basis = _db.Products.AsNoTracking()
             .Where(p => p.Status == ProductStatus.Active && p.DeletedAtUtc == null)
@@ -375,7 +395,7 @@ public sealed class StorefrontCatalogReader : IStorefrontCatalogReader
                 p.RatingCount,
                 p.CategoryId,
                 Brand = p.BrandId == null ? null : _db.Brands.Where(b => b.Id == p.BrandId).Select(b => b.Name).FirstOrDefault(),
-                Image = p.Media.OrderBy(m => m.Position).Select(m => new { m.Url, m.AltText }).FirstOrDefault(),
+                Image = p.Media.Where(m => m.Type == MediaType.Image).OrderBy(m => m.Position).Select(m => new { m.Id, m.Url, m.AltText, Uploaded = m.StorageKey != null }).FirstOrDefault(),
                 Variant = p.Variants.Where(v => v.Status == VariantStatus.Active).OrderByDescending(v => v.IsDefault).ThenBy(v => v.PriceMinor).FirstOrDefault(),
                 // Only active warehouses, the same set checkout reserves from, so the listing never promises stock it cannot sell.
                 Available = _db.InventoryItems.Where(i => p.Variants.Select(v => v.Id).Contains(i.VariantId)
@@ -402,7 +422,7 @@ public sealed class StorefrontCatalogReader : IStorefrontCatalogReader
                 SaleStartsAtUtc = v.SaleStartsAtUtc,
                 SaleEndsAtUtc = v.SaleEndsAtUtc
             }, vatByCategory.GetValueOrDefault(r.CategoryId, 0.05m), now);
-            return new ProductCardDto(r.Id, r.Slug, r.TitleEn, r.TitleBn, r.Brand, r.Image?.Url, r.Image?.AltText,
+            return new ProductCardDto(r.Id, r.Slug, r.TitleEn, r.TitleBn, r.Brand, r.Image is null ? null : r.Image.Uploaded ? ProductImageRules.PublicThumbUrl(r.Image.Id) : r.Image.Url, r.Image?.AltText,
                 price.Price, price.CompareAt, price.DiscountPercent, r.RatingAvg, r.RatingCount, ToStock(r.Available).Status);
         }).ToList();
 
@@ -462,6 +482,7 @@ public sealed class StorefrontCatalogReader : IStorefrontCatalogReader
         public DateTime? SaleEndsAtUtc { get; set; }
         public int MinOrderQty { get; set; } = 1;
         public int PackSize { get; set; } = 1;
+        public string? ManufacturerPartNumber { get; set; }
     }
 
     #endregion

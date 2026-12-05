@@ -22,11 +22,13 @@ public static class IdentityTestKit
     private static readonly JwtTokenService Tokens =
         new("mechware-test-high-entropy-secret-key-256bit-2026!!", "https://api.example.test", "https://example.test", 15);
 
-    public static (MechwareDbContext Db, IdentityService Service) Open(PostgresDatabaseFixture fixture, IPasswordHasherService? hasher = null, MechwareDbContext? db = null)
+    public static (MechwareDbContext Db, IdentityService Service) Open(
+        PostgresDatabaseFixture fixture, IPasswordHasherService? hasher = null, MechwareDbContext? db = null,
+        ISmsProvider? sms = null, IOtpSmsGuard? smsGuard = null)
     {
         db ??= fixture.CreateContext();
-        var service = new IdentityService(hasher ?? Hasher, Tokens, Totp, new LoggingSmsProvider(NullLogger<LoggingSmsProvider>.Instance), db,
-            new GoogleIdTokenVerifier(GoogleClientId, GoogleKeys));
+        var service = new IdentityService(hasher ?? Hasher, Tokens, Totp, sms ?? new LoggingSmsProvider(NullLogger<LoggingSmsProvider>.Instance),
+            smsGuard ?? UnlimitedOtpSms.Instance, db, new GoogleIdTokenVerifier(GoogleClientId, GoogleKeys));
         return (db, service);
     }
 
@@ -77,6 +79,13 @@ public static class IdentityTestKit
         await using var db = fixture.CreateContext();
         await new IdentitySeeder(db, Hasher, Totp).SeedAsync(policy, bootstrap);
     }
+}
+
+/// <summary>No SMS limits: identity tests that are not about abuse limits (those are in <c>OtpSmsAbuseTests</c>).</summary>
+public sealed class UnlimitedOtpSms : IOtpSmsGuard
+{
+    public static readonly UnlimitedOtpSms Instance = new();
+    public Task AcquireAsync(string bdMobileE164, string? clientIp, CancellationToken cancellationToken = default) => Task.CompletedTask;
 }
 
 /// <summary>Counts how many times a password was checked, to prove unknown and known accounts cost the same.</summary>
@@ -411,6 +420,24 @@ public class IdentityServiceTests(PostgresDatabaseFixture fixture) : IClassFixtu
             new UpsertAddressRequestDto("Invalid Plant", "Engr. Test", "+8801711000001", "Plot 1", null, "Halishahar", "Dhaka", "Chattogram", "Chattogram EPZ (Halishahar)", "4223", false, false, null, null),
             "203.112.218.10"));
         (await mismatch.Should().ThrowAsync<ValidationException>()).WithMessage("*does not belong to division*");
+    }
+
+    [PostgresFact]
+    public async Task AnAddress_WithTextTooLongForItsColumn_IsAFieldError_NotAServerError()
+    {
+        var users = await IdentityTestKit.With(fixture, s => s.GetUsersForAuditAsync());
+        var buyer = users.First(u => u.Email == "buyer@mechware.com.bd");
+
+        UpsertAddressRequestDto Req(string label, string phone = "+8801711000004") => new(label, "Engr. Test", phone, "Plot 9", null, "Tongi", "Dhaka", "Gazipur", "Tongi Industrial Zone", "1710", false, false, null, null);
+
+        var tooLong = () => IdentityTestKit.With(fixture, s => s.CreateAddressAsync(buyer.Id, Req(new string('A', 51)), "203.112.218.10"));
+        (await tooLong.Should().ThrowAsync<ValidationException>()).Which.Errors.Should().ContainSingle(e => e.Field == "label");
+
+        var blank = () => IdentityTestKit.With(fixture, s => s.CreateAddressAsync(buyer.Id, Req("   "), "203.112.218.10"));
+        (await blank.Should().ThrowAsync<ValidationException>()).Which.Errors.Should().ContainSingle(e => e.Field == "label");
+
+        var created = await IdentityTestKit.With(fixture, s => s.CreateAddressAsync(buyer.Id, Req(new string('B', 50)), "203.112.218.10"));
+        created.Label.Should().HaveLength(50);
     }
 
     [PostgresFact]

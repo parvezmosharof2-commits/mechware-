@@ -3,32 +3,32 @@
 @tailwind utilities;
 
 :root {
-  --bg: #060B18;
-  --bg-subtle: #0A1128;
-  --bg-muted: #101B3B;
-  --surface: #0D1635;
-  --border: #1B2B55;
-  --border-strong: #2A4078;
-  --text: #F8FAFC;
-  --text-muted: #94A3B8;
-  --text-subtle: #8393AB;
-  --primary: #F8FAFC;
-  --primary-fg: #060B18;
-  --accent: #00E5FF;
-  --accent-fg: #060B18;
-  --accent-hover: #38EFFF;
-  --brand-navy: #0F3E7D;
-  --brand-blue: #1A5CB0;
-  --deal: #F87171;
-  --fault: #F87171;
-  --success: #34D399;
-  --online: #34D399;
-  --warning: #FBBF24;
-  --pending: #FBBF24;
-  --status-online: #34D399;
-  --status-pending: #FBBF24;
-  --status-fault: #F87171;
-  --focus-ring: #00E5FF;
+  --bg: #FFFFFF;
+  --bg-subtle: #F5F6F8;
+  --bg-muted: #E6ECF2;
+  --surface: #FFFFFF;
+  --border: #D5DEE7;
+  --border-strong: #9FB0C2;
+  --text: #0B1B3F;
+  --text-muted: #44566C;
+  --text-subtle: #5B6B7F;
+  --primary: #002060;
+  --primary-fg: #FFFFFF;
+  --accent: #B93E00;
+  --accent-fg: #FFFFFF;
+  --accent-hover: #9E3500;
+  --brand-navy: #002060;
+  --brand-blue: #215968;
+  --deal: #C62828;
+  --fault: #C62828;
+  --success: #0F7B4F;
+  --online: #0F7B4F;
+  --warning: #A15C00;
+  --pending: #A15C00;
+  --status-online: #0F7B4F;
+  --status-pending: #A15C00;
+  --status-fault: #C62828;
+  --focus-ring: #B93E00;
 }
 
 .light {
@@ -83,4 +83,19 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--border-strong);
+}
+
+@media print {
+  body > header,
+  body > footer,
+  .skip-link {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .legal-doc a {
+    text-decoration: underline;
+  }
 }

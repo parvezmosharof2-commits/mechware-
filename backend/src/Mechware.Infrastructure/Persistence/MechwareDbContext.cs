@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Mechware.Domain.Approvals;
@@ -18,7 +19,7 @@ namespace Mechware.Infrastructure.Persistence;
 /// <summary>
 /// EF Core DbContext for MECHWARE platform with Fluent API configurations for Phase 3 Identity & Access.
 /// </summary>
-public sealed class MechwareDbContext : DbContext
+public sealed class MechwareDbContext : DbContext, IDataProtectionKeyContext
 {
     public MechwareDbContext(DbContextOptions<MechwareDbContext> options) : base(options)
     {
@@ -42,6 +43,7 @@ public sealed class MechwareDbContext : DbContext
     public DbSet<Permission> Permissions => Set<Permission>();
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
     public DbSet<UserRole> UserRoles => Set<UserRole>();
+    public DbSet<StaffRoleChange> StaffRoleChanges => Set<StaffRoleChange>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<OtpCode> OtpCodes => Set<OtpCode>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
@@ -54,6 +56,16 @@ public sealed class MechwareDbContext : DbContext
     public DbSet<Product> Products => Set<Product>();
     public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
     public DbSet<ProductMedia> ProductMedia => Set<ProductMedia>();
+    public DbSet<CatalogImageDownload> CatalogImageDownloads => Set<CatalogImageDownload>();
+    /// <summary>The company profile's photo ribbon; the files are in the object store (keys content/company-profile/...).</summary>
+    public DbSet<Mechware.Domain.Content.ShowcasePhoto> ShowcasePhotos => Set<Mechware.Domain.Content.ShowcasePhoto>();
+    /// <summary>The company profile's projects, their photos and video (keys content/company-profile/projects/...) and client names.</summary>
+    public DbSet<Mechware.Domain.Content.ProfileProject> ProfileProjects => Set<Mechware.Domain.Content.ProfileProject>();
+    public DbSet<Mechware.Domain.Content.ProfileProjectPhoto> ProfileProjectPhotos => Set<Mechware.Domain.Content.ProfileProjectPhoto>();
+    public DbSet<Mechware.Domain.Content.ProfileProjectVideo> ProfileProjectVideos => Set<Mechware.Domain.Content.ProfileProjectVideo>();
+    public DbSet<Mechware.Domain.Content.ProfileClient> ProfileClients => Set<Mechware.Domain.Content.ProfileClient>();
+    /// <summary>The company profile's hero: one row of texts and media metadata (files under content/company-profile/hero/...).</summary>
+    public DbSet<Mechware.Domain.Content.ProfileHero> ProfileHeroes => Set<Mechware.Domain.Content.ProfileHero>();
     public DbSet<ProductDocument> ProductDocuments => Set<ProductDocument>();
     public DbSet<AttributeDefinition> Attributes => Set<AttributeDefinition>();
     public DbSet<AttributeValue> AttributeValues => Set<AttributeValue>();
@@ -62,11 +74,14 @@ public sealed class MechwareDbContext : DbContext
     public DbSet<Warehouse> Warehouses => Set<Warehouse>();
     public DbSet<InventoryItem> InventoryItems => Set<InventoryItem>();
     public DbSet<StockReservation> StockReservations => Set<StockReservation>();
+    public DbSet<StockMovement> StockMovements => Set<StockMovement>();
     public DbSet<Review> Reviews => Set<Review>();
     public DbSet<ReviewMedia> ReviewMedia => Set<ReviewMedia>();
     public DbSet<Question> Questions => Set<Question>();
     public DbSet<Answer> Answers => Set<Answer>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+    public DbSet<NotificationLogEntry> NotificationLog => Set<NotificationLogEntry>();
+    public DbSet<InAppNotification> InAppNotifications => Set<InAppNotification>();
 
     // B2B company accounts
     public DbSet<Company> Companies => Set<Company>();
@@ -74,6 +89,10 @@ public sealed class MechwareDbContext : DbContext
     public DbSet<CostCentre> CostCentres => Set<CostCentre>();
     public DbSet<CompanyMember> CompanyMembers => Set<CompanyMember>();
     public DbSet<CompanyInvitationDecline> CompanyInvitationDeclines => Set<CompanyInvitationDecline>();
+    // Credit ledger (B3.3, append-only) and its payments and adjustments (B3.3b, changed only step by step): triggers in CreditLedgerSql.
+    public DbSet<Mechware.Domain.Credit.CreditLedgerEntry> CreditLedgerEntries => Set<Mechware.Domain.Credit.CreditLedgerEntry>();
+    public DbSet<Mechware.Domain.Credit.CreditPayment> CreditPayments => Set<Mechware.Domain.Credit.CreditPayment>();
+    public DbSet<Mechware.Domain.Credit.CreditAdjustment> CreditAdjustments => Set<Mechware.Domain.Credit.CreditAdjustment>();
 
     // Approvals
     public DbSet<ApprovalRule> ApprovalRules => Set<ApprovalRule>();
@@ -85,13 +104,43 @@ public sealed class MechwareDbContext : DbContext
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<OrderEventRecord> OrderEvents => Set<OrderEventRecord>();
     public DbSet<IdempotencyRecord> IdempotencyKeys => Set<IdempotencyRecord>();
+    /// <summary>F2.1 return requests; lines load through the aggregate, quantity guard in ReturnSql.</summary>
+    public DbSet<Mechware.Domain.Returns.ReturnRequest> ReturnRequests => Set<Mechware.Domain.Returns.ReturnRequest>();
+    /// <summary>F2.2 photos of a return (at most five, slot unique per return); the files are in the object store.</summary>
+    public DbSet<Mechware.Domain.Returns.ReturnPhoto> ReturnPhotos => Set<Mechware.Domain.Returns.ReturnPhoto>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<PaymentEvent> PaymentEvents => Set<PaymentEvent>();
     public DbSet<Refund> Refunds => Set<Refund>();
+    public DbSet<BankTransferReceipt> BankTransferReceipts => Set<BankTransferReceipt>();
     public DbSet<PromotionDefinition> Promotions => Set<PromotionDefinition>();
     public DbSet<PromotionUserUsage> PromotionUserUsage => Set<PromotionUserUsage>();
     public DbSet<CouponFailureWindow> CouponFailureWindows => Set<CouponFailureWindow>();
     public DbSet<PromotionRedemption> PromotionRedemptions => Set<PromotionRedemption>();
+
+    public DbSet<Mechware.Domain.Shipping.ShippingZone> ShippingZones => Set<Mechware.Domain.Shipping.ShippingZone>();
+
+    // Price lists (D2.4): entries and contributors are loaded through the aggregate; triggers in PriceListSql.
+    public DbSet<Mechware.Domain.Pricing.PriceLists.PriceList> PriceLists => Set<Mechware.Domain.Pricing.PriceLists.PriceList>();
+    public DbSet<Mechware.Domain.Pricing.PriceLists.MarginFloor> MarginFloors => Set<Mechware.Domain.Pricing.PriceLists.MarginFloor>();
+
+    // RFQs and quotes (D4.4): lines and contributors are loaded through their aggregate; triggers in QuoteSql.
+    public DbSet<Mechware.Domain.Quotes.QuoteTermsSettings> QuoteTermsSettings => Set<Mechware.Domain.Quotes.QuoteTermsSettings>();
+    public DbSet<Mechware.Domain.Quotes.Rfq> Rfqs => Set<Mechware.Domain.Quotes.Rfq>();
+    public DbSet<Mechware.Domain.Quotes.Quote> Quotes => Set<Mechware.Domain.Quotes.Quote>();
+    public DbSet<Mechware.Domain.Quotes.QuoteVersion> QuoteVersions => Set<Mechware.Domain.Quotes.QuoteVersion>();
+
+    /// <summary>E6.2 gap-free numbering counters; written only by InvoiceNumberAllocator's raw SQL, guard in InvoiceNumberingSql.</summary>
+    public DbSet<Mechware.Domain.Invoicing.InvoiceNumberCounter> InvoiceNumberCounters => Set<Mechware.Domain.Invoicing.InvoiceNumberCounter>();
+
+    /// <summary>E6.3b issued invoices and credit notes with their lines: insert-only, guards and COMMIT checks in InvoiceSql.</summary>
+    public DbSet<Mechware.Domain.Invoicing.Invoice> Invoices => Set<Mechware.Domain.Invoicing.Invoice>();
+    public DbSet<Mechware.Domain.Invoicing.InvoiceLine> InvoiceLines => Set<Mechware.Domain.Invoicing.InvoiceLine>();
+    public DbSet<Mechware.Domain.Invoicing.CreditNoteRequest> CreditNoteRequests => Set<Mechware.Domain.Invoicing.CreditNoteRequest>();
+    /// <summary>E6.6a VDS/AIT certificates; caps at COMMIT and the guard in TaxWithholdingSql.</summary>
+    public DbSet<Mechware.Domain.Invoicing.TaxWithholding> TaxWithholdings => Set<Mechware.Domain.Invoicing.TaxWithholding>();
+
+    /// <summary>ASP.NET Core Data Protection key ring, shared by all API instances (Security.DataProtectionKeyRing).</summary>
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

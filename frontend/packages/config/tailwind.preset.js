@@ -46,6 +46,27 @@ module.exports = {
           navy: 'var(--brand-navy, #0F3E7D)',
           blue: 'var(--brand-blue, #1A5CB0)',
         },
+        // The owner's letterhead and company-profile palette (fixed brand colours, the same in light and dark mode).
+        mw: {
+          navy: '#0B2545', // letterhead navy: the MECHWARE name, header rules
+          'navy-deep': '#002060', // the PowerPoint navy: process steps
+          night: '#050F1C', // the SCADA video dialog
+          teal: '#1F6F78', // letterhead teal: tagline, accents on light
+          'teal-light': '#9FDDE2', // teal on dark sections
+          'teal-glow': '#7FD6DD', // links on dark sections
+          ice: '#CFE9ED', // monitor captions
+          peach: '#F4B48C', // eyebrows and accents on dark sections
+          coral: '#F28B5E',
+          mint: '#8FE3B5',
+          green: '#0F7B4F',
+          'green-dark': '#0B6B44',
+          mist: '#F1F5F9', // client initials tile
+          cream: '#FFEFE4',
+          'cream-light': '#FFF7F1',
+          run: '#4ADE80', // the SCADA "running" green
+          'run-light': '#86EFAC',
+          'run-ink': '#052E16', // text on the running green
+        },
         fg: {
           primary: 'var(--text, #F8FAFC)',
           secondary: 'var(--text-muted, #94A3B8)',

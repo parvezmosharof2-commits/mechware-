@@ -178,7 +178,7 @@ export class MechWareApiClient {
     this.autoRefreshOn401 = config.autoRefreshOn401 ?? true;
   }
 
-  public async fetch<T>(path: string, options: RequestInit = {}, isRetry = false): Promise<T> {
+  public async fetch<T>(path: string, options: RequestInit = {}, isRetry = false, asBytes = false): Promise<T> {
     const cleanPath = path.replace(/^\//, '');
     const url = `${this.baseUrl}/${cleanPath}`;
     const headers = new Headers(options.headers);
@@ -205,6 +205,8 @@ export class MechWareApiClient {
       !isRetry &&
       this.autoRefreshOn401 &&
       !cleanPath.startsWith('api/v1/auth/login') &&
+      // A refused Google ID token (expired, account locked) is an answer, not a lost session: never resend the credential.
+      !cleanPath.startsWith('api/v1/auth/google') &&
       !cleanPath.startsWith('api/v1/auth/refresh') &&
       !cleanPath.startsWith('api/v1/auth/2fa/enroll')
     ) {
@@ -212,7 +214,7 @@ export class MechWareApiClient {
       if (refreshedToken) {
         const retryHeaders = new Headers(options.headers);
         retryHeaders.set('Authorization', `Bearer ${refreshedToken}`);
-        return this.fetch<T>(path, { ...options, headers: retryHeaders }, true);
+        return this.fetch<T>(path, { ...options, headers: retryHeaders }, true, asBytes);
       }
       defaultTokenVault.clear();
       if (this.onUnauthorized) {
@@ -246,7 +248,37 @@ export class MechWareApiClient {
       return {} as T;
     }
 
-    return response.json() as Promise<T>;
+    return (asBytes ? response.arrayBuffer() : response.json()) as Promise<T>;
+  }
+
+  /**
+   * A file download (a CSV): the same sign-in, refresh and error handling as `fetch`, but a 200 returns the raw bytes. Bytes, not text:
+   * `Response.text()` drops the UTF-8 byte-order mark that Excel needs to read the file.
+   */
+  public fetchBytes(path: string, options: RequestInit = {}): Promise<ArrayBuffer> {
+    return this.fetch<ArrayBuffer>(path, options, false, true);
+  }
+
+  /** A multipart upload with progress (`fetch` cannot report one): same Bearer token, errors thrown as problem details. No silent refresh: a 401 is thrown. */
+  public async upload<T>(path: string, form: FormData, onProgress?: (fraction: number) => void, method: 'POST' | 'PUT' = 'POST'): Promise<T> {
+    const token = this.getAccessToken ? await this.getAccessToken() : null;
+    return new Promise<T>((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open(method, `${this.baseUrl}/${path.replace(/^\//, '')}`);
+      xhr.withCredentials = true;
+      if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+      xhr.upload.onprogress = (e) => { if (e.lengthComputable && e.total > 0) onProgress?.(e.loaded / e.total); };
+      xhr.onerror = () => reject(new TypeError('Network error'));
+      xhr.onload = () => {
+        let body: unknown = null;
+        try { body = xhr.responseText ? JSON.parse(xhr.responseText) : null; } catch { body = null; }
+        if (xhr.status >= 200 && xhr.status < 300) { resolve((body ?? {}) as T); return; }
+        const problem = (typeof body === 'object' && body !== null ? body : { type: 'https://api.mechware.com.bd/errors/HTTP_ERROR', title: xhr.statusText || 'HTTP Error' }) as ProblemDetails;
+        problem.status ??= xhr.status;
+        reject(problem);
+      };
+      xhr.send(form);
+    });
   }
 
   private async tryRefreshAccessToken(): Promise<string | null> {
@@ -446,6 +478,8 @@ export class MechWareApiClient {
 }
 
 export { createInMemoryTokenVault };
+export * from "./storefront-model";
+export * from "./storefront";
 
 export * from "./companies-model";
 export * from "./companies";
@@ -453,3 +487,80 @@ export * from "./problems";
 export * from "./approvals-model";
 export * from "./approvals";
 export * from "./staff";
+export * from "./catalog-import-model";
+export * from "./catalog-import";
+export * from "./cart-model";
+export * from "./cart";
+export * from "./checkout-model";
+export * from "./orders-model";
+export * from "./orders";
+export * from "./price-lists-model";
+export * from "./price-lists";
+export * from "./shipping-model";
+export * from "./shipping";
+export * from "./lookups-model";
+export * from "./lookups";
+export * from "./quick-order-model";
+export * from "./quick-order";
+export * from "./margin-floors-model";
+export * from "./margin-floors";
+export * from "./catalog-admin-model";
+export * from "./catalog-admin";
+export * from "./product-create-model";
+export * from "./product-create";
+export * from "./product-documents-model";
+export * from "./product-documents";
+export * from "./product-images-model";
+export * from "./product-images";
+export * from "./company-profile-model";
+export * from "./company-profile";
+export * from "./company-profile-hero-model";
+export * from "./company-profile-hero";
+export * from "./product-image-import-model";
+export * from "./product-image-import";
+export * from "./product-attributes-model";
+export * from "./product-attributes";
+export * from "./catalog-taxonomy-model";
+export * from "./catalog-taxonomy";
+export * from "./credit-payments-model";
+export * from "./credit-payments";
+export * from "./bank-transfers-model";
+export * from "./bank-transfers";
+export * from "./credit-books-model";
+export * from "./credit-books";
+export * from "./credit-buyer-model";
+export * from "./credit-buyer";
+export * from "./audit-model";
+export * from "./audit-read-model";
+export * from "./audit";
+export * from "./staff-orders-model";
+export * from "./staff-orders-read-model";
+export * from "./staff-fulfilment-model";
+export * from "./staff-orders";
+export * from "./staff-users-model";
+export * from "./staff-users";
+export * from "./rfq-buyer-model";
+export * from "./rfq-buyer";
+export * from "./quotes-buyer-model";
+export * from "./quotes-buyer";
+export * from "./quotes-desk-model";
+export * from "./quote-editor-model";
+export * from "./quote-lookups-model";
+export * from "./quote-approval-model";
+export * from "./quotes-desk";
+export * from "./quote-terms-model";
+export * from "./quote-terms";
+export * from "./returns-model";
+export * from "./returns";
+export * from "./notifications-model";
+export * from "./notifications";
+export * from "./invoices-model";
+export * from "./invoices";
+export * from "./invoices-staff-model";
+export * from "./invoices-staff";
+export * from "./credit-notes-staff-model";
+export * from "./credit-notes-staff";
+export * from "./vat-month-model";
+export * from "./vat-month";
+export * from "./withholdings-staff-model";
+export * from "./withholdings-staff";

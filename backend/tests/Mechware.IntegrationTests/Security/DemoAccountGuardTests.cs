@@ -17,12 +17,17 @@ public sealed class DemoAccountGuardTests
         new(environment, new Dictionary<string, string>
         {
             ["Jwt:Secret"] = "prod-like-secret-" + Guid.NewGuid().ToString("N"),
+            ["Invoicing:Mode"] = "Off",   // Production names the invoicing mode (ADR-0012 §3, E6.3c)
             ["Storage:AccessKey"] = "test-access-key",
             ["Encryption:FieldKey"] = TestEncryption.KeyBase64,
             ["Encryption:PreviousFieldKeys"] = TestEncryption.PreviousKeyBase64,
             ["Storage:SecretKey"] = "test-secret-key",
             ["Documents:LocalPath"] = TestEncryption.DocumentsPath,
-            ["Antivirus:Host"] = "127.0.0.1"
+            ["Antivirus:Host"] = "127.0.0.1",
+            ["Email:Host"] = "localhost",
+            ["Email:FromAddress"] = "no-reply@mechware.test",
+            ["Storefront:BaseUrl"] = "https://shop.mechware.test",
+            ["Search:ApiKey"] = "test-search-key"
         });
 
     private static MechwareDbContext Db(DbBackedFactory factory) =>

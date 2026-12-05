@@ -48,7 +48,32 @@ public class ApiSecurityRegressionTests : IClassFixture<ApiSecurityRegressionTes
         "GET api/v1/storefront/products/{slug}",
         "GET api/v1/storefront/pn",   // part-number look-up: published products only, at most 10, storefront rate limit (PartNumberLookupTests)
         "GET api/v1/storefront/products/{slug}/documents/{documentId:guid}",   // a published product's datasheet, public like its page; unpublished or obsolete products, other products' ids and missing files are 404 (ProductDocumentUploadTests)
+        "GET api/v1/storefront/product-images/{imageId:guid}",         // C10.4a a published product's picture (our JPEG); unpublished products and unknown ids are 404 (ProductImageUploadTests)
+        "GET api/v1/storefront/product-images/{imageId:guid}/thumb",
+        "GET api/v1/storefront/company-profile/photos",   // the company profile's photo ribbon (ids, descriptions, sizes, our URLs); every stored photo is public (ShowcasePhotoTests)
+        "GET api/v1/storefront/company-profile/photos/{photoId:guid}",   // our JPEG; unknown or deleted ids are 404
+        "GET api/v1/storefront/company-profile/photos/{photoId:guid}/thumb",
+        "GET api/v1/storefront/company-profile/projects",   // published projects only (text, our photo/video URLs); 60 s cache (ProfileProjectTests)
+        "GET api/v1/storefront/company-profile/projects/photos/{photoId:guid}",   // our JPEG of a published project; unpublished, unknown or deleted = 404
+        "GET api/v1/storefront/company-profile/projects/photos/{photoId:guid}/thumb",
+        "GET api/v1/storefront/company-profile/projects/videos/{videoId:guid}",   // a published project's scanned MP4 (video/mp4, nosniff, ranges); otherwise 404
+        "GET api/v1/storefront/company-profile/clients",   // published client names only (ProfileClientTests)
+        "GET api/v1/storefront/company-profile/hero",   // the hero's texts (null = built-in) and our media URLs with ?v=; read-only, 60 s cache (ProfileHeroTests)
+        "GET api/v1/storefront/company-profile/hero/poster",   // our re-encoded JPEG (no EXIF); empty slot = 404
+        "GET api/v1/storefront/company-profile/hero/video",   // the scanned wide MP4 (video/mp4, nosniff, ranges); empty slot = 404
+        "GET api/v1/storefront/company-profile/hero/video-mobile",   // the scanned phone MP4 (same); empty slot = 404
         "GET api/v1/storefront/categories",
+        "GET api/v1/storefront/brands",   // name, slug and logo of brands with a published product, public like the category tree (StorefrontReadTests)
+        "GET api/v1/search",   // published products only (the index holds nothing else), validated input, storefront rate limit (SearchApiTests)
+        "GET api/v1/search/autocomplete",   // titles of published products only, limit 10, storefront rate limit (SearchApiTests)
+        // The cart is open to guests (E1.3): a signed-in user is keyed by the access token, a guest by the signed __Host-mw_cart cookie; prices are the server's own (CartApiTests).
+        // Quick-order line validation (D5.2): reads only the pasted text; public prices and stock bands the storefront already shows; per-IP rate limit.
+        "POST api/v1/quick-order/validate",
+        "GET api/v1/cart",
+        "DELETE api/v1/cart",
+        "POST api/v1/cart/items",
+        "PUT api/v1/cart/items/{variantId:guid}",
+        "DELETE api/v1/cart/items/{variantId:guid}",
         "POST api/v1/payments/webhooks/{provider}",   // provider-to-server; its authority is the HMAC signature over the raw body, checked in PaymentService
         "GET api/v1/storefront/categories/{slug}/products",
         "* /health/live",
@@ -88,9 +113,11 @@ public class ApiSecurityRegressionTests : IClassFixture<ApiSecurityRegressionTes
             .ToList();
     }
 
+    // A value each route constraint accepts, so the probe reaches the endpoint (and its authorization) instead of a 404 (D4.7: {versionNo:int}).
     private static string Concrete(string pattern) =>
         "/" + Regex.Replace(pattern.TrimStart('/'), "{([^}:]+)(:[^}]+)?}", m =>
-            m.Groups[2].Value.Contains("guid", StringComparison.OrdinalIgnoreCase) ? Guid.NewGuid().ToString() : "probe");
+            m.Groups[2].Value.Contains("guid", StringComparison.OrdinalIgnoreCase) ? Guid.NewGuid().ToString()
+            : m.Groups[2].Value.Contains("int", StringComparison.OrdinalIgnoreCase) ? "1" : "probe");
 
     [PostgresFact]
     public void EveryEndpoint_IsProtectedOrOnTheReviewedPublicAllowList()
@@ -242,10 +269,15 @@ public class ApiSecurityRegressionTests : IClassFixture<ApiSecurityRegressionTes
         await using var factory = new DbBackedFactory("Production", new Dictionary<string, string>
         {
             ["Jwt:Secret"] = "prod-like-secret-" + Guid.NewGuid().ToString("N"),
+            ["Invoicing:Mode"] = "Off",   // Production names the invoicing mode (ADR-0012 §3, E6.3c)
             ["Storage:AccessKey"] = "test-access-key",
             ["Storage:SecretKey"] = "test-secret-key",
             ["Documents:LocalPath"] = TestEncryption.DocumentsPath,
             ["Antivirus:Host"] = "127.0.0.1",
+            ["Email:Host"] = "localhost",
+            ["Email:FromAddress"] = "no-reply@mechware.test",
+            ["Storefront:BaseUrl"] = "https://shop.mechware.test",
+            ["Search:ApiKey"] = "test-search-key",
             ["Encryption:FieldKey"] = key is null ? "" : Convert.ToBase64String(Mechware.Infrastructure.Security.FieldEncryption.DevelopmentKey)
         });
         FluentActions.Invoking(() => factory.CreateClient()).Should().Throw<Exception>().Where(e => e.ToString().Contains(message));
@@ -262,6 +294,7 @@ public class ApiSecurityRegressionTests : IClassFixture<ApiSecurityRegressionTes
         var settings = new Dictionary<string, string>
         {
             ["Jwt:Secret"] = "prod-like-secret-" + Guid.NewGuid().ToString("N"),
+            ["Invoicing:Mode"] = "Off",   // Production names the invoicing mode (ADR-0012 §3, E6.3c)
             ["Storage:AccessKey"] = "test-access-key",
             ["Storage:SecretKey"] = "test-secret-key",
             ["Encryption:FieldKey"] = TestFieldKey,
@@ -341,12 +374,17 @@ public class ApiSecurityRegressionTests : IClassFixture<ApiSecurityRegressionTes
         await using var factory = new DbBackedFactory("Staging", new Dictionary<string, string>
         {
             ["Jwt:Secret"] = "staging-like-secret-" + Guid.NewGuid().ToString("N"),
+            ["Invoicing:Mode"] = "Off",   // Production names the invoicing mode (ADR-0012 §3, E6.3c)
             ["Storage:AccessKey"] = "test-access-key",
             ["Encryption:FieldKey"] = TestFieldKey,
             ["Encryption:PreviousFieldKeys"] = TestEncryption.PreviousKeyBase64,
             ["Storage:SecretKey"] = "test-secret-key",
             ["Documents:LocalPath"] = TestEncryption.DocumentsPath,
-            ["Antivirus:Host"] = "127.0.0.1"
+            ["Antivirus:Host"] = "127.0.0.1",
+            ["Email:Host"] = "localhost",
+            ["Email:FromAddress"] = "no-reply@mechware.test",
+            ["Storefront:BaseUrl"] = "https://shop.mechware.test",
+            ["Search:ApiKey"] = "test-search-key"
         });
         var client = factory.CreateClient();
 
@@ -379,12 +417,17 @@ public class ApiSecurityRegressionTests : IClassFixture<ApiSecurityRegressionTes
         await using var factory = new DbBackedFactory("Production", new Dictionary<string, string>
         {
             ["Jwt:Secret"] = "prod-like-secret-" + Guid.NewGuid().ToString("N"),
+            ["Invoicing:Mode"] = "Off",   // Production names the invoicing mode (ADR-0012 §3, E6.3c)
             ["Storage:AccessKey"] = "test-access-key",
             ["Encryption:FieldKey"] = TestFieldKey,
             ["Encryption:PreviousFieldKeys"] = TestEncryption.PreviousKeyBase64,
             ["Storage:SecretKey"] = "test-secret-key",
             ["Documents:LocalPath"] = TestEncryption.DocumentsPath,
             ["Antivirus:Host"] = "127.0.0.1",
+            ["Email:Host"] = "localhost",
+            ["Email:FromAddress"] = "no-reply@mechware.test",
+            ["Storefront:BaseUrl"] = "https://shop.mechware.test",
+            ["Search:ApiKey"] = "test-search-key",
             ["Identity:BootstrapAdmin:Email"] = email,
             ["Identity:BootstrapAdmin:Password"] = password,
             ["Identity:BootstrapAdmin:TotpSecret"] = secret
@@ -412,11 +455,16 @@ public class ApiSecurityRegressionTests : IClassFixture<ApiSecurityRegressionTes
         new("Production", new Dictionary<string, string>
         {
             ["Jwt:Secret"] = jwtSecret,
+            ["Invoicing:Mode"] = "Off",   // Production names the invoicing mode (ADR-0012 §3, E6.3c)
             ["Storage:AccessKey"] = "test-access-key",
             ["Encryption:FieldKey"] = TestFieldKey,
             ["Encryption:PreviousFieldKeys"] = TestEncryption.PreviousKeyBase64,
             ["Storage:SecretKey"] = "test-secret-key",
             ["Documents:LocalPath"] = TestEncryption.DocumentsPath,
-            ["Antivirus:Host"] = "127.0.0.1"
+            ["Antivirus:Host"] = "127.0.0.1",
+            ["Email:Host"] = "localhost",
+            ["Email:FromAddress"] = "no-reply@mechware.test",
+            ["Storefront:BaseUrl"] = "https://shop.mechware.test",
+            ["Search:ApiKey"] = "test-search-key"
         });
 }

@@ -60,12 +60,19 @@ export async function totp(secret, now = Date.now()) {
 }
 
 export async function apiLogin(user) {
-  const r = await fetch(`${API}/api/v1/auth/login`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ identifier: user.email, password: user.password })
-  });
-  return (await r.json()).data.accessToken;
+  // Right after a database reset the API can answer a login with a transient 5xx for a few seconds: retry before giving up.
+  let last = null;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const r = await fetch(`${API}/api/v1/auth/login`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ identifier: user.email, password: user.password })
+    });
+    last = { status: r.status, body: await r.json().catch(() => ({})) };
+    if (last.body?.data?.accessToken) return last.body.data.accessToken;
+    await new Promise((res) => setTimeout(res, 3000));
+  }
+  throw new Error(`API login for ${user.email} failed: ${last.status} ${JSON.stringify(last.body).slice(0, 200)}`);
 }
 
 export async function apiCall(token, method, path, body) {

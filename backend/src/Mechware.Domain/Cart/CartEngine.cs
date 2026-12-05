@@ -1,3 +1,5 @@
+using Mechware.Domain.Catalog;
+using Mechware.Domain.Common;
 using Mechware.Domain.Common.Exceptions;
 
 namespace Mechware.Domain.Cart;
@@ -14,7 +16,12 @@ public sealed record Cart(IReadOnlyList<CartItem> Items, int Version = 0)
 /// <param name="Sellable">Active, published and visible to this buyer.</param>
 /// <param name="Available">Units that can still be reserved (on hand minus reserved).</param>
 public sealed record VariantFacts(
-    Guid VariantId, bool Sellable, long UnitNetMinor, int Available, int MinOrderQty = 1, int PackSize = 1);
+    Guid VariantId, bool Sellable, long UnitNetMinor, int Available, int MinOrderQty = 1, int PackSize = 1)
+{
+    /// <summary>Snapshot of a catalog SKU with its order units. The cart knows the catalog; the catalog does not know the cart.</summary>
+    public static VariantFacts From(ProductVariant variant, bool sellable, long unitNetMinor, int available) =>
+        new(variant.Id, sellable, unitNetMinor, available, variant.MinOrderQty, variant.PackSize);
+}
 
 public enum CartNoticeKind
 {
@@ -24,12 +31,18 @@ public enum CartNoticeKind
     Unavailable = 4,
     BelowMinimumOrder = 5,
     QuantityAdjustedToPack = 6,
-    QuantityCapped = 7
+    QuantityCapped = 7,
+
+    /// <summary>A guest line was left out of a merge because the cart already held <see cref="CartEngine.MaxLines"/> lines.</summary>
+    CartFull = 8
 }
 
 public sealed record CartNotice(CartNoticeKind Kind, Guid VariantId, long? Was = null, long? Now = null);
 
 public sealed record CartChange(Cart Cart, IReadOnlyList<CartNotice> Notices);
+
+/// <summary>A quantity fitted to the order units of a variant, and why it moved (null = unchanged).</summary>
+public readonly record struct OrderUnitFit(int Quantity, CartNoticeKind? Notice);
 
 /// <summary>
 /// Pure cart rules (Phase 8): add, set, remove, merge a guest cart into a signed-in one, and re-validate against the
@@ -37,8 +50,8 @@ public sealed record CartChange(Cart Cart, IReadOnlyList<CartNotice> Notices);
 /// </summary>
 public static class CartEngine
 {
-    public const int MaxLines = 100;
-    public const int MaxQuantityPerLine = 10_000;
+    public const int MaxLines = OrderLimits.MaxCartLines;
+    public const int MaxQuantityPerLine = OrderLimits.MaxQuantityPerLine;
 
     public static Cart Add(Cart cart, VariantFacts facts, int quantity)
     {
@@ -77,6 +90,31 @@ public static class CartEngine
         return new Cart(items, cart.Version + 1);
     }
 
+    /// <summary>
+    /// The quantity a buyer who asked for <paramref name="requested"/> units gets on one line, under the same order-unit rules
+    /// <see cref="Set"/> enforces: at least the minimum, whole packs. Rounds up (the quick order tells the buyer; the cart's
+    /// <see cref="Revalidate"/> rounds down because it must never raise a quantity the buyer chose). Not capped: the caller
+    /// checks <see cref="MaxQuantityPerLine"/> and stock. <see cref="OrderUnitFit.Notice"/> is null when nothing changed.
+    /// </summary>
+    public static OrderUnitFit FitToOrderUnits(int requested, int minOrderQty, int packSize)
+    {
+        long min = Math.Max(1, minOrderQty), pack = Math.Max(1, packSize), quantity = Math.Max(1, requested);
+        CartNoticeKind? notice = null;
+        if (quantity < min)
+        {
+            quantity = min;
+            notice = CartNoticeKind.BelowMinimumOrder;
+        }
+
+        if (quantity % pack != 0)
+        {
+            quantity = (quantity + pack - 1) / pack * pack;
+            notice ??= CartNoticeKind.QuantityAdjustedToPack;
+        }
+
+        return new OrderUnitFit((int)Math.Min(quantity, int.MaxValue), notice);
+    }
+
     public static Cart Remove(Cart cart, Guid variantId) =>
         cart.Items.Any(i => i.VariantId == variantId)
             ? new Cart(cart.Items.Where(i => i.VariantId != variantId).ToList(), cart.Version + 1)
@@ -84,8 +122,10 @@ public static class CartEngine
 
     /// <summary>
     /// Folds a guest cart into the signed-in buyer's cart on login. Quantities of the same variant add up (capped);
-    /// the buyer's own lines keep their position, new guest lines follow in the guest's order. Safe to run twice on the
-    /// same inputs: it depends only on its arguments.
+    /// the buyer's own lines keep their position, new guest lines follow in the guest's order; a guest line that would be
+    /// line 101 is left out with a <see cref="CartNoticeKind.CartFull"/> notice. Pure (depends only on its arguments) but
+    /// not idempotent: merging the result with the same guest again adds the guest's quantities again, so a guest cart
+    /// must be merged at most once (the store commits the merged cart and deletes the guest cart in one step, E1.4).
     /// </summary>
     public static CartChange Merge(Cart user, Cart guest)
     {
@@ -104,6 +144,10 @@ public static class CartEngine
             else if (items.Count < MaxLines)
             {
                 items.Add(g);
+            }
+            else
+            {
+                notices.Add(new(CartNoticeKind.CartFull, g.VariantId, g.Quantity, 0));
             }
         }
 

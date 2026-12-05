@@ -40,7 +40,8 @@ public static class OrderStateMachine
         [OrderStatus.Confirmed] = [OrderStatus.Processing, OrderStatus.Cancelled],
         [OrderStatus.Processing] = [OrderStatus.Packed, OrderStatus.Cancelled],
         [OrderStatus.Packed] = [OrderStatus.Shipped, OrderStatus.Cancelled],
-        [OrderStatus.Shipped] = [OrderStatus.OutForDelivery, OrderStatus.DeliveryFailed],
+        // Shipped → Delivered: manual fulfilment (F1.1) has no courier scan for "out for delivery"; courier adapters (F1.2) use that step.
+        [OrderStatus.Shipped] = [OrderStatus.OutForDelivery, OrderStatus.Delivered, OrderStatus.DeliveryFailed],
         [OrderStatus.OutForDelivery] = [OrderStatus.Delivered, OrderStatus.DeliveryFailed],
         [OrderStatus.Delivered] = [OrderStatus.Completed, OrderStatus.ReturnRequested],
         [OrderStatus.DeliveryFailed] = [OrderStatus.OutForDelivery, OrderStatus.Returned],
@@ -80,7 +81,7 @@ public static class OrderStateMachine
 public static class OrderNumber
 {
     // RFC 4648 base32 without padding. Ambiguous look-alikes are kept: the number is read from screens, not handwriting.
-    private const string Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+    internal const string Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"; // also quote and RFQ numbers
 
     public static string Generate(DateTime nowUtc, Func<int, int>? randomIndex = null)
     {

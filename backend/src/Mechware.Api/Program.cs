@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -19,6 +20,8 @@ using Mechware.Infrastructure;
 using Mechware.Infrastructure.Identity;
 using Mechware.Infrastructure.Persistence;
 using Mechware.Infrastructure.Persistence.Outbox;
+using Mechware.Infrastructure.Search;
+using Mechware.Infrastructure.Security;
 using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -32,8 +35,11 @@ Log.Logger = new LoggerConfiguration()
 builder.Host.UseSerilog();
 
 // 2. Strongly Typed Configuration with Startup Validation
+// One database for everything: ConnectionStrings:DefaultConnection, else the older Database:ConnectionString (MechwareDatabase).
+string databaseConnection = MechwareDatabase.ConnectionString(builder.Configuration);
 builder.Services.AddOptions<DatabaseOptions>()
     .BindConfiguration(DatabaseOptions.SectionName)
+    .PostConfigure(o => o.ConnectionString = databaseConnection)
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
@@ -49,10 +55,12 @@ builder.Services.AddOptions<JwtOptions>()
         "JWT Secret is a published development value; set Jwt__Secret from the secret store.")
     .ValidateOnStart();
 
+// Object storage is optional (no feature uses it yet); when Storage:ServiceUrl is set it must be complete.
 builder.Services.AddOptions<StorageOptions>()
     .BindConfiguration(StorageOptions.SectionName)
-    .ValidateDataAnnotations()
+    .Validate(o => o.IsValid(), StorageOptions.InvalidMessage)
     .ValidateOnStart();
+bool objectStorageConfigured = (builder.Configuration.GetSection(StorageOptions.SectionName).Get<StorageOptions>() ?? new()).IsConfigured;
 
 // 2.0a Application-level encryption of business identifiers (threat model v1, H4). Outside Development the key must come
 // from the secret store: the development key is published in this repository.
@@ -108,22 +116,69 @@ builder.Services.AddScoped<AuditLogSaveChangesInterceptor>();
 
 builder.Services.AddDbContext<MechwareDbContext>((sp, options) =>
 {
-    var dbConn = builder.Configuration.GetConnectionString("DefaultConnection")
-        ?? builder.Configuration.GetSection(DatabaseOptions.SectionName)["ConnectionString"]
-        ?? "Host=localhost;Port=5432;Database=mechware_db;Username=mechware;Password=mechware_dev_password";
-
-    options.UseNpgsql(dbConn)
+    options.UseNpgsql(databaseConnection)
         .AddInterceptors(
             sp.GetRequiredService<AuditLogSaveChangesInterceptor>(),
             sp.GetRequiredService<DomainEventOutboxInterceptor>());
 });
 
+// 2.3a Data Protection keys in the database, shared by every instance and kept across deploys. With
+// DataProtection:CertificatePath (PKCS#12 with private key) they are encrypted at rest; without it they are plain XML.
+bool dataProtectionKeysEncrypted = builder.Services.AddPersistedDataProtection(
+    builder.Configuration["DataProtection:CertificatePath"], builder.Configuration["DataProtection:CertificatePassword"]);
+
+// Shipping at checkout (E8.2): with no zone configured, Development/Testing may ship for 0; everywhere else orders are refused,
+// and turning the switch on outside Development/Testing stops the host here. Registered before AddCatalogServices (TryAdd).
+builder.Services.AddSingleton(Mechware.Infrastructure.Shipping.ShippingOptions.From(
+    builder.Configuration, developmentOrTesting: builder.Environment.IsDevelopment() || builder.Environment.EnvironmentName == "Testing"));
+// Legal delivery periods (E8.3): Delivery:SameCityDays / OtherCityDays / HandoverHours; a value that is not a whole number above 0 stops the host here.
+builder.Services.AddSingleton(Mechware.Infrastructure.Orders.DeliveryOptions.From(builder.Configuration));
+// Credit settlement (ADR-0010 §13): defaults pending owner confirmation, changed under Credit:*; an invalid value stops the host here.
+builder.Services.AddSingleton(Mechware.Application.Credit.CreditOptions.Validated(
+    builder.Configuration.GetSection(Mechware.Application.Credit.CreditOptions.SectionName).Get<Mechware.Application.Credit.CreditOptions>()));
+// Bank transfer (E5.6): account details only from configuration (Payments:BankTransfer:*); PayWithinWorkingDays outside 1-10 stops the host here.
+builder.Services.AddSingleton(Mechware.Application.Payments.BankTransferOptions.Validated(
+    builder.Configuration.GetSection(Mechware.Application.Payments.BankTransferOptions.SectionName).Get<Mechware.Application.Payments.BankTransferOptions>()));
+// Returns (F2.1): window days and non-returnable category slugs under Returns:* (owner/lawyer defaults); an invalid value stops the host here.
+builder.Services.AddSingleton(Mechware.Application.Orders.ReturnOptions.Validated(
+    builder.Configuration.GetSection(Mechware.Application.Orders.ReturnOptions.SectionName).Get<Mechware.Application.Orders.ReturnOptions>()));
+// RFQs and quotes (ADR-0011 §2, §15): the owner defaults, changed under Quotes:*; an invalid value stops the host here.
+builder.Services.AddSingleton((builder.Configuration.GetSection(Mechware.Domain.Quotes.QuoteOptions.Section).Get<Mechware.Domain.Quotes.QuoteOptions>() ?? new Mechware.Domain.Quotes.QuoteOptions()).Validated());
+// Invoicing (ADR-0012 §3, E6.3c): Production must name Invoicing:Mode; Specimen in Production or Live without the issuer facts stops the host here.
+builder.Services.AddSingleton((builder.Configuration.GetSection(Mechware.Domain.Invoicing.InvoicingOptions.Section).Get<Mechware.Domain.Invoicing.InvoicingOptions>() ?? new Mechware.Domain.Invoicing.InvoicingOptions()).Validated(builder.Environment.IsProduction()));
+// Quote PDF letterhead and terms (ADR-0011 §10, docs/COMPANY_FACTS.md): the owner's pad facts as defaults, changed under QuotePdf:*.
+builder.Services.AddSingleton(builder.Configuration.GetSection(Mechware.Application.Quotes.QuotePdfOptions.Section).Get<Mechware.Application.Quotes.QuotePdfOptions>() ?? new Mechware.Application.Quotes.QuotePdfOptions());
+// Price lists (D2.4): below-cost prices are refused; Pricing:AllowBelowCost=true outside Development/Testing stops the host here.
+builder.Services.AddSingleton(Mechware.Infrastructure.Pricing.PricingOptions.From(
+    builder.Configuration, developmentOrTesting: builder.Environment.IsDevelopment() || builder.Environment.EnvironmentName == "Testing"));
+
 // 2.4 Phase 4 Catalog, Inventory, Outbox and storefront cache (hosted workers live in Mechware.Worker)
 builder.Services.AddCatalogServices();
+
+// Storefront search (C6.3): the API only queries the engine; indexing runs in the Worker.
+var searchOptions = builder.Configuration.GetSection(SearchOptions.SectionName).Get<SearchOptions>() ?? new SearchOptions();
+builder.Services.AddSearch(searchOptions, requireRealSetup: !(builder.Environment.IsDevelopment() || builder.Environment.EnvironmentName == "Testing"));
+
+builder.Services.AddNotifications(
+    builder.Configuration.GetSection(Mechware.Infrastructure.Notifications.EmailOptions.SectionName).Get<Mechware.Infrastructure.Notifications.EmailOptions>() ?? new(),
+    requireRealSetup: !(builder.Environment.IsDevelopment() || builder.Environment.EnvironmentName == "Testing"),
+    storefrontBaseUrl: builder.Configuration["Storefront:BaseUrl"],
+    salesInboxEmail: builder.Configuration["Quotes:SalesInboxEmail"]);
+
+builder.Services.AddPdfRendering();
+// Cart (E1.2): Redis cart store + signed guest-cart token; GuestCart:TokenKey is required outside Development/Testing.
+builder.Services.AddCartStore(builder.Configuration, requireRealSetup: !(builder.Environment.IsDevelopment() || builder.Environment.EnvironmentName == "Testing"));
+builder.Services.AddScoped<Mechware.Api.Services.GuestCartHandover>();   // E1.4: merge the guest cart at sign-in
 
 builder.Services.AddSingleton<IPasswordHasherService, PasswordHasherService>();
 builder.Services.AddSingleton<ITotpService, TotpService>();
 builder.Services.AddSingleton<ISmsProvider, LoggingSmsProvider>();
+// OTP SMS abuse limits (F3a.2a): per number, per IP, global breaker, in Redis; fails closed when Redis is down.
+builder.Services.AddOptions<OtpSmsLimitsOptions>()
+    .BindConfiguration(OtpSmsLimitsOptions.SectionName)
+    .Validate(o => o.IsValid(), "OtpSms limits must be positive and KeyPrefix must be set without braces.")
+    .ValidateOnStart();
+builder.Services.AddSingleton<IOtpSmsGuard, RedisOtpSmsGuard>();
 builder.Services.AddSingleton<ITokenService>(sp =>
 {
     JwtOptions jwtOpts = sp.GetRequiredService<IOptions<JwtOptions>>().Value;
@@ -182,17 +237,16 @@ builder.Services.AddSingleton<IAuthorizationHandler, PermissionAuthorizationHand
 builder.Services.AddSingleton<IAuthorizationHandler, SellerResourceIsolationHandler>();
 builder.Services.AddAuthorization();
 
-// 3. Health Checks
-builder.Services.AddHttpClient("MinioHealth", client =>
-{
-    client.Timeout = TimeSpan.FromSeconds(3);
-});
-
-builder.Services.AddHealthChecks()
+// 3. Health Checks: readiness covers what the API needs to serve; object storage only when it is configured.
+var healthChecks = builder.Services.AddHealthChecks()
     .AddCheck("self", () => HealthCheckResult.Healthy(), tags: ["live"])
     .AddCheck<PostgreSqlHealthCheck>("postgresql", tags: ["ready"])
-    .AddCheck<RedisHealthCheck>("redis", tags: ["ready"])
-    .AddCheck<MinioHealthCheck>("minio", tags: ["ready"]);
+    .AddCheck<RedisHealthCheck>("redis", tags: ["ready"]);
+if (objectStorageConfigured)
+{
+    builder.Services.AddHttpClient("MinioHealth", client => client.Timeout = TimeSpan.FromSeconds(3));
+    healthChecks.AddCheck<MinioHealthCheck>("minio", tags: ["ready"]);
+}
 
 // 4. OpenAPI / Swagger Documentation
 builder.Services.AddEndpointsApiExplorer();
@@ -271,11 +325,110 @@ builder.Services.AddRateLimiter(options =>
                 Window = TimeSpan.FromMinutes(1)
             }));
 
+    // The quick-order validator runs a handful of queries for up to 500 lines: heavier than a cart read, so its own small
+    // per-IP budget (D5.2). Anonymous and signed-in buyers share it per address.
+    options.AddPolicy("QuickOrderValidate", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: $"qo:{httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown"}",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                AutoReplenishment = true,
+                PermitLimit = builder.Configuration.GetValue<int?>("RateLimiting:QuickOrderPermitPerMinute") ?? 30,
+                QueueLimit = 0,
+                Window = TimeSpan.FromMinutes(1)
+            }));
+
+    // Asking for a quote (threat model QT10): 10 a minute per signed-in user, on top of the per-company caps counted in the database.
+    // A request without a verified identity is not counted here (it gets 401 from the endpoint, and the general anonymous budget still applies).
+    options.AddPolicy("QuoteRequests", httpContext =>
+        httpContext.User.Identity?.IsAuthenticated == true && httpContext.User.FindFirst("sub")?.Value is { } userId
+        ? RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: "quote-requests:" + userId,
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                AutoReplenishment = true,
+                PermitLimit = builder.Configuration.GetValue<int?>("RateLimiting:QuoteRequestsPermitPerMinute") ?? 10,
+                QueueLimit = 0,
+                Window = TimeSpan.FromMinutes(1)
+            })
+        : RateLimitPartition.GetNoLimiter("quote-requests-anonymous"));
+
+    // Quote lookups by number and quote PDFs (threat model QT8): 30 a minute per signed-in user, so numbers cannot be guessed at speed.
+    options.AddPolicy("QuoteRead", httpContext =>
+        httpContext.User.Identity?.IsAuthenticated == true && httpContext.User.FindFirst("sub")?.Value is { } userId
+        ? RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: "quote-read:" + userId,
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                AutoReplenishment = true,
+                PermitLimit = builder.Configuration.GetValue<int?>("RateLimiting:QuoteReadPermitPerMinute") ?? 30,
+                QueueLimit = 0,
+                Window = TimeSpan.FromMinutes(1)
+            })
+        : RateLimitPartition.GetNoLimiter("quote-read-anonymous"));
+
+    // Invoice PDFs, buyer and staff (ADR-0012 §14, E6.4b): 30 a minute per signed-in user.
+    options.AddPolicy("InvoiceRead", httpContext =>
+        httpContext.User.Identity?.IsAuthenticated == true && httpContext.User.FindFirst("sub")?.Value is { } userId
+        ? RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: "invoice-read:" + userId,
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                AutoReplenishment = true,
+                PermitLimit = builder.Configuration.GetValue<int?>("RateLimiting:InvoiceReadPermitPerMinute") ?? 30,
+                QueueLimit = 0,
+                Window = TimeSpan.FromMinutes(1)
+            })
+        : RateLimitPartition.GetNoLimiter("invoice-read-anonymous"));
+
+    // Credit CSV exports (threat model CS27): a few a minute per signed-in staff member, on top of the general budget.
+    // A request without a verified identity is not counted here (it gets 401 from the endpoint, and the general anonymous budget still applies).
+    options.AddPolicy("CreditExport", httpContext =>
+        httpContext.User.Identity?.IsAuthenticated == true && httpContext.User.FindFirst("sub")?.Value is { } userId
+        ? RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: "credit-export:" + userId,
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                AutoReplenishment = true,
+                PermitLimit = builder.Configuration.GetValue<int?>("RateLimiting:CreditExportPermitPerMinute") ?? 6,
+                QueueLimit = 0,
+                Window = TimeSpan.FromMinutes(1)
+            })
+        : RateLimitPartition.GetNoLimiter("credit-export-anonymous"));
+
+    // The monthly 9.1 export, preview and CSV (ADR-0012 §13, IT12): a few a minute per signed-in staff member, like the credit CSVs.
+    options.AddPolicy("InvoiceExport", httpContext =>
+        httpContext.User.Identity?.IsAuthenticated == true && httpContext.User.FindFirst("sub")?.Value is { } userId
+        ? RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: "invoice-export:" + userId,
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                AutoReplenishment = true,
+                PermitLimit = builder.Configuration.GetValue<int?>("RateLimiting:InvoiceExportPermitPerMinute") ?? 6,
+                QueueLimit = 0,
+                Window = TimeSpan.FromMinutes(1)
+            })
+        : RateLimitPartition.GetNoLimiter("invoice-export-anonymous"));
+
+    // Audit log reads (G5.2b): 60 a minute per signed-in staff member, so the log cannot be scraped at speed; each read is audited too.
+    options.AddPolicy("AuditRead", httpContext =>
+        httpContext.User.Identity?.IsAuthenticated == true && httpContext.User.FindFirst("sub")?.Value is { } userId
+        ? RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: "audit-read:" + userId,
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                AutoReplenishment = true,
+                PermitLimit = builder.Configuration.GetValue<int?>("RateLimiting:AuditReadPermitPerMinute") ?? 60,
+                QueueLimit = 0,
+                Window = TimeSpan.FromMinutes(1)
+            })
+        : RateLimitPartition.GetNoLimiter("audit-read-anonymous"));
+
     // Payment-provider webhooks get their own bucket per IP (threat model v2, P6): a provider delivers bursts from a few
     // addresses, and a 429 makes it retry later, which delays confirming paid orders. They never share the budget that
     // throttles browsers, and a flood of forged webhooks only exhausts its own bucket (each is refused on the signature).
     options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
-        httpContext.Request.Path.StartsWithSegments("/api/v1/storefront")
+        httpContext.Request.Path.StartsWithSegments("/api/v1/storefront") || httpContext.Request.Path.StartsWithSegments("/api/v1/search")
         ? RateLimitPartition.GetNoLimiter("storefront")
         : httpContext.Request.Path.StartsWithSegments("/api/v1/payments/webhooks")
         ? RateLimitPartition.GetFixedWindowLimiter(
@@ -318,7 +471,8 @@ builder.Services.AddRateLimiter(options =>
 // before it reaches the database, and many accounts behind one address cannot add up to more than this.
 // Storefront reads and payment webhooks keep their own per-IP budgets (see above) and stay outside it.
 var ipCeiling = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
-    httpContext.Request.Path.StartsWithSegments("/api/v1/storefront") || httpContext.Request.Path.StartsWithSegments("/api/v1/payments/webhooks")
+    httpContext.Request.Path.StartsWithSegments("/api/v1/storefront") || httpContext.Request.Path.StartsWithSegments("/api/v1/search")
+    || httpContext.Request.Path.StartsWithSegments("/api/v1/payments/webhooks")
     ? RateLimitPartition.GetNoLimiter("own-budget")
     : RateLimitPartition.GetFixedWindowLimiter(
         partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
@@ -352,6 +506,8 @@ var app = builder.Build();
 
 // Accounts an environment starts with live in the database. Outside Development the database is read at boot to make
 // sure no account with a published demo credential exists, so the API needs the database to start there.
+// The OpenAPI snapshot tool (dotnet swagger tofile) builds the host only to read the document: no database there.
+if (Assembly.GetEntryAssembly()?.GetName().Name != "dotnet-swagger")
 {
     var seedPolicy = app.Services.GetRequiredService<IdentitySeedPolicy>();
     if (seedPolicy.SeedDemoAccounts || bootstrapAdmin is not null)
@@ -381,6 +537,10 @@ if (bootstrapAdmin is not null)
 if (!app.Services.GetRequiredService<IdentitySeedPolicy>().SeedDemoAccounts)
 {
     app.Logger.LogInformation("No demo accounts are seeded in the {Environment} environment; the identity store starts empty.", app.Environment.EnvironmentName);
+}
+if (!dataProtectionKeysEncrypted && !app.Environment.IsDevelopment())
+{
+    app.Logger.LogWarning("Data Protection keys are stored unencrypted in the database; set DataProtection__CertificatePath to encrypt them at rest.");
 }
 
 // Configure Middleware Pipeline
@@ -469,7 +629,8 @@ internal static class TooManyRequests
         {
             context.Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
         }
-        const string message = "Too many requests. Please wait a moment and try again.";
+        // Same text as a business throttle's 429 (TooManyRequestsException), so callers cannot tell the limits apart.
+        const string message = Mechware.Domain.Common.Exceptions.TooManyRequestsException.GenericMessage;
         string traceId = context.TraceIdentifier;
         await context.Response.WriteAsJsonAsync(new
         {

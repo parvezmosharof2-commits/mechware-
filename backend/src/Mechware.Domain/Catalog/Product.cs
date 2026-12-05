@@ -33,6 +33,9 @@ public sealed class Product : AggregateRoot<Guid>
     /// <summary>At most this many documents per product.</summary>
     public const int MaxDocuments = 20;
 
+    /// <summary>At most this many pictures per product (C10.4a).</summary>
+    public const int MaxImages = 12;
+
     /// <summary>At most this many alternatives per product: a product page lists them, it is not a cross-reference database.</summary>
     public const int MaxAlternatives = 10;
 
@@ -221,6 +224,34 @@ public sealed class Product : AggregateRoot<Guid>
         MarkUpdated();
     }
 
+    /// <summary>
+    /// Staff edit of one SKU: any of weight, regular price (the compare-at price is kept) and status; null leaves a field as it is.
+    /// Changing the price raises the product's update event like every other edit, so the page and the search index follow.
+    /// </summary>
+    public void UpdateVariant(Guid variantId, decimal? weightKg, Money? price, VariantStatus? status)
+    {
+        EnsureEditable();
+        var variant = _variants.FirstOrDefault(v => v.Id == variantId)
+                      ?? throw new ValidationException("variantId", "No such SKU on this product.");
+        if (status is { } s && !Enum.IsDefined(s)) throw new ValidationException("status", "Unknown variant status.");
+        if (weightKg is { } w) variant.SetWeight(w);
+        if (price is { } p) variant.ChangePrice(p, variant.CompareAtPrice);
+        if (status == VariantStatus.Active) variant.Activate();
+        else if (status == VariantStatus.Inactive) variant.Deactivate();
+        MarkUpdated();
+    }
+
+    /// <summary>Replaces both titles (bulk import update); the slug is untouched.</summary>
+    public void SetTitles(string titleEn, string titleBn)
+    {
+        EnsureEditable();
+        if (string.IsNullOrWhiteSpace(titleEn)) throw new ValidationException("titleEn", "English title is required.");
+        if (string.IsNullOrWhiteSpace(titleBn)) throw new ValidationException("titleBn", "Bengali title is required.");
+        TitleEn = titleEn.Trim();
+        TitleBn = titleBn.Trim();
+        MarkUpdated();
+    }
+
     public void Recategorize(Guid categoryId, Guid? brandId)
     {
         EnsureEditable();
@@ -279,6 +310,86 @@ public sealed class Product : AggregateRoot<Guid>
         _media.Add(new ProductMedia(mediaId, Id, variantId, url, altText, isVideo ? MediaType.Video : MediaType.Image,
             _media.Count, width, height, blurDataUrl));
         MarkUpdated();
+    }
+
+    #region Uploaded images (C10.4a)
+
+    /// <summary>
+    /// Adds a scanned, re-encoded image at the end of the gallery. The same picture (SHA-256) is not added twice and a product
+    /// holds at most <see cref="MaxImages"/> images. The alt text starts as the product's title; staff can change it.
+    /// </summary>
+    public ProductMedia AddUploadedImage(Guid imageId, int width, int height, string storageKey, string sha256, long sizeBytes, Guid? uploadedBy)
+    {
+        EnsureEditable();
+        if (_media.Any(m => m.Sha256 == sha256))
+            throw new ConflictException("IMAGE_EXISTS", "This picture is already on the product.");
+        if (_media.Count(m => m.Type == MediaType.Image) >= MaxImages)
+            throw new ValidationException("file", $"A product can have at most {MaxImages} pictures. Remove one first.");
+        int position = _media.Count == 0 ? 0 : _media.Max(m => m.Position) + 1;
+        var media = ProductMedia.Uploaded(imageId, Id, TitleEn, TitleBn, position, width, height, storageKey, sha256, sizeBytes, uploadedBy);
+        _media.Add(media);
+        MarkUpdated();
+        return media;
+    }
+
+    /// <summary>Puts the gallery in exactly this order. Every media id of the product must be listed once.</summary>
+    public void ReorderMedia(IReadOnlyList<Guid> orderedIds)
+    {
+        EnsureEditable();
+        if (orderedIds.Count != _media.Count || orderedIds.Distinct().Count() != orderedIds.Count
+            || orderedIds.Any(id => _media.All(m => m.Id != id)))
+            throw new ValidationException("order", "List every picture of the product once, in the new order.");
+        for (int i = 0; i < orderedIds.Count; i++) _media.First(m => m.Id == orderedIds[i]).MoveTo(i);
+        MarkUpdated();
+    }
+
+    /// <summary>Moves one picture to the front (the main image); the others keep their order behind it.</summary>
+    public void SetMainMedia(Guid mediaId)
+    {
+        var media = FindMedia(mediaId);
+        ReorderMedia([media.Id, .. _media.Where(m => m.Id != mediaId).OrderBy(m => m.Position).Select(m => m.Id)]);
+    }
+
+    public ProductMedia SetMediaAltText(Guid mediaId, string? altEn, string? altBn)
+    {
+        EnsureEditable();
+        var media = FindMedia(mediaId);
+        media.SetAltText(altEn, altBn);
+        MarkUpdated();
+        return media;
+    }
+
+    /// <summary>
+    /// Removes a picture and closes the gap. A published product keeps at least one picture: its page and the review rule
+    /// both expect one. Returns the removed row so the caller can delete the stored files.
+    /// </summary>
+    public ProductMedia RemoveMedia(Guid mediaId)
+    {
+        EnsureEditable();
+        var media = FindMedia(mediaId);
+        if (Status == ProductStatus.Active && _media.Count(m => m.Type == MediaType.Image) == 1 && media.Type == MediaType.Image)
+            throw new ConflictException("LAST_IMAGE", "A published product needs at least one picture. Add another one first.");
+        _media.Remove(media);
+        int i = 0;
+        foreach (var m in _media.OrderBy(m => m.Position)) m.MoveTo(i++);
+        MarkUpdated();
+        return media;
+    }
+
+    private ProductMedia FindMedia(Guid mediaId) =>
+        _media.FirstOrDefault(m => m.Id == mediaId) ?? throw new KeyNotFoundException("The picture does not exist.");
+
+    #endregion
+
+    /// <summary>Drops one attribute value from the product (a changed value replaces the old one). Returns the join row, or null if it was not there.</summary>
+    public ProductAttributeValue? RemoveAttributeValue(Guid attributeValueId)
+    {
+        EnsureEditable();
+        var link = _attributeValues.FirstOrDefault(a => a.AttributeValueId == attributeValueId);
+        if (link is null) return null;
+        _attributeValues.Remove(link);
+        MarkUpdated();
+        return link;
     }
 
     public void AssignAttributeValue(Guid attributeValueId)
@@ -436,6 +547,16 @@ public sealed class Product : AggregateRoot<Guid>
     #endregion
 
     #region Lifecycle
+
+    /// <summary>
+    /// Staff publish: a draft goes through review and approval in one step (the same checks as <see cref="SubmitForReview"/>), a
+    /// product already under review is approved. Rejected and archived products must first <see cref="ReturnToDraft"/>.
+    /// </summary>
+    public void Publish()
+    {
+        if (Status == ProductStatus.Draft) SubmitForReview();
+        Approve();
+    }
 
     public void SubmitForReview()
     {

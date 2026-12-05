@@ -404,7 +404,7 @@ test('Phase 3 R1 Audit Fix (AUD-P3-07): 3-Level Bangladesh Division -> District 
   );
   const addressesPagePath = path.resolve(
     __dirname,
-    '../../../apps/web/src/app/[locale]/account/addresses/page.tsx'
+    '../../../apps/web/src/components/account/AddressBookView.tsx'
   );
 
   const identityServiceSource = fs.readFileSync(identityServicePath, 'utf8');
@@ -424,7 +424,7 @@ test('Phase 3 R1 Audit Fix (AUD-P3-07): 3-Level Bangladesh Division -> District 
 
   // Verify frontend AccountAddressesPage enforces full CRUD and 3-level parent-child validation
   assert.equal(
-    addressesPageSource.includes('handleDeleteAddress') && addressesPageSource.includes('handleEditAddress'),
+    addressesPageSource.includes('api.deleteAddress') && addressesPageSource.includes('api.updateAddress') && addressesPageSource.includes('AddressForm'),
     true,
     'AccountAddressesPage must implement full Address Book CRUD'
   );

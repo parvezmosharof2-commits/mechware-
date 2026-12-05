@@ -84,6 +84,17 @@ public sealed class PostgresDatabaseFixture : IAsyncLifetime
         await db.Database.EnsureCreatedAsync();
         // Database objects migrations add with raw SQL (the audit hash chain); EnsureCreated knows only the model.
         await db.Database.ExecuteSqlRawAsync(AuditChainSql.Install);
+        await db.Database.ExecuteSqlRawAsync(PriceListSql.Install);
+        await db.Database.ExecuteSqlRawAsync(StockMovementSql.Install);
+        await db.Database.ExecuteSqlRawAsync(CreditLedgerSql.Install);
+        await db.Database.ExecuteSqlRawAsync(CreditLedgerSql.InstallSettlement);
+        await db.Database.ExecuteSqlRawAsync(CreditLedgerSql.InstallLimitGuard);
+        await db.Database.ExecuteSqlRawAsync(QuoteSql.Install);
+        await db.Database.ExecuteSqlRawAsync(ReturnSql.Install);
+        await db.Database.ExecuteSqlRawAsync(InvoiceNumberingSql.Install);
+        await db.Database.ExecuteSqlRawAsync(InvoiceSql.Install);
+        await db.Database.ExecuteSqlRawAsync(CreditNoteSql.Install);
+        await db.Database.ExecuteSqlRawAsync(TaxWithholdingSql.Install);
     }
 
     public MechwareDbContext CreateContext()

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import createMiddleware from 'next-intl/middleware';
-import { applyNonceCsp, isAssetOrApiPath } from '@mechware/config/security-headers';
+import { applyNonceCsp, defaultCspOptions, isAssetOrApiPath } from '@mechware/config/security-headers';
 
 const intlMiddleware = createMiddleware({
   locales: ['en', 'bn'],
@@ -8,7 +8,7 @@ const intlMiddleware = createMiddleware({
   localePrefix: 'as-needed'
 });
 
-const PROTECTED_PATH_SEGMENTS = ['/account', '/checkout', '/orders'];
+const PROTECTED_PATH_SEGMENTS = ['/account', '/checkout', '/orders', '/request-quote'];
 
 /**
  * Sanitize returnTo URL to prevent Open Redirect attacks (OWASP Top 10).
@@ -29,7 +29,10 @@ export default function middleware(request: NextRequest) {
   // A per-request CSP nonce, so only scripts this server rendered run (threat model M5). The request carries it to the
   // renderer; the response carries the policy to the browser.
   const requestHeaders = new Headers(request.headers);
-  const csp = applyNonceCsp(requestHeaders);
+  // The web app (not the console) may frame the live SCADA demo on the company profile (SCADA_DEMO_URL).
+  const csp = applyNonceCsp(requestHeaders, defaultCspOptions({ withScadaDemo: true }));
+  // The page's own path and query, for the server-rendered language switch (always overwritten, never taken from the client).
+  requestHeaders.set('x-mw-url', `${request.nextUrl.pathname}${request.nextUrl.search}`);
   const forward = () => NextResponse.next({ request: { headers: requestHeaders } });
 
   let response: NextResponse;

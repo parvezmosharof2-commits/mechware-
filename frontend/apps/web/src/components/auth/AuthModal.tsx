@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import type { AuthTokenEnvelope } from '@mechware/api-client';
 import { api, problemCode, problemFieldErrors, problemMessage } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
+import { credentialFrom, googleClientId, googleErrorKey, googleText } from '../../lib/google-signin';
+import { GoogleSignInButton } from './GoogleSignInButton';
 
 export type AuthViewMode = 'signin' | 'signup' | 'otp' | 'forgot' | 'reset';
 
@@ -36,56 +38,56 @@ export interface AuthTranslations {
 
 export const AUTH_COPY_BY_LOCALE: Record<'en' | 'bn', AuthTranslations> = {
   en: {
-    signInTitle: 'Procurement & Engineer Sign In',
-    signInSubtitle: 'Access verified BDT industrial pricing, RFQ quotes, and factory order tracking.',
-    signUpTitle: 'Register Industrial Buyer Account',
-    signUpSubtitle: 'Create your enterprise MECHWARE account with Bangladesh mobile OTP verification.',
-    otpTitle: 'Verify 6-Digit Security Code',
-    otpSubtitle: 'Enter the passcode sent to your registered Bangladesh phone or email.',
-    forgotTitle: 'Reset Account Password',
-    forgotSubtitle: 'We will send a bound 6-digit recovery code to your verified email or mobile.',
-    emailOrPhoneLabel: 'Corporate Email or BD Phone (+880)',
-    emailLabel: 'Corporate Email Address',
-    phoneLabel: 'Bangladesh Mobile Number (+8801XXXXXXXXX)',
-    fullNameLabel: 'Full Name / Engineer Designation',
-    passwordLabel: 'Security Password',
-    totpCodeLabel: '6-Digit Authenticator (TOTP) or Recovery Code',
-    otpCodeLabel: '6-Digit OTP Verification Code',
-    signInButton: 'Sign In to MECHWARE',
-    signUpButton: 'Create Account & Send OTP',
-    verifyOtpButton: 'Verify & Activate Session',
-    googleSignInButton: 'Continue with Google Workspace OIDC',
+    signInTitle: 'Sign in',
+    signInSubtitle: 'See your orders, quotes and saved addresses.',
+    signUpTitle: 'Create an account',
+    signUpSubtitle: 'We will send a code to your phone or email to confirm it is you.',
+    otpTitle: 'Enter the code',
+    otpSubtitle: 'We sent a 6-digit code to your phone or email.',
+    forgotTitle: 'Reset your password',
+    forgotSubtitle: 'Enter your email or phone and we will send you a 6-digit code.',
+    emailOrPhoneLabel: 'Email or phone',
+    emailLabel: 'Email',
+    phoneLabel: 'Mobile number (+8801XXXXXXXXX)',
+    fullNameLabel: 'Your name',
+    passwordLabel: 'Password',
+    totpCodeLabel: 'Authenticator code or recovery code',
+    otpCodeLabel: '6-digit code',
+    signInButton: 'Sign in',
+    signUpButton: 'Create account and send code',
+    verifyOtpButton: 'Confirm code',
+    googleSignInButton: 'Sign in with Google',
     forgotPasswordLink: 'Forgot password?',
-    switchToSignUp: 'New to MECHWARE? Register factory buyer account',
-    switchToSignIn: 'Already registered? Sign in',
+    switchToSignUp: 'New here? Create an account',
+    switchToSignIn: 'Already have an account? Sign in',
     inMemoryTokenNotice:
-      'Secure sign-in: your session stays protected and ends when you sign out or close your browser tab.'
+      'You stay signed in until you sign out or close this tab.'
   },
   bn: {
-    signInTitle: 'প্রকিউরমেন্ট ও ইঞ্জিনিয়ার সাইন ইন',
-    signInSubtitle: 'ভেরিফায়েড ইন্ডাস্ট্রিয়াল মূল্য, আরএফকিউ কোটেশন এবং ফ্যাক্টরি অর্ডার ট্র্যাকিং অ্যাক্সেস করুন।',
-    signUpTitle: 'ইন্ডাস্ট্রিয়াল বায়ার অ্যাকাউন্ট নিবন্ধন',
-    signUpSubtitle: 'বাংলাদেশ মোবাইল ওটিপি ভেরিফিকেশনসহ আপনার মেকওয়্যার এন্টারপ্রাইজ অ্যাকাউন্ট তৈরি করুন।',
-    otpTitle: '৬-ডিজিট নিরাপত্তা কোড যাচাই করুন',
-    otpSubtitle: 'আপনার নিবন্ধিত বাংলাদেশ মোবাইল নম্বর বা ইমেইলে পাঠানো কোডটি লিখুন।',
-    forgotTitle: 'অ্যাকাউন্ট পাসওয়ার্ড রিসেট করুন',
-    forgotSubtitle: 'আপনার যাচাইকৃত ইমেইল বা মোবাইলে একটি ৬-ডিজিট রিকভারি কোড পাঠানো হবে।',
-    emailOrPhoneLabel: 'কর্পোরেট ইমেইল বা মোবাইল নম্বর (+880)',
-    emailLabel: 'কর্পোরেট ইমেইল ঠিকানা',
-    phoneLabel: 'বাংলাদেশ মোবাইল নম্বর (+8801XXXXXXXXX)',
-    fullNameLabel: 'পূর্ণ নাম / ইঞ্জিনিয়ার পদবি',
-    passwordLabel: 'নিরাপত্তা পাসওয়ার্ড',
-    totpCodeLabel: '৬-ডিজিট অথেনটিকেটর (TOTP) বা রিকভারি কোড',
-    otpCodeLabel: '৬-ডিজিট ওটিপি যাচাইকরণ কোড',
-    signInButton: 'মেকওয়্যারে সাইন ইন করুন',
-    signUpButton: 'অ্যাকাউন্ট তৈরি করুন ও ওটিপি পাঠান',
-    verifyOtpButton: 'যাচাই করুন ও সেশন চালু করুন',
-    googleSignInButton: 'Google Workspace OIDC দিয়ে চালিয়ে যান',
+    signInTitle: 'সাইন ইন',
+    signInSubtitle: 'আপনার অর্ডার, কোটেশন আর সেভ করা ঠিকানা দেখুন।',
+    signUpTitle: 'অ্যাকাউন্ট খুলুন',
+    signUpSubtitle: 'আপনার ফোন বা ইমেইলে একটি কোড পাঠাব, সেটা দিয়ে নিশ্চিত করবেন।',
+    otpTitle: 'কোডটি লিখুন',
+    otpSubtitle: 'আপনার ফোন বা ইমেইলে ৬ সংখ্যার একটি কোড পাঠিয়েছি।',
+    forgotTitle: 'পাসওয়ার্ড বদলান',
+    forgotSubtitle: 'ইমেইল বা ফোন নম্বর দিন, আমরা ৬ সংখ্যার একটি কোড পাঠাব।',
+    emailOrPhoneLabel: 'ইমেইল বা ফোন নম্বর',
+    emailLabel: 'ইমেইল',
+    phoneLabel: 'মোবাইল নম্বর (+8801XXXXXXXXX)',
+    fullNameLabel: 'আপনার নাম',
+    passwordLabel: 'পাসওয়ার্ড',
+    totpCodeLabel: 'অথেন্টিকেটর কোড বা রিকভারি কোড',
+    otpCodeLabel: '৬ সংখ্যার কোড',
+    signInButton: 'সাইন ইন',
+    signUpButton: 'অ্যাকাউন্ট খুলুন ও কোড পাঠান',
+    verifyOtpButton: 'কোড নিশ্চিত করুন',
+    googleSignInButton: 'Google দিয়ে সাইন ইন',
     forgotPasswordLink: 'পাসওয়ার্ড ভুলে গেছেন?',
-    switchToSignUp: 'মেকওয়্যারে নতুন? ফ্যাক্টরি বায়ার অ্যাকাউন্ট খুলুন',
-    switchToSignIn: 'ইতিমধ্যে অ্যাকাউন্ট আছে? সাইন ইন করুন',
+    switchToSignUp: 'নতুন? অ্যাকাউন্ট খুলুন',
+    switchToSignIn: 'আগেই অ্যাকাউন্ট আছে? সাইন ইন করুন',
     inMemoryTokenNotice:
-      'নিরাপদ সাইন-ইন: আপনার সেশন সুরক্ষিত থাকে এবং সাইন-আউট করলে বা ব্রাউজার ট্যাব বন্ধ করলে শেষ হয়ে যায়।'
+      'সাইন আউট না করা বা এই ট্যাব বন্ধ না করা পর্যন্ত আপনি সাইন ইন থাকবেন।'
   }
 };
 
@@ -135,6 +137,14 @@ export function AuthFlowSurface({
   });
 
   const t = (en: string, bn: string) => (locale === 'bn' ? bn : en);
+
+  // As a dialog it closes on Escape and on a click on the dimmed area around the card.
+  React.useEffect(() => {
+    if (!isModal || !onClose) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isModal, onClose]);
   const homePath = locale === 'bn' ? '/bn' : '/';
 
   /** Shows the API's own message (already safe and localised-neutral) or a generic fallback. */
@@ -142,7 +152,7 @@ export function AuthFlowSurface({
     const fields = Object.values(problemFieldErrors(err));
     const base = problemMessage(
       err,
-      t('Something went wrong. Please try again.', 'কিছু ভুল হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।')
+      t('Something went wrong. Try again.', 'কিছু একটা গোলমাল হয়েছে। আবার চেষ্টা করুন।')
     );
     setErrorMessage(fields.length > 0 ? `${base} ${fields.join(' ')}` : base);
   };
@@ -173,8 +183,8 @@ export function AuthFlowSurface({
     if (!identifier.trim() || password.length < 8) {
       setErrorMessage(
         t(
-          'Valid identifier and minimum 8-character password are required.',
-          'সঠিক ইমেইল/ফোন এবং ন্যূনতম ৮ অক্ষরের পাসওয়ার্ড প্রয়োজন।'
+          'Enter your email or phone, and a password of at least 8 characters.',
+          'আপনার ইমেইল বা ফোন নম্বর দিন, আর কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন।'
         )
       );
       return;
@@ -192,8 +202,8 @@ export function AuthFlowSurface({
         setPassword('');
         setErrorMessage(
           t(
-            'This staff account must set up an authenticator first. Sign in on the operations console with your setup code.',
-            'এই স্টাফ অ্যাকাউন্টে আগে অথেন্টিকেটর সেট করতে হবে। সেটআপ কোড দিয়ে অপারেশনস কনসোলে সাইন ইন করুন।'
+            'Staff accounts must set up an authenticator first. Use your setup code to sign in on the operations console.',
+            'স্টাফ অ্যাকাউন্টে আগে অথেন্টিকেটর চালু করতে হবে। সেটআপ কোড দিয়ে অপারেশনস কনসোলে সাইন ইন করুন।'
           )
         );
         return;
@@ -202,8 +212,8 @@ export function AuthFlowSurface({
         setRequiresTwoFactor(true);
         setStatusMessage(
           t(
-            'Two-factor authentication is required for this role. Enter your 6-digit TOTP or recovery code.',
-            'এই রোলের জন্য ২-ফ্যাক্টর অথেনটিকেশন আবশ্যক। ৬-ডিজিট TOTP বা রিকভারি কোড দিন।'
+            'This account needs a second step. Enter the 6-digit code from your authenticator app, or a recovery code.',
+            'এই অ্যাকাউন্টে দ্বিতীয় ধাপ লাগবে। অথেন্টিকেটর অ্যাপের ৬ সংখ্যার কোড বা রিকভারি কোড দিন।'
           )
         );
         return;
@@ -217,8 +227,8 @@ export function AuthFlowSurface({
         setMode('signin');
         setStatusMessage(
           t(
-            'Verified. This account signs in with its password and authenticator code.',
-            'যাচাই হয়েছে। এই অ্যাকাউন্টে পাসওয়ার্ড ও অথেন্টিকেটর কোড দিয়ে সাইন ইন করতে হয়।'
+            'Code confirmed. This account signs in with a password and an authenticator code.',
+            'কোড মিলেছে। এই অ্যাকাউন্টে পাসওয়ার্ড আর অথেন্টিকেটর কোড দিয়ে সাইন ইন করতে হয়।'
           )
         );
         return;
@@ -242,8 +252,8 @@ export function AuthFlowSurface({
     if (password.length < 8 || !hasUpper || !hasLower || !hasDigit || !hasSpecial) {
       setErrorMessage(
         t(
-          'Password policy: min 8 chars with uppercase, lowercase, digit, and special character.',
-          'পাসওয়ার্ডে ন্যূনতম ৮ অক্ষর, বড় হাতের অক্ষর, ছোট হাতের অক্ষর, সংখ্যা এবং বিশেষ চিহ্ন থাকতে হবে।'
+          'Use at least 8 characters, with a capital letter, a small letter, a number and a symbol.',
+          'পাসওয়ার্ডে কমপক্ষে ৮ অক্ষর থাকতে হবে। এর মধ্যে একটি বড় হাতের অক্ষর, একটি ছোট হাতের অক্ষর, একটি সংখ্যা ও একটি চিহ্ন (যেমন @ বা #) রাখুন।'
         )
       );
       return;
@@ -265,8 +275,8 @@ export function AuthFlowSurface({
       setMode('otp');
       setStatusMessage(
         t(
-          `A 6-digit code was sent to ${viaPhone ? phone.trim() : email.trim()}.`,
-          `${viaPhone ? phone.trim() : email.trim()}-এ ৬-ডিজিট কোড পাঠানো হয়েছে।`
+          `We sent a 6-digit code to ${viaPhone ? phone.trim() : email.trim()}.`,
+          `${viaPhone ? phone.trim() : email.trim()}-এ ৬ সংখ্যার একটি কোড পাঠিয়েছি।`
         )
       );
     } catch (err) {
@@ -282,7 +292,7 @@ export function AuthFlowSurface({
     setStatusMessage(null);
 
     if (!/^\d{6}$/.test(otpCode.trim())) {
-      setErrorMessage(t('Please enter a valid 6-digit numeric OTP code.', '৬-ডিজিট সংখ্যার ওটিপি কোড প্রদান করুন।'));
+      setErrorMessage(t('Enter the 6-digit code we sent you.', 'যে ৬ সংখ্যার কোড পাঠিয়েছি, সেটি লিখুন।'));
       return;
     }
 
@@ -303,8 +313,8 @@ export function AuthFlowSurface({
         setMode('signin');
         setStatusMessage(
           t(
-            'Verified. This account signs in with its password and authenticator code.',
-            'যাচাই হয়েছে। এই অ্যাকাউন্টে পাসওয়ার্ড ও অথেন্টিকেটর কোড দিয়ে সাইন ইন করতে হয়।'
+            'Code confirmed. This account signs in with a password and an authenticator code.',
+            'কোড মিলেছে। এই অ্যাকাউন্টে পাসওয়ার্ড আর অথেন্টিকেটর কোড দিয়ে সাইন ইন করতে হয়।'
           )
         );
         return;
@@ -328,7 +338,7 @@ export function AuthFlowSurface({
         setPassword('');
         setMode('reset');
         setStatusMessage(
-          t('If the account exists, a reset code has been sent.', 'অ্যাকাউন্ট থাকলে একটি রিসেট কোড পাঠানো হয়েছে।')
+          t('If we find that account, we have sent you a code.', 'অ্যাকাউন্টটি পেলে আমরা একটি কোড পাঠিয়েছি।')
         );
       } else {
         await api.resetPassword(identifier.trim(), referenceId, otpCode.trim(), password);
@@ -337,8 +347,8 @@ export function AuthFlowSurface({
         setMode('signin');
         setStatusMessage(
           t(
-            'Password updated. All previous sessions were signed out; sign in with the new password.',
-            'পাসওয়ার্ড পরিবর্তন হয়েছে। আগের সব সেশন বাতিল; নতুন পাসওয়ার্ডে সাইন ইন করুন।'
+            'Password changed. You were signed out of your other devices. Sign in with the new password.',
+            'পাসওয়ার্ড বদলানো হয়েছে। অন্য সব ডিভাইস থেকে আপনি সাইন আউট হয়ে গেছেন। নতুন পাসওয়ার্ড দিয়ে সাইন ইন করুন।'
           )
         );
       }
@@ -349,12 +359,47 @@ export function AuthFlowSurface({
     }
   };
 
-  /** Google sign-in needs a configured OAuth client. Until then it is disabled instead of faking a session. */
-  const googleConfigured = Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID);
-  const handleGoogleOAuth = () => {
-    setErrorMessage(
-      t('Google sign-in is not configured for this environment.', 'এই পরিবেশে Google সাইন-ইন কনফিগার করা নেই।')
-    );
+  /**
+   * Google sign-in needs a configured OAuth client; without one the button stays disabled instead of faking a session.
+   * The ID token Google hands back goes only to our API (POST /auth/google) and is not kept, logged or shown.
+   */
+  const googleClient = googleClientId(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID);
+  const googleBusy = React.useRef(false);
+  const handleGoogleCredential = async (response: unknown) => {
+    if (googleBusy.current) return;
+    setErrorMessage(null);
+    setStatusMessage(null);
+    const credential = credentialFrom(response);
+    if (!credential) {
+      setErrorMessage(googleText('rejected', locale));
+      return;
+    }
+    googleBusy.current = true;
+    setSubmitting(true);
+    setStatusMessage(googleText('signingIn', locale));
+    try {
+      const res = await api.googleLogin(credential);
+      if (!res.data.accessToken) {
+        // The API never asks a Google sign-in for a second factor (it refuses such accounts), so this is unexpected.
+        setStatusMessage(null);
+        setErrorMessage(googleText('generic', locale));
+        return;
+      }
+      setStatusMessage(null);
+      completeAuthentication(res.data);
+    } catch (err) {
+      const key = googleErrorKey(err);
+      setStatusMessage(null);
+      if (key === 'passwordAndTotp') {
+        // Staff and other accounts with an authenticator: the password form is the way in, so point there.
+        setStatusMessage(googleText(key, locale));
+      } else {
+        setErrorMessage(googleText(key, locale));
+      }
+    } finally {
+      googleBusy.current = false;
+      setSubmitting(false);
+    }
   };
 
   // A full-page auth screen owns the page's level-one heading; inside a dialog it is a sub-heading.
@@ -364,10 +409,7 @@ export function AuthFlowSurface({
     <div className="w-full max-w-md rounded-lg border border-border-subtle bg-bg-surface p-6 text-fg-primary shadow-md">
       <div className="flex items-start justify-between gap-4 border-b border-border-subtle pb-4">
         <div>
-          <span className="inline-block rounded-sm bg-bg-elevated px-2 py-0.5 font-mono text-xs font-semibold text-brand-accent">
-            {locale === 'bn' ? 'মেকওয়্যার ইন্ডাস্ট্রিয়াল পোর্টাল (BN)' : 'MECHWARE INDUSTRIAL PORTAL (EN)'}
-          </span>
-          <TitleTag className="mt-2 font-display text-xl font-bold tracking-tight text-fg-primary">
+          <TitleTag className="font-display text-xl font-bold tracking-tight text-fg-primary">
             {mode === 'signin' && copy.signInTitle}
             {mode === 'signup' && copy.signUpTitle}
             {mode === 'otp' && copy.otpTitle}
@@ -384,7 +426,7 @@ export function AuthFlowSurface({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close authentication modal"
+            aria-label={t('Close', 'বন্ধ করুন')}
             className="rounded-sm border border-border-subtle bg-bg-elevated px-2.5 py-1 text-xs font-semibold text-fg-secondary hover:text-fg-primary"
           >
             ✕
@@ -473,15 +515,12 @@ export function AuthFlowSurface({
             {copy.signInButton}
           </button>
 
-          <button
-            type="button"
-            onClick={handleGoogleOAuth}
-            disabled={!googleConfigured}
-            title={googleConfigured ? undefined : t('Not configured', 'কনফিগার করা নেই')}
-            className="w-full rounded-md border border-border-strong bg-bg-elevated px-4 py-2 text-xs font-semibold text-fg-primary transition-colors hover:bg-bg-canvas disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {copy.googleSignInButton}
-          </button>
+          <GoogleSignInButton
+            clientId={googleClient}
+            locale={locale}
+            label={copy.googleSignInButton}
+            onCredential={handleGoogleCredential}
+          />
 
           <div className="pt-2 text-center">
             <button
@@ -519,7 +558,7 @@ export function AuthFlowSurface({
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="procurement@factory.com.bd"
+              placeholder="name@company.com"
               className="mt-1 w-full rounded-md border border-border-subtle bg-bg-canvas px-3 py-2 text-sm text-fg-primary"
             />
           </div>
@@ -545,7 +584,7 @@ export function AuthFlowSurface({
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Min 8 chars, Upper, Lower, Digit, Symbol"
+              placeholder={t('At least 8 characters', 'কমপক্ষে ৮ অক্ষর')}
               className="mt-1 w-full rounded-md border border-border-subtle bg-bg-canvas px-3 py-2 text-sm text-fg-primary"
             />
           </div>
@@ -573,7 +612,7 @@ export function AuthFlowSurface({
       {mode === 'otp' && (
         <form onSubmit={handleVerifyOtpSubmit} className="mt-5 space-y-4">
           <div className="rounded-md border border-border-subtle bg-bg-elevated p-3 font-mono text-xs text-fg-secondary">
-            Bound Reference ID: <span className="font-bold text-fg-primary">{referenceId}</span>
+            {t('Reference', 'রেফারেন্স')}: <span className="font-bold text-fg-primary">{referenceId}</span>
           </div>
           <div>
             <label htmlFor="auth-7" className="block text-xs font-semibold text-fg-secondary">
@@ -627,13 +666,13 @@ export function AuthFlowSurface({
                   required
                   value={otpCode}
                   onChange={(e) => setOtpCode(e.target.value)}
-                  placeholder="6-digit OTP"
+                  placeholder={t('6-digit code', '৬ সংখ্যার কোড')}
                   className="mt-1 w-full rounded-md border border-border-subtle bg-bg-canvas px-3 py-2 font-mono text-sm text-fg-primary"
                 />
               </div>
               <div>
                 <label htmlFor="auth-10" className="block text-xs font-semibold text-fg-secondary">
-                  New {copy.passwordLabel}
+                  {t('New password', 'নতুন পাসওয়ার্ড')}
                 </label>
                 <input id="auth-10"
                   type="password"
@@ -650,7 +689,7 @@ export function AuthFlowSurface({
             disabled={submitting}
             className="w-full rounded-md bg-brand-primary px-4 py-2.5 text-sm font-semibold text-fg-on-accent disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {mode === 'forgot' ? 'Send Recovery OTP' : 'Verify OTP & Reset Password'}
+            {mode === 'forgot' ? t('Send code', 'কোড পাঠান') : t('Change password', 'পাসওয়ার্ড বদলান')}
           </button>
           <div className="pt-2 text-center">
             <button
@@ -679,6 +718,7 @@ export function AuthFlowSurface({
       role="dialog"
       aria-modal="true"
       aria-label={copy.signInTitle}
+      onPointerDown={(e) => { if (e.target === e.currentTarget) onClose?.(); }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-bg-inverse/75 p-4 backdrop-blur-xs"
     >
       {containerContent}

@@ -2,6 +2,7 @@
   "name": "mechware-monorepo",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "pnpm@10.34.9",
   "scripts": {
     "build": "pnpm --recursive run build",
     "lint": "pnpm --recursive run lint",
@@ -18,7 +19,8 @@
   "pnpm": {
     "overrides": {
       "postcss@<8.5.23": "^8.5.32",
-      "minimatch@>=7.0.0 <11.0.1": "^11.0.1"
+      "minimatch@>=7.0.0 <11.0.10": "^11.0.10",
+      "cross-spawn@>=7.0.0 <7.1.2": "^7.1.2"
     }
   }
 }

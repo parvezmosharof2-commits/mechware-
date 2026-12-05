@@ -147,6 +147,7 @@ public class StorefrontReadTests : IClassFixture<CatalogSeedFixture>, IAsyncLife
         price.GetProperty("amountMinor").GetInt64().Should().BeGreaterThan(0);
         price.GetProperty("formatted").GetString().Should().StartWith("৳");
         variant.GetProperty("pricing").GetProperty("taxIncluded").GetBoolean().Should().BeTrue();
+        variant.GetProperty("manufacturerPartNumber").GetString().Should().NotBeNullOrWhiteSpace();
         variant.GetProperty("stock").GetProperty("status").GetString().Should().BeOneOf("in_stock", "low_stock", "out_of_stock");
 
         (await _redis!.GetDatabase().KeyExistsAsync(StorefrontCacheKeys.Product(slug))).Should().BeTrue("the document is cached after the first read");
@@ -428,6 +429,39 @@ public class StorefrontReadTests : IClassFixture<CatalogSeedFixture>, IAsyncLife
         first.GetProperty("imageUrl").GetString().Should().StartWith("/seed-media/");
 
         (await client.GetAsync("/api/v1/storefront/categories/nope/products")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [PostgresAndRedisFact]
+    public async Task Brands_ListsOnlyBrandsWithAnActiveProduct_SortedByName_AndIsCacheable()
+    {
+        const string unusedSlug = "zz-brand-without-products";
+        await using (var db = _seed.Db.CreateContext())
+        {
+            if (!await db.Brands.AnyAsync(b => b.Slug == unusedSlug))
+            {
+                db.Brands.Add(new Brand(Guid.NewGuid(), "ZZ Brand Without Products", unusedSlug, null, false));
+                await db.SaveChangesAsync();
+            }
+        }
+
+        var client = _factory!.CreateClient();
+        using var response = await client.GetAsync("/api/v1/storefront/brands");
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.Headers.CacheControl!.ToString().Should().Be("public, max-age=300");
+
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var items = json.RootElement.GetProperty("data").EnumerateArray()
+            .Select(e => (Slug: e.GetProperty("slug").GetString()!, Name: e.GetProperty("name").GetString()!)).ToList();
+
+        items.Should().NotBeEmpty();
+        items.Select(i => i.Slug).Should().NotContain(unusedSlug);
+        items.Select(i => i.Name).Should().BeInAscendingOrder();
+
+        await using var verify = _seed.Db.CreateContext();
+        var expected = await verify.Brands.AsNoTracking()
+            .Where(b => verify.Products.Any(p => p.BrandId == b.Id && p.Status == ProductStatus.Active && p.DeletedAtUtc == null))
+            .Select(b => b.Slug).ToListAsync();
+        items.Select(i => i.Slug).Should().BeEquivalentTo(expected);
     }
 
     [PostgresAndRedisFact]

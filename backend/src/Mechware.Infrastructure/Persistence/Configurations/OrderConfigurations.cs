@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Mechware.Domain.Identity;
 using Mechware.Domain.Orders;
 using Mechware.Domain.Payments;
+using Mechware.Domain.Pricing.PriceLists;
+using Mechware.Domain.Quotes;
 
 namespace Mechware.Infrastructure.Persistence.Configurations;
 
@@ -14,6 +16,8 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         {
             t.HasCheckConstraint("ck_orders_money", "subtotal >= 0 AND discount_total >= 0 AND tax_total >= 0 AND shipping_total >= 0 AND grand_total >= 0");
             t.HasCheckConstraint("ck_orders_discount", "discount_total <= subtotal");
+            // ADR-0011 §11: an order accepted from a quote names the quote and the version, both or neither, and is a company order.
+            t.HasCheckConstraint("ck_orders_quote_link", "(quote_id IS NULL) = (quote_version_id IS NULL) AND (quote_id IS NULL OR company_id IS NOT NULL)");
         });
         b.MapAudit();
         b.IgnoreEvents();
@@ -35,7 +39,29 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         b.Property(o => o.CostCentreId).HasColumnName("cost_centre_id");
         b.HasIndex(o => new { o.CostCentreId, o.PlacedAtUtc }).HasDatabaseName("ix_orders_cost_centre_placed");
         b.Property(o => o.PaymentDueAtUtc).HasColumnName("payment_due_at");
+        b.Property(o => o.PaymentMethod).HasColumnName("payment_method").HasMaxLength(20).HasConversion(new SnakeCaseEnumConverter<OrderPaymentMethod>());
+        // The staff queue of orders awaiting a bank transfer (E5.6).
+        b.HasIndex(o => o.PaymentDueAtUtc).HasFilter("payment_method = 'bank_transfer' AND status = 'PendingPayment'").HasDatabaseName("ix_orders_awaiting_transfer");
         b.Property(o => o.EventSequence).HasColumnName("event_seq");
+        b.Property(o => o.PurchaseOrderNumber).HasColumnName("purchase_order_number").HasMaxLength(Order.PurchaseOrderNumberMaxLength);
+        // A company looks its orders up by its own PO number (E8.2, "searchable later").
+        b.HasIndex(o => new { o.CompanyId, o.PurchaseOrderNumber }).HasFilter("purchase_order_number IS NOT NULL").HasDatabaseName("ix_orders_company_po");
+
+        // Legal delivery deadlines (E8.3): set once at confirmation. The partial index serves the overdue query only.
+        b.Property(o => o.ConfirmedAtUtc).HasColumnName("confirmed_at");
+        b.Property(o => o.LegalDeliveryDeadlineUtc).HasColumnName("legal_delivery_deadline_at");
+        b.Property(o => o.CourierHandoverDeadlineUtc).HasColumnName("courier_handover_deadline_at");
+        b.Property(o => o.DeadlineSameCity).HasColumnName("deadline_same_city");
+        b.HasIndex(o => o.LegalDeliveryDeadlineUtc).HasFilter("legal_delivery_deadline_at IS NOT NULL").HasDatabaseName("ix_orders_legal_deadline");
+
+        // Accepted quotes (ADR-0011 §8.6, §11). One live order per version: the backstop of the check under the quote lock. A cancelled
+        // order frees the version (it may be accepted again only if the order was never confirmed: domain and the quote_versions guard).
+        b.Property(o => o.QuoteId).HasColumnName("quote_id");
+        b.Property(o => o.QuoteVersionId).HasColumnName("quote_version_id");
+        b.HasOne<Quote>().WithMany().HasForeignKey(o => o.QuoteId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne<QuoteVersion>().WithMany().HasForeignKey(o => o.QuoteVersionId).OnDelete(DeleteBehavior.Restrict);
+        b.HasIndex(o => o.QuoteVersionId).IsUnique().HasFilter("quote_version_id IS NOT NULL AND status <> 'Cancelled'").HasDatabaseName("ux_orders_live_quote_version");
+        b.HasIndex(o => o.QuoteId).HasFilter("quote_id IS NOT NULL").HasDatabaseName("ix_orders_quote");
 
         b.HasOne<User>().WithMany().HasForeignKey(o => o.UserId).OnDelete(DeleteBehavior.Restrict);
         b.HasMany(o => o.SubOrders).WithOne().HasForeignKey(s => s.OrderId).OnDelete(DeleteBehavior.Cascade);
@@ -87,6 +113,17 @@ internal sealed class OrderItemConfiguration : IEntityTypeConfiguration<OrderIte
         {
             t.HasCheckConstraint("ck_order_items_qty", "quantity > 0");
             t.HasCheckConstraint("ck_order_items_money", "unit_price >= 0 AND gross >= 0 AND discount >= 0 AND discount <= gross AND net >= 0 AND tax >= 0 AND total = net + tax");
+            // Price snapshot (ADR-0008 §8). Lines placed before it have no source; every line placed since has source, basis
+            // and public price, a list reference exactly when the source is a list, and a contract number only for a contract.
+            t.HasCheckConstraint("ck_order_items_price_snapshot",
+                "(price_basis IS NULL OR price_basis IN ('GrossInclVat', 'NetOfVat')) " +
+                "AND (price_source IS NULL OR (price_source IN ('List', 'Sale', 'QuantityBreak', 'GroupList', 'Contract', 'Quote') " +
+                "AND price_basis IS NOT NULL AND COALESCE(public_unit_price_minor, 0) > 0)) " +
+                "AND (price_list_id IS NULL) = (price_list_version IS NULL) AND (price_list_id IS NULL) = (price_list_entry_id IS NULL) " +
+                "AND (price_list_id IS NULL) = (price_source IS NULL OR price_source NOT IN ('QuantityBreak', 'GroupList', 'Contract')) " +
+                "AND (contract_ref IS NULL) = (price_source IS DISTINCT FROM 'Contract') " +
+                "AND (public_unit_price_minor IS NULL OR price_source IS NOT NULL) " +
+                "AND (quote_line_id IS NULL) = (price_source IS DISTINCT FROM 'Quote')");
         });
         b.MapAudit(updated: false);
         b.Property(i => i.SubOrderId).HasColumnName("sub_order_id");
@@ -101,7 +138,23 @@ internal sealed class OrderItemConfiguration : IEntityTypeConfiguration<OrderIte
         b.Property(i => i.NetMinor).HasColumnName("net");
         b.Property(i => i.TaxMinor).HasColumnName("tax");
         b.Property(i => i.TotalMinor).HasColumnName("total");
+        b.Property(i => i.PriceSource).HasColumnName("price_source").HasConversion<string>().HasMaxLength(20);
+        b.Property(i => i.PriceBasis).HasColumnName("price_basis").HasConversion<string>().HasMaxLength(20);
+        b.Property(i => i.PriceListId).HasColumnName("price_list_id");
+        b.Property(i => i.PriceListVersion).HasColumnName("price_list_version");
+        b.Property(i => i.PriceListEntryId).HasColumnName("price_list_entry_id");
+        b.Property(i => i.ContractRef).HasColumnName("contract_ref").HasMaxLength(PriceList.MaxContractRefLength);
+        b.Property(i => i.PublicUnitPriceMinor).HasColumnName("public_unit_price_minor");
+        // Approved and withdrawn lists are never deleted; an order line keeps pointing at the version it was priced from.
+        b.HasOne<PriceList>().WithMany().HasForeignKey(i => i.PriceListId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne<PriceListEntry>().WithMany().HasForeignKey(i => i.PriceListEntryId).OnDelete(DeleteBehavior.Restrict);
         b.HasIndex(i => i.VariantId).HasDatabaseName("ix_order_items_variant");
+        b.HasIndex(i => i.PriceListId).HasDatabaseName("ix_order_items_price_list");
+        b.HasIndex(i => i.PriceListEntryId).HasDatabaseName("ix_order_items_price_list_entry");
+        // The accepted quote line (ADR-0011 §11); quote lines are never deleted once sent.
+        b.Property(i => i.QuoteLineId).HasColumnName("quote_line_id");
+        b.HasOne<QuoteLine>().WithMany().HasForeignKey(i => i.QuoteLineId).OnDelete(DeleteBehavior.Restrict);
+        b.HasIndex(i => i.QuoteLineId).HasFilter("quote_line_id IS NOT NULL").HasDatabaseName("ix_order_items_quote_line");
     }
 }
 
@@ -119,6 +172,33 @@ internal sealed class OrderEventRecordConfiguration : IEntityTypeConfiguration<O
         b.Property(e => e.Reason).HasColumnName("reason").HasMaxLength(500);
         b.Property(e => e.AtUtc).HasColumnName("at");
         b.HasIndex(e => new { e.OrderId, e.Sequence }).IsUnique().HasDatabaseName("ux_order_events_order_seq");
+    }
+}
+
+/// <summary>F1.1 manual shipments. The CHECKs repeat the domain's rules so no other writer can store a bad courier name, number or link.</summary>
+internal sealed class ShipmentConfiguration : IEntityTypeConfiguration<Shipment>
+{
+    public void Configure(EntityTypeBuilder<Shipment> b)
+    {
+        b.ToTable("shipments", t =>
+        {
+            t.HasCheckConstraint("ck_shipments_courier_name", "char_length(courier_name) BETWEEN 2 AND 80 AND courier_name !~ '[[:cntrl:]]' AND courier_name = btrim(courier_name)");
+            t.HasCheckConstraint("ck_shipments_tracking_number", "tracking_number ~ '^[A-Za-z0-9-]{1,60}$'");
+            t.HasCheckConstraint("ck_shipments_tracking_url", "tracking_url IS NULL OR (tracking_url LIKE 'https://%' AND char_length(tracking_url) <= 500)");
+            t.HasCheckConstraint("ck_shipments_delivered_after_shipped", "delivered_at IS NULL OR delivered_at >= shipped_at");
+        });
+        b.MapAudit();
+        b.Property(s => s.OrderId).HasColumnName("order_id");
+        b.Property(s => s.CourierName).HasColumnName("courier_name").HasMaxLength(Shipment.CourierNameMaxLength).IsRequired();
+        b.Property(s => s.TrackingNumber).HasColumnName("tracking_number").HasMaxLength(Shipment.TrackingNumberMaxLength).IsRequired();
+        b.Property(s => s.TrackingUrl).HasColumnName("tracking_url").HasMaxLength(Shipment.TrackingUrlMaxLength);
+        b.Property(s => s.ShippedAtUtc).HasColumnName("shipped_at");
+        b.Property(s => s.DeliveredAtUtc).HasColumnName("delivered_at");
+        b.Property(s => s.CreatedBy).HasColumnName("created_by");
+        b.HasOne<Order>().WithMany().HasForeignKey(s => s.OrderId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne<User>().WithMany().HasForeignKey(s => s.CreatedBy).OnDelete(DeleteBehavior.Restrict);
+        // One shipment per order until partial shipments (F1.4), which replaces this index (e.g. by sub-order) without a table change.
+        b.HasIndex(s => s.OrderId).IsUnique().HasDatabaseName("ux_shipments_order");
     }
 }
 
@@ -155,6 +235,51 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         b.HasOne<Order>().WithMany().HasForeignKey(p => p.OrderId).OnDelete(DeleteBehavior.Restrict);
         b.HasIndex(p => new { p.Provider, p.ProviderRef }).IsUnique().HasDatabaseName("ux_payments_provider_ref");
         b.HasIndex(p => p.OrderId).HasDatabaseName("ix_payments_order");
+    }
+}
+
+/// <summary>
+/// E5.6: the CHECKs repeat the domain's shape per status and the four-eyes rule; the partial unique indexes make a bank reference, and
+/// an order, carry at most one live (recorded or verified) transfer, so a replayed reference can never confirm a second time.
+/// </summary>
+internal sealed class BankTransferReceiptConfiguration : IEntityTypeConfiguration<BankTransferReceipt>
+{
+    public void Configure(EntityTypeBuilder<BankTransferReceipt> b)
+    {
+        b.ToTable("bank_transfer_receipts", t =>
+        {
+            t.HasCheckConstraint("ck_bank_transfer_receipts_amount", "amount_minor > 0 AND currency = 'BDT' AND reference ~ '^[A-Z0-9]{4,40}$'");
+            t.HasCheckConstraint("ck_bank_transfer_receipts_four_eyes",
+                "(verified_by IS NULL OR verified_by <> recorded_by) AND (rejected_by IS NULL OR rejected_by <> recorded_by)");
+            t.HasCheckConstraint("ck_bank_transfer_receipts_status", """
+                CASE status
+                WHEN 'recorded' THEN num_nonnulls(verified_by, verified_at, payment_id, rejected_by, rejected_at, decision_reason) = 0
+                WHEN 'verified' THEN num_nonnulls(verified_by, verified_at, payment_id) = 3 AND num_nonnulls(rejected_by, rejected_at, decision_reason) = 0
+                WHEN 'rejected' THEN num_nonnulls(rejected_by, rejected_at, decision_reason) = 3 AND num_nonnulls(verified_by, verified_at, payment_id) = 0
+                ELSE false END
+                """);
+        });
+        b.MapAudit();
+        b.Property<uint>("xmin").HasColumnName("xmin").HasColumnType("xid").ValueGeneratedOnAddOrUpdate().IsConcurrencyToken();
+        b.Property(r => r.OrderId).HasColumnName("order_id");
+        b.Property(r => r.AmountMinor).HasColumnName("amount_minor");
+        b.Property(r => r.Currency).HasColumnName("currency").HasMaxLength(3).IsFixedLength().IsRequired();
+        b.Property(r => r.Reference).HasColumnName("reference").HasMaxLength(40).IsRequired();
+        b.Property(r => r.ReceivedOn).HasColumnName("received_on");
+        b.Property(r => r.Note).HasColumnName("note").HasMaxLength(BankTransferReceipt.MaxTextLength);
+        b.Property(r => r.Status).HasColumnName("status").HasMaxLength(20).HasConversion(new SnakeCaseEnumConverter<BankTransferStatus>());
+        b.Property(r => r.RecordedBy).HasColumnName("recorded_by");
+        b.Property(r => r.VerifiedBy).HasColumnName("verified_by");
+        b.Property(r => r.VerifiedAtUtc).HasColumnName("verified_at");
+        b.Property(r => r.PaymentId).HasColumnName("payment_id");
+        b.Property(r => r.RejectedBy).HasColumnName("rejected_by");
+        b.Property(r => r.RejectedAtUtc).HasColumnName("rejected_at");
+        b.Property(r => r.DecisionReason).HasColumnName("decision_reason").HasMaxLength(BankTransferReceipt.MaxTextLength);
+        b.HasOne<Order>().WithMany().HasForeignKey(r => r.OrderId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne<Payment>().WithMany().HasForeignKey(r => r.PaymentId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne<User>().WithMany().HasForeignKey(r => r.RecordedBy).OnDelete(DeleteBehavior.Restrict);
+        b.HasIndex(r => r.Reference).IsUnique().HasFilter("status <> 'rejected'").HasDatabaseName("ux_bank_transfer_receipts_reference");
+        b.HasIndex(r => r.OrderId).IsUnique().HasFilter("status <> 'rejected'").HasDatabaseName("ux_bank_transfer_receipts_live_order");
     }
 }
 

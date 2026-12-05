@@ -4,9 +4,9 @@ const results = [];
 const check = (name, ok, extra = '') => { results.push([ok, name, extra]); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${extra ? '  -> ' + extra : ''}`); };
 
 async function login(page, email, password) {
-  await page.getByLabel(/Corporate Email or BD Phone/).fill(email);
+  await page.getByLabel(/Email or phone/).fill(email);
   await page.locator('#auth-pw').fill(password);
-  await page.getByRole('button', { name: 'Sign In to MECHWARE' }).click();
+  await page.locator('form').getByRole('button', { name: 'Sign in', exact: true }).click();
 }
 
 (async () => {
@@ -42,7 +42,7 @@ async function login(page, email, password) {
 
   // 3. real login returns to the company list (empty state)
   await a.locator('#auth-pw').fill(USERS.sellerBeta.password);
-  await a.getByRole('button', { name: 'Sign In to MECHWARE' }).click();
+  await a.locator('form').getByRole('button', { name: 'Sign in', exact: true }).click();
   await a.waitForURL(`${WEB}/account/company`);
   await a.getByText('No company account yet').waitFor();
   check('login redirects back and shows empty company list', true);

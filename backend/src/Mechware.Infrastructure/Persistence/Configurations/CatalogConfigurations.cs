@@ -51,6 +51,9 @@ internal sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
         b.Property(c => c.AttributeSchemaJson).HasColumnName("attribute_schema").HasColumnType("jsonb");
         b.Property(c => c.SeoTitle).HasColumnName("seo_title").HasMaxLength(255);
         b.Property(c => c.SeoDescription).HasColumnName("seo_description");
+        b.Property(c => c.DescriptionEn).HasColumnName("description_en").HasMaxLength(Category.MaxDescriptionLength);
+        b.Property(c => c.DescriptionBn).HasColumnName("description_bn").HasMaxLength(Category.MaxDescriptionLength);
+        b.Property(c => c.IsHidden).HasColumnName("is_hidden");
 
         b.HasIndex(c => c.Slug).IsUnique().HasDatabaseName("ux_categories_slug");
         b.HasIndex(c => c.MaterializedPath).HasDatabaseName("ix_categories_path").HasOperators("varchar_pattern_ops");
@@ -64,11 +67,16 @@ internal sealed class BrandConfiguration : IEntityTypeConfiguration<Brand>
     public void Configure(EntityTypeBuilder<Brand> b)
     {
         b.ToTable("brands");
-        b.MapAudit(updated: false);
-        b.Property(x => x.Name).HasColumnName("name").HasMaxLength(100).IsRequired();
-        b.Property(x => x.Slug).HasColumnName("slug").HasMaxLength(100).IsRequired();
+        b.MapAudit();
+        b.Property<uint>("xmin").HasColumnName("xmin").HasColumnType("xid").ValueGeneratedOnAddOrUpdate().IsConcurrencyToken();   // optimistic concurrency
+        b.Property(x => x.Name).HasColumnName("name").HasMaxLength(Brand.MaxNameLength).IsRequired();
+        b.Property(x => x.Slug).HasColumnName("slug").HasMaxLength(Brand.MaxSlugLength).IsRequired();
         b.Property(x => x.LogoUrl).HasColumnName("logo_url");
         b.Property(x => x.IsVerified).HasColumnName("is_verified");
+        b.Property(x => x.WebsiteUrl).HasColumnName("website_url").HasMaxLength(Brand.MaxWebsiteLength);
+        b.Property(x => x.DescriptionEn).HasColumnName("description_en").HasMaxLength(Brand.MaxDescriptionLength);
+        b.Property(x => x.DescriptionBn).HasColumnName("description_bn").HasMaxLength(Brand.MaxDescriptionLength);
+        b.Property(x => x.IsHidden).HasColumnName("is_hidden");
         b.HasIndex(x => x.Name).IsUnique().HasDatabaseName("ux_brands_name");
         b.HasIndex(x => x.Slug).IsUnique().HasDatabaseName("ux_brands_slug");
     }
@@ -234,12 +242,27 @@ internal sealed class ProductMediaConfiguration : IEntityTypeConfiguration<Produ
 {
     public void Configure(EntityTypeBuilder<ProductMedia> b)
     {
-        b.ToTable("product_media");
+        b.ToTable("product_media", t =>
+        {
+            // C10.4a: an uploaded image's key is the one the server builds (ProductImageRules.KeyPattern), never a client path.
+            t.HasCheckConstraint("ck_product_media_storage_key",
+                "storage_key IS NULL OR storage_key ~ '^products/[0-9a-f]{32}/images/[0-9a-f]{32}\\.jpg$'");
+            t.HasCheckConstraint("ck_product_media_upload_complete",
+                "(storage_key IS NULL AND sha256 IS NULL AND size_bytes IS NULL) OR (storage_key IS NOT NULL AND sha256 IS NOT NULL AND size_bytes > 0)");
+        });
         b.MapAudit(updated: false);
         b.Property(m => m.ProductId).HasColumnName("product_id");
         b.Property(m => m.VariantId).HasColumnName("variant_id");
         b.Property(m => m.Url).HasColumnName("url").IsRequired();
         b.Property(m => m.AltText).HasColumnName("alt_text").HasMaxLength(255);
+        b.Property(m => m.AltTextBn).HasColumnName("alt_text_bn").HasMaxLength(255);
+        b.Property(m => m.StorageKey).HasColumnName("storage_key").HasMaxLength(200);
+        b.Property(m => m.Sha256).HasColumnName("sha256").HasMaxLength(64).IsFixedLength();
+        b.Property(m => m.SizeBytes).HasColumnName("size_bytes");
+        b.Property(m => m.UploadedBy).HasColumnName("uploaded_by");
+        b.Ignore(m => m.IsUploaded);
+        b.HasIndex(m => m.StorageKey).IsUnique().HasFilter("storage_key IS NOT NULL").HasDatabaseName("ux_product_media_storage_key");
+        b.HasIndex(m => new { m.ProductId, m.Sha256 }).IsUnique().HasFilter("sha256 IS NOT NULL").HasDatabaseName("ux_product_media_product_sha256");
         b.Property(m => m.Type).HasColumnName("media_type").HasMaxLength(20).HasConversion(new SnakeCaseEnumConverter<MediaType>());
         b.Property(m => m.Position).HasColumnName("position");
         b.Property(m => m.Width).HasColumnName("width");
@@ -415,6 +438,34 @@ internal sealed class StockReservationConfiguration : IEntityTypeConfiguration<S
     }
 }
 
+/// <summary>Append-only stock ledger (E7.1); <see cref="StockMovementSql"/> installs the trigger that forbids changes.</summary>
+internal sealed class StockMovementConfiguration : IEntityTypeConfiguration<StockMovement>
+{
+    public void Configure(EntityTypeBuilder<StockMovement> b)
+    {
+        b.ToTable("stock_movements", t =>
+        {
+            t.HasCheckConstraint("ck_stock_movements_delta", "delta <> 0");
+            t.HasCheckConstraint("ck_stock_movements_reference", "length(reference_type) > 0");
+        });
+        b.MapAudit(updated: false);
+        b.Property(m => m.InventoryItemId).HasColumnName("inventory_item_id");
+        b.Property(m => m.Delta).HasColumnName("delta");
+        b.Property(m => m.Reason).HasColumnName("reason").HasMaxLength(30).HasConversion(new SnakeCaseEnumConverter<RestockReason>());
+        b.Property(m => m.ReferenceType).HasColumnName("reference_type").HasMaxLength(40).IsRequired();
+        b.Property(m => m.ReferenceId).HasColumnName("reference_id");
+        b.Property(m => m.ActorId).HasColumnName("actor_id");
+        // No foreign key on purpose: a restock runs after the order's transaction and must never wait on (or lock) the order row.
+        b.Property(m => m.OrderId).HasColumnName("order_id");
+        b.HasIndex(m => m.OrderId).HasDatabaseName("ix_stock_movements_order").HasFilter("order_id IS NOT NULL");
+        // The idempotency backstop: one movement per balance for one (reference, reason).
+        b.HasIndex(m => new { m.ReferenceType, m.ReferenceId, m.Reason, m.InventoryItemId }).IsUnique()
+            .HasDatabaseName("ux_stock_movements_reference");
+        b.HasIndex(m => new { m.InventoryItemId, m.CreatedAtUtc }).HasDatabaseName("ix_stock_movements_item");
+        b.HasOne<InventoryItem>().WithMany().HasForeignKey(m => m.InventoryItemId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 internal sealed class ReviewConfiguration : IEntityTypeConfiguration<Review>
 {
     public void Configure(EntityTypeBuilder<Review> b)
@@ -500,5 +551,40 @@ internal sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<Outb
         b.Property(o => o.RetryCount).HasColumnName("retry_count");
         b.Property(o => o.Error).HasColumnName("error");
         b.HasIndex(o => new { o.ProcessedAtUtc, o.OccurredAtUtc }).HasDatabaseName("ix_outbox_unprocessed").HasFilter("processed_at IS NULL");
+    }
+}
+
+/// <summary>C10.4c queue of import picture URLs (one row per product and URL of an import; the Worker claims them with SKIP LOCKED).</summary>
+internal sealed class CatalogImageDownloadConfiguration : IEntityTypeConfiguration<CatalogImageDownload>
+{
+    public void Configure(EntityTypeBuilder<CatalogImageDownload> b)
+    {
+        b.ToTable("catalog_image_downloads", t =>
+        {
+            t.HasCheckConstraint("ck_catalog_image_downloads_status", "status IN ('queued', 'downloading', 'added', 'refused')");
+            t.HasCheckConstraint("ck_catalog_image_downloads_outcome",
+                "(status = 'added' AND media_id IS NOT NULL AND reason_code IS NULL) OR (status = 'refused' AND reason_code IS NOT NULL AND media_id IS NULL)"
+                + " OR (status IN ('queued', 'downloading') AND media_id IS NULL AND reason_code IS NULL)");
+            t.HasCheckConstraint("ck_catalog_image_downloads_url", "char_length(url) BETWEEN 1 AND 2048");
+        });
+        b.HasKey(d => d.Id);
+        b.Property(d => d.Id).HasColumnName("id").ValueGeneratedNever();
+        b.Property(d => d.ImportId).HasColumnName("import_id");
+        b.Property(d => d.RowNumber).HasColumnName("row_number");
+        b.Property(d => d.ProductId).HasColumnName("product_id");
+        b.Property(d => d.Sku).HasColumnName("sku").HasMaxLength(100).IsRequired();
+        b.Property(d => d.Url).HasColumnName("url").HasMaxLength(CatalogImageDownload.MaxUrlLength).IsRequired();
+        b.Property(d => d.Status).HasColumnName("status").HasMaxLength(16).IsRequired();
+        b.Property(d => d.ReasonCode).HasColumnName("reason_code").HasMaxLength(40);
+        b.Property(d => d.MediaId).HasColumnName("media_id");
+        b.Property(d => d.RequestedBy).HasColumnName("requested_by");
+        b.Property(d => d.Attempts).HasColumnName("attempts");
+        b.Property(d => d.AvailableAtUtc).HasColumnName("available_at");
+        b.Property(d => d.CreatedAtUtc).HasColumnName("created_at");
+        b.Property(d => d.UpdatedAtUtc).HasColumnName("updated_at");
+        b.HasIndex(d => new { d.ImportId, d.RowNumber }).HasDatabaseName("ix_catalog_image_downloads_import_row");
+        b.HasIndex(d => d.AvailableAtUtc).HasFilter("status IN ('queued', 'downloading')").HasDatabaseName("ix_catalog_image_downloads_pending");
+        b.HasIndex(d => new { d.ProductId, d.Url }).HasDatabaseName("ix_catalog_image_downloads_product_url");
+        b.HasOne<Product>().WithMany().HasForeignKey(d => d.ProductId).OnDelete(DeleteBehavior.Cascade);
     }
 }

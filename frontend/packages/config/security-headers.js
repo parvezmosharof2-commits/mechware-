@@ -10,32 +10,77 @@
  * Everything else is locked down: no plugins, no framing, no foreign forms, and API calls only to this app, the MECHWARE
  * API and, when Google sign-in is configured, Google's sign-in endpoints.
  *
- * With 'strict-dynamic' a host in script-src means nothing, so Google's sign-in library must be loaded with next/script,
- * which Next.js stamps with the nonce.
+ * With 'strict-dynamic' a host in script-src means nothing to modern browsers, so Google's sign-in library is added by
+ * our own nonced code (document.createElement), which 'strict-dynamic' trusts.
  */
 
 const CSP_REPORT_PATH = '/api/csp-report';
 
 /**
- * @param {{ apiBaseUrl?: string, googleSignIn?: boolean, isDev?: boolean, nonce: string }} options
+ * The origin of the live SCADA demo the company profile may frame (env SCADA_DEMO_URL), or null when unset or unsafe.
+ * Only https, or http on this PC while developing; no credentials, no IP literal tricks beyond localhost. The URL itself
+ * may carry a path; only its origin goes into frame-src.
+ *
+ * @param {string | undefined} raw
+ * @param {boolean} isDev
+ * @returns {string | null}
+ */
+function scadaDemoOrigin(raw, isDev) {
+  if (!raw || typeof raw !== 'string') return null;
+  let u;
+  try {
+    u = new URL(raw.trim());
+  } catch {
+    return null;
+  }
+  if (u.username || u.password) return null;
+  const local = u.hostname === 'localhost' || u.hostname === '127.0.0.1';
+  if (u.protocol === 'https:' && !local) return u.origin;
+  if (isDev && local && (u.protocol === 'http:' || u.protocol === 'https:')) return u.origin;
+  return null;
+}
+
+/**
+ * SCADA_DEMO_EMBED=1: show the live SCADA demo inside the company profile box. Only once the SCADA demo runs in website mode
+ * (WEBSITE-DEMO.cmd: it lets this site frame it, and its sign-in cookie is SameSite=None; Partitioned so signing in works in the
+ * box); before that the browser would refuse the frame. Unset (the default): the button opens the demo in a new tab.
+ *
+ * @returns {boolean}
+ */
+function scadaDemoEmbed() {
+  return process.env.SCADA_DEMO_EMBED === '1';
+}
+
+/**
+ * @param {{ apiBaseUrl?: string, googleSignIn?: boolean, isDev?: boolean, frameOrigins?: string[], nonce: string }} options
  * @returns {string}
  */
 function contentSecurityPolicy(options) {
-  const { apiBaseUrl = 'http://localhost:5000', googleSignIn = false, isDev = false, nonce } = options;
+  const { apiBaseUrl = 'http://localhost:5000', googleSignIn = false, isDev = false, frameOrigins = [], nonce } = options;
   if (!nonce || !/^[A-Za-z0-9+/=_-]{16,}$/.test(nonce)) throw new Error('A random nonce of at least 16 characters is required.');
   const api = new URL(apiBaseUrl).origin;
-  const google = googleSignIn ? ['https://accounts.google.com'] : [];
+  // Google Identity Services, and only its /gsi/ paths (Google's documented CSP for the sign-in button): the script, its
+  // stylesheet, the button iframe and its status calls. Nothing else on accounts.google.com is allowed.
+  const gsi = (path) => (googleSignIn ? [`https://accounts.google.com/gsi/${path}`] : []);
 
   return [
     "default-src 'self'",
-    // 'strict-dynamic' lets the nonced Next.js bootstrap load its chunks; host lists are ignored by modern browsers then.
+    // 'strict-dynamic' lets the nonced Next.js bootstrap load its chunks (and the Google script our code adds); host
+    // lists are then ignored by modern browsers, so the GIS URL only helps browsers without 'strict-dynamic'.
     // 'unsafe-eval' only in development, where React Refresh needs it.
-    [`script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`, isDev ? "'unsafe-eval'" : ''].filter(Boolean).join(' '),
-    ["style-src 'self' 'unsafe-inline'", ...google].join(' '),
-    "img-src 'self' data: blob: https:",
+    [`script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`, ...gsi('client'), isDev ? "'unsafe-eval'" : ''].filter(Boolean).join(' '),
+    ["style-src 'self' 'unsafe-inline'", ...gsi('style')].join(' '),
+    // The API serves product pictures; over http (dev and local tests) its origin must be named, https: alone does not cover it.
+    ["img-src 'self' data: blob: https:", api].join(' '),
+    // The API serves the company profile's videos (and the hero reel); without this, media-src falls back to default-src 'self'.
+    ["media-src 'self' blob:", api].join(' '),
     "font-src 'self' data:",
-    ["connect-src 'self'", api, isDev ? 'ws:' : '', ...google].filter(Boolean).join(' '),
-    ['frame-src', ...(google.length ? google : ["'none'"])].join(' '),
+    ["connect-src 'self'", api, isDev ? 'ws:' : '', ...gsi('')].filter(Boolean).join(' '),
+    // Framed: Google's sign-in button and, on the web app, the live SCADA demo origin (scadaDemoOrigin); nothing else.
+    (() => {
+      const frames = [...gsi(''), ...frameOrigins];
+      return ['frame-src', ...(frames.length ? frames : ["'none'"])].join(' ');
+    })(),
     "frame-ancestors 'none'",
     "object-src 'none'",
     "base-uri 'none'",
@@ -91,12 +136,21 @@ function applyNonceCsp(requestHeaders, options = defaultCspOptions()) {
   return csp;
 }
 
-/** The CSP inputs both apps share, from the build environment, so the two policies cannot drift apart. */
-function defaultCspOptions() {
+/**
+ * The CSP inputs both apps share, from the build environment, so the two policies cannot drift apart. `withScadaDemo`
+ * (web app only) adds the live SCADA demo origin to frame-src; SCADA_DEMO_URL is read at runtime, so a new address
+ * needs a restart, not a rebuild.
+ */
+function defaultCspOptions({ withScadaDemo = false } = {}) {
+  const isDev = process.env.NODE_ENV !== 'production';
+  // Framed only when SCADA_DEMO_EMBED=1 (the SCADA demo runs in website mode); otherwise the demo opens in a new tab
+  // and nothing needs to be framed.
+  const demo = withScadaDemo && scadaDemoEmbed() ? scadaDemoOrigin(process.env.SCADA_DEMO_URL, isDev) : null;
   return {
     apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:5000',
     googleSignIn: Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID),
-    isDev: process.env.NODE_ENV !== 'production'
+    isDev,
+    frameOrigins: demo ? [demo] : []
   };
 }
 
@@ -109,4 +163,4 @@ function isAssetOrApiPath(pathname) {
   return /^\/api(\/|$)/.test(pathname) || /\.[^/]+$/.test(pathname);
 }
 
-module.exports = { securityHeaders, applyNonceCsp, defaultCspOptions, isAssetOrApiPath };
+module.exports = { securityHeaders, applyNonceCsp, defaultCspOptions, isAssetOrApiPath, scadaDemoOrigin, scadaDemoEmbed };

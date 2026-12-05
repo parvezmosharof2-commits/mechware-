@@ -19,7 +19,7 @@ namespace Mechware.IntegrationTests.Orders;
 /// <summary>Threat model v1, H1: a company order that an approval rule covers cannot go ahead until it is approved.</summary>
 public class OrderApprovalTests(PostgresDatabaseFixture fixture) : IClassFixture<PostgresDatabaseFixture>
 {
-    private const long Price = 100_000;          // per unit, VAT 5 % added for company orders
+    private const long Price = 105_000;          // per unit, VAT-inclusive (owner decision 2): a company pays 1,000.00 net + 50.00 VAT
     private const long RuleFrom = 200_000;        // orders from 2,000.00 need approval
 
     private static long _binSeq = 7_000_000_000;
@@ -37,7 +37,7 @@ public class OrderApprovalTests(PostgresDatabaseFixture fixture) : IClassFixture
     {
         await using var db = fixture.CreateContext();
         var clock = now is null ? TimeProvider.System : new FixedClock(now.Value);
-        return await action(new OrderService(db, new InventoryService(db, new NoopLockProvider(), TimeProvider.System), clock));
+        return await action(new OrderService(db, new InventoryService(db, new NoopLockProvider(), TimeProvider.System), clock, ShippingTestKit.DevelopmentQuoter(db), new Mechware.Infrastructure.Pricing.PriceListResolver(db)));
     }
 
     /// <summary>Approvals wired to orders as in the running API: a decision moves the order on at once.</summary>
@@ -45,7 +45,7 @@ public class OrderApprovalTests(PostgresDatabaseFixture fixture) : IClassFixture
     {
         await using var db = fixture.CreateContext();
         var clock = now is null ? TimeProvider.System : new FixedClock(now.Value);
-        var orders = new OrderService(db, new InventoryService(db, new NoopLockProvider(), TimeProvider.System), clock);
+        var orders = new OrderService(db, new InventoryService(db, new NoopLockProvider(), TimeProvider.System), clock, ShippingTestKit.DevelopmentQuoter(db), new Mechware.Infrastructure.Pricing.PriceListResolver(db));
         return await action(new ApprovalService(db, clock, wiredToOrders ? orders : null));
     }
 
@@ -118,7 +118,7 @@ public class OrderApprovalTests(PostgresDatabaseFixture fixture) : IClassFixture
         (await StockOf(v.VariantId)).Reserved.Should().Be(4, "an order waiting for approval still holds its stock");
 
         await using var db = fixture.CreateContext();
-        var payments = new PaymentService(db, [new MockPaymentProvider()], new InventoryService(db, new NoopLockProvider(), TimeProvider.System), TimeProvider.System);
+        var payments = new PaymentService(db, [new MockPaymentProvider()], new InventoryService(db, new NoopLockProvider(), TimeProvider.System), TimeProvider.System, ShippingTestKit.Deadlines(db));
         (await FluentActions.Awaiting(() => payments.StartAsync(t.Buyer, big.OrderId, "mock")).Should().ThrowAsync<ConflictException>())
             .Which.Code.Should().Be("ORDER_NOT_PAYABLE", "nobody can pay their way past the approval");
     }
@@ -189,7 +189,10 @@ public class OrderApprovalTests(PostgresDatabaseFixture fixture) : IClassFixture
         var request = (await RequestForAsync(placed.OrderId))!;
         await Approvals(s => s.DecideAsync(t.Approver, t.Company, request.Id, new DecisionRequest(true, null)));
 
-        (await LoadAsync(placed.OrderId)).Status.Should().Be(OrderStatus.Confirmed);
+        var approved = await LoadAsync(placed.OrderId);
+        approved.Status.Should().Be(OrderStatus.Confirmed);
+        approved.LegalDeliveryDeadlineUtc.Should().NotBeNull("approval on credit terms confirms the order, which fixes its deadlines (E8.3)");
+        approved.CourierHandoverDeadlineUtc.Should().NotBeNull();
         (await CreditUsedAsync(t.Company)).Should().Be(placed.GrandTotalMinor);
         (await StockOf(v.VariantId)).Should().Be((0, 17), "a confirmed order turns its hold into a deduction");
     }

@@ -2,6 +2,8 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
 using Mechware.Application.Identity;
 using Mechware.Domain.Common.Exceptions;
@@ -24,23 +26,29 @@ public sealed class IdentityService : IIdentityService
     private readonly ITokenService _tokenService;
     private readonly ITotpService _totpService;
     private readonly ISmsProvider _smsProvider;
+    private readonly IOtpSmsGuard _otpSmsGuard;
     private readonly MechwareDbContext _db;
     private readonly IReadOnlyList<BdLocation> _bdLocations;
     private readonly IGoogleIdTokenVerifier? _googleVerifier;
+    private readonly ILogger<IdentityService> _logger;
 
     public IdentityService(
         IPasswordHasherService passwordHasher,
         ITokenService tokenService,
         ITotpService totpService,
         ISmsProvider smsProvider,
+        IOtpSmsGuard otpSmsGuard,
         MechwareDbContext db,
-        IGoogleIdTokenVerifier? googleVerifier = null)
+        IGoogleIdTokenVerifier? googleVerifier = null,
+        ILogger<IdentityService>? logger = null)
     {
         _googleVerifier = googleVerifier;
+        _logger = logger ?? NullLogger<IdentityService>.Instance;
         _passwordHasher = passwordHasher;
         _tokenService = tokenService;
         _totpService = totpService;
         _smsProvider = smsProvider;
+        _otpSmsGuard = otpSmsGuard;
         _db = db;
         _bdLocations = BangladeshLocationSeeder.GetSeedLocations();
     }
@@ -54,7 +62,15 @@ public sealed class IdentityService : IIdentityService
         _passwordHasher.ValidatePasswordPolicy(request.Password);
 
         string normalizedEmail = request.Email.Trim().ToLowerInvariant();
-        string? normalizedPhone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim();
+        string? normalizedPhone = null;
+        if (!string.IsNullOrWhiteSpace(request.Phone))
+        {
+            // The verification code goes by SMS, and only Bangladeshi mobiles receive one (F3a.2a). A format rule, so it
+            // answers the same whether or not the number has an account.
+            normalizedPhone = BdMobileNumber.TryNormalize(request.Phone, out string e164)
+                ? e164
+                : throw new ValidationException("phone", BdMobileOnlyMessage);
+        }
 
         // Hashing first keeps both outcomes equally slow, so timing does not tell them apart either.
         string passwordHash = _passwordHasher.HashPassword(request.Password);
@@ -63,6 +79,13 @@ public sealed class IdentityService : IIdentityService
         // invalid request is refused the same way whether or not the account exists: otherwise "fullName: X" answering
         // 201 for a taken e-mail and 400 for a free one would still tell them apart.
         var user = User.Create(normalizedEmail, normalizedPhone, passwordHash, request.FullName, request.Locale);
+
+        // SMS limits are spent before the existence check, so a number that has an account is throttled exactly like one
+        // that does not (the taken path sends nothing, but must not be cheaper to probe).
+        if (normalizedPhone is not null)
+        {
+            await _otpSmsGuard.AcquireAsync(normalizedPhone, clientIp, cancellationToken);
+        }
 
         // Finding #5 of the 2026-11-04 test: registration said "an account with this email address already exists",
         // which tells anyone whether an e-mail or phone number is a customer here. It now answers exactly as for a new
@@ -150,13 +173,27 @@ public sealed class IdentityService : IIdentityService
             otpType = OtpType.PhoneVerify;
         }
 
+        // Anything that is not an e-mail address goes by SMS, and only to a Bangladeshi mobile: refused before any code or
+        // message exists. The limits run before the account look-up, so they answer the same for unknown numbers.
+        bool bySms = !recipient.Contains('@');
+        if (bySms)
+        {
+            recipient = BdMobileNumber.TryNormalize(recipient, out string e164)
+                ? e164
+                : throw new ValidationException("recipient", BdMobileOnlyMessage);
+            await _otpSmsGuard.AcquireAsync(recipient, clientIp, cancellationToken);
+        }
+
         (OtpCode otp, string rawCode) = CreateOtp(recipient, otpType, now);
 
         User? user = await FindUserByIdentifierAsync(recipient, cancellationToken);
         RecordAudit(user?.Id, clientIp, "user.otp_dispatched", "otp_codes", otp.Id.ToString(), null, new { recipient, otp.Type, otp.ReferenceId });
         await _db.SaveChangesAsync(cancellationToken);
 
-        if (recipient.StartsWith('+') || recipient.All(char.IsDigit))
+        // A number without an account gets the same answer but no message: nobody could use that code (verification needs
+        // an account), and texting arbitrary numbers is exactly what SMS pumping wants. The real gateway adapter must not
+        // make this observable through response time (queue the send rather than await the provider).
+        if (bySms && user is not null)
         {
             await _smsProvider.SendSmsAsync(
                 recipient,
@@ -176,6 +213,10 @@ public sealed class IdentityService : IIdentityService
     {
         var now = utcNowOverride ?? DateTime.UtcNow;
         string recipient = request.Recipient.Trim().ToLowerInvariant();
+        if (BdMobileNumber.TryNormalize(recipient, out string e164))
+        {
+            recipient = e164;   // the same canonical form the code was stored under (SendOtpAsync, RegisterAsync)
+        }
 
         // The attempt counter is the brute-force limit, so the row is locked while it is checked and updated.
         await using var tx = await _db.Database.BeginTransactionAsync(cancellationToken);
@@ -647,7 +688,8 @@ public sealed class IdentityService : IIdentityService
         IReadOnlyList<string> rawRecoveryCodes = _totpService.GenerateRecoveryCodes(10);
         string hashedCodesJson = JsonSerializer.Serialize(rawRecoveryCodes.Select(_totpService.HashRecoveryCode).ToList());
 
-        user.ConfigureTwoFactorSecret(secret, hashedCodesJson, now);
+        user.ConfigureTwoFactorSecret(
+            TwoFactorSecrets.SealSecret(user.Id, secret), TwoFactorSecrets.SealRecoveryCodes(user.Id, hashedCodesJson), now);
         string otpAuthUri = _totpService.BuildOtpAuthUri(user.Email, secret);
 
         RecordAudit(user.Id, clientIp, "user.2fa_setup_initiated", "users", user.Id.ToString(), null, null);
@@ -673,7 +715,8 @@ public sealed class IdentityService : IIdentityService
             throw new ValidationException("code", "2FA setup has not been initiated for this user.");
         }
 
-        if (!_totpService.TryVerifyTotpCode(user.TwoFactorSecret, code, now, user.LastUsedTotpTimeStep, out long matchedStep))
+        if (TotpSecretOf(user) is not { } secret
+            || !_totpService.TryVerifyTotpCode(secret, code, now, user.LastUsedTotpTimeStep, out long matchedStep))
         {
             throw new ValidationException("code", "Invalid or already-used 6-digit TOTP authenticator code.");
         }
@@ -701,8 +744,8 @@ public sealed class IdentityService : IIdentityService
 
         // Only a current authenticator code: a recovery code is for a lost phone, not for confirming money moves. The
         // replay guard means one code confirms one action.
-        if (user.TwoFactorEnabled && !string.IsNullOrWhiteSpace(user.TwoFactorSecret)
-            && _totpService.TryVerifyTotpCode(user.TwoFactorSecret, code.Trim(), new DateTimeOffset(now, TimeSpan.Zero), user.LastUsedTotpTimeStep, out long step))
+        if (user.TwoFactorEnabled && TotpSecretOf(user) is { } secret
+            && _totpService.TryVerifyTotpCode(secret, code.Trim(), new DateTimeOffset(now, TimeSpan.Zero), user.LastUsedTotpTimeStep, out long step))
         {
             user.RecordTotpTimeStepUsed(step, now);
             user.RecordStepUpSuccess(now);
@@ -810,8 +853,8 @@ public sealed class IdentityService : IIdentityService
             throw new ConflictException("TWO_FACTOR_ENROLLMENT_NOT_NEEDED", "This account does not need to enrol an authenticator.");
         }
 
-        if (string.IsNullOrWhiteSpace(user.TwoFactorSecret)
-            || !_totpService.TryVerifyTotpCode(user.TwoFactorSecret, code ?? string.Empty, new DateTimeOffset(now, TimeSpan.Zero), user.LastUsedTotpTimeStep, out long step))
+        if (TotpSecretOf(user) is not { } secret
+            || !_totpService.TryVerifyTotpCode(secret, code ?? string.Empty, new DateTimeOffset(now, TimeSpan.Zero), user.LastUsedTotpTimeStep, out long step))
         {
             // Counts against the token and the account, like a wrong code at sign-in.
             token.IncrementAttempts(now);
@@ -1026,6 +1069,7 @@ public sealed class IdentityService : IIdentityService
         CancellationToken cancellationToken = default)
     {
         var now = DateTime.UtcNow;
+        ValidateAddressTexts(request);
         ValidateBdLocationHierarchy(request.Division, request.District, request.Upazila);
 
         if (request.IsDefaultShipping || request.IsDefaultBilling)
@@ -1069,6 +1113,7 @@ public sealed class IdentityService : IIdentityService
         Address address = await _db.Addresses.FirstOrDefaultAsync(a => a.Id == addressId && a.UserId == userId, cancellationToken)
             ?? throw new KeyNotFoundException("Address not found.");
 
+        ValidateAddressTexts(request);
         ValidateBdLocationHierarchy(request.Division, request.District, request.Upazila);
 
         if (request.IsDefaultShipping || request.IsDefaultBilling)
@@ -1197,6 +1242,29 @@ public sealed class IdentityService : IIdentityService
     public async Task<IReadOnlyList<AuditLog>> GetAuditLogsAsync(CancellationToken cancellationToken = default) =>
         await _db.AuditLogs.AsNoTracking().OrderBy(a => a.CreatedAtUtc).ToListAsync(cancellationToken);
 
+    /// <summary>Required texts must be present and every text must fit its column, so a long entry is a field error (400), never a database failure (500).</summary>
+    private static void ValidateAddressTexts(UpsertAddressRequestDto r)
+    {
+        var errors = new List<ValidationError>();
+        void Required(string field, string? value, int max, string name)
+        {
+            if (string.IsNullOrWhiteSpace(value)) errors.Add(new ValidationError(field, $"{name} is required."));
+            else if (value.Trim().Length > max) errors.Add(new ValidationError(field, $"{name} can be at most {max} characters."));
+        }
+        void Optional(string field, string? value, int max, string name)
+        {
+            if (!string.IsNullOrWhiteSpace(value) && value.Trim().Length > max) errors.Add(new ValidationError(field, $"{name} can be at most {max} characters."));
+        }
+        Required("label", r.Label, 50, "The address name");
+        Required("recipientName", r.RecipientName, 150, "The recipient name");
+        Required("phone", r.Phone, 20, "The phone number");
+        Required("line1", r.Line1, 255, "The address line");
+        Optional("line2", r.Line2, 255, "Address line 2");
+        Optional("area", r.Area, 100, "The area");
+        Optional("postalCode", r.PostalCode, 20, "The postal code");
+        if (errors.Count > 0) throw new ValidationException(errors);
+    }
+
     /// <summary>
     /// Validates the full 3-level Bangladesh administrative hierarchy (Division -> District -> Upazila)
     /// against pre-seeded BD locations (AUD-P3-07).
@@ -1321,32 +1389,50 @@ public sealed class IdentityService : IIdentityService
         }
 
         var timestamp = new DateTimeOffset(DateTime.SpecifyKind(utcNow, DateTimeKind.Utc));
-        if (_totpService.TryVerifyTotpCode(
-            user.TwoFactorSecret,
-            code,
-            timestamp,
-            user.LastUsedTotpTimeStep,
-            out long matchedStep))
+        if (TotpSecretOf(user) is { } secret
+            && _totpService.TryVerifyTotpCode(secret, code, timestamp, user.LastUsedTotpTimeStep, out long matchedStep))
         {
             user.RecordTotpTimeStepUsed(matchedStep, utcNow);
             return true;
         }
 
-        if (!string.IsNullOrWhiteSpace(user.TwoFactorRecoveryCodesJson))
+        if (OpenTwoFactorValue(user, TwoFactorSecrets.OpenRecoveryCodes, user.TwoFactorRecoveryCodesJson, "recovery codes") is { } json)
         {
-            List<string>? hashes = JsonSerializer.Deserialize<List<string>>(user.TwoFactorRecoveryCodesJson);
+            List<string>? hashes = JsonSerializer.Deserialize<List<string>>(json);
             if (hashes is not null)
             {
                 string candidateHash = _totpService.HashRecoveryCode(code);
                 if (hashes.Remove(candidateHash))
                 {
-                    user.UpdateRecoveryCodesJson(JsonSerializer.Serialize(hashes), utcNow);
+                    user.UpdateRecoveryCodesJson(TwoFactorSecrets.SealRecoveryCodes(user.Id, JsonSerializer.Serialize(hashes)), utcNow);
                     return true;
                 }
             }
         }
 
         return false;
+    }
+
+    /// <summary>The user's authenticator secret in clear, or null when none is stored or it cannot be used.</summary>
+    private string? TotpSecretOf(User user) =>
+        OpenTwoFactorValue(user, TwoFactorSecrets.OpenSecret, user.TwoFactorSecret, "authenticator secret");
+
+    /// <summary>
+    /// Decrypts a second-factor value. One that cannot be used (stored in clear, changed, another user's, a key no longer
+    /// configured) fails closed, as if the code were wrong, and is logged for the operator; the value itself never is.
+    /// </summary>
+    private string? OpenTwoFactorValue(User user, Func<Guid, string?, string?> open, string? stored, string what)
+    {
+        try
+        {
+            return open(user.Id, stored);
+        }
+        catch (CryptographicException ex)
+        {
+            _logger.LogError("The {What} of user {UserId} cannot be used ({Reason}); sign-in with it fails. Run the Worker `migrate` " +
+                "step and check Encryption:FieldKey / Encryption:PreviousFieldKeys.", what, user.Id, ex.Message);
+            return null;
+        }
     }
 
     private async Task RevokeTokenFamilyAsync(Guid familyId, DateTime utcNow, CancellationToken cancellationToken)
@@ -1399,12 +1485,16 @@ public sealed class IdentityService : IIdentityService
 
         string trimmed = identifier.Trim();
         string lowered = trimmed.ToLowerInvariant();
+        // Phones are stored in canonical form since F3a.2a; older rows may still hold what was typed.
+        string phone = BdMobileNumber.TryNormalize(trimmed, out string e164) ? e164 : trimmed;
         return await _db.Users
             .Include(u => u.UserRoles)
             .FirstOrDefaultAsync(
-                u => u.DeletedAtUtc == null && (u.Email == lowered || (u.Phone != null && u.Phone == trimmed)),
+                u => u.DeletedAtUtc == null && (u.Email == lowered || (u.Phone != null && (u.Phone == phone || u.Phone == trimmed))),
                 cancellationToken);
     }
+
+    private const string BdMobileOnlyMessage = "Codes are sent by SMS only to Bangladeshi mobile numbers (+8801XXXXXXXXX).";
 
     private async Task<User> GetUserByIdOrThrowAsync(Guid userId, CancellationToken cancellationToken) =>
         await _db.Users.Include(u => u.UserRoles).FirstOrDefaultAsync(u => u.Id == userId && u.DeletedAtUtc == null, cancellationToken)

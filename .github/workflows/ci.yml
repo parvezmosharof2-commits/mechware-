@@ -7,6 +7,21 @@ on:
     branches: [ main, develop ]
 
 jobs:
+  check-cards:
+    name: Module cards (paths and test filters exist)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check card paths and test filters
+        run: python scripts/check_cards.py
+
   backend-checks:
     name: .NET 10 Solution Checks
     runs-on: ubuntu-latest
@@ -28,7 +43,7 @@ jobs:
           --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
 
     env:
-      MECHWARE_TEST_PG: Host=localhost;Port=5432;Database=postgres;Username=mechware;Password=mechware_secret;Maximum Pool Size=150
+      MECHWARE_TEST_PG: Host=localhost;Port=5432;Database=postgres;Username=mechware;Password=mechware_secret;Maximum Pool Size=60
       MECHWARE_TEST_REDIS: localhost:6379,abortConnect=false,connectTimeout=2000
 
     steps:
@@ -48,6 +63,29 @@ jobs:
 
       - name: Build Backend Solution
         run: dotnet build backend/Mechware.sln --no-restore --configuration Release
+
+      # The OpenAPI snapshot and the TS types made from it are committed; a changed DTO or route must change them too.
+      - name: Setup Node.js (API snapshot)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup pnpm (API snapshot)
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Install api-client dependencies
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile --filter @mechware/api-client...
+
+      - name: API snapshot drift check (OpenAPI + generated types)
+        run: |
+          python3 scripts/api_snapshot.py --no-build
+          if ! git diff --exit-code -- frontend/packages/api-client/openapi.json frontend/packages/api-client/src/schema.d.ts; then
+            echo "::error::API changed: run 'python scripts/api_snapshot.py' and commit frontend/packages/api-client/openapi.json and src/schema.d.ts"
+            exit 1
+          fi
 
       - name: Run Unit & Integration Tests
         run: >

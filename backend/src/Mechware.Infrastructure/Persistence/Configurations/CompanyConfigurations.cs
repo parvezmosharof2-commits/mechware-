@@ -13,8 +13,10 @@ internal sealed class CompanyConfiguration : IEntityTypeConfiguration<Company>
         b.ToTable("companies", t =>
         {
             t.HasCheckConstraint("ck_companies_credit_non_negative", "credit_limit >= 0 AND credit_used >= 0");
-            t.HasCheckConstraint("ck_companies_credit_within_limit", "credit_used <= credit_limit");
+            // No "credit_used <= credit_limit" CHECK since B3.5: a bounce may take used above the limit (ADR-0010 §1, §8.1);
+            // CreditLedgerSql.InstallLimitGuard keeps charges within the limit and the limit from being lowered below used.
             t.HasCheckConstraint("ck_companies_terms_limit", "credit_terms <> 0 OR credit_limit = 0");
+            t.HasCheckConstraint("ck_companies_credit_ledger", "credit_on_account >= 0 AND credit_ledger_seq >= 0");
         });
         b.MapAudit();
         b.IgnoreEvents();
@@ -38,11 +40,18 @@ internal sealed class CompanyConfiguration : IEntityTypeConfiguration<Company>
         b.Property(c => c.CreditTerms).HasColumnName("credit_terms").HasConversion<int>();
         b.Property(c => c.Currency).HasColumnName("currency").HasConversion<string>().HasMaxLength(3).IsRequired();
         b.Property(c => c.CreditLimitMinor).HasColumnName("credit_limit");
+        // Cached running totals of the credit ledger; CreditLedgerSql refuses, at commit, any value its last line does not explain.
         b.Property(c => c.CreditUsedMinor).HasColumnName("credit_used");
+        b.Property(c => c.CreditOnAccountMinor).HasColumnName("credit_on_account");
+        b.Property(c => c.CreditLedgerSeq).HasColumnName("credit_ledger_seq");
+        // The overdue hold (ADR-0010 §9, B3.7): an Admin's lift, and when the sweep noted the hold (events only).
+        b.Property(c => c.CreditHoldOverrideUntilUtc).HasColumnName("credit_hold_override_until");
+        b.Property(c => c.CreditHoldSinceUtc).HasColumnName("credit_hold_since");
         b.Property(c => c.DefaultPriceListId).HasColumnName("default_price_list_id");
         b.Property(c => c.AccountManagerId).HasColumnName("account_manager_id");
 
         b.Property(c => c.RejectionReason).HasColumnName("rejection_reason").HasMaxLength(500);
+        b.Property(c => c.WithholdingEntity).HasColumnName("withholding_entity");
         // A rejected registration releases its BIN, so a squatter cannot lock the real firm out (threat model v1, H2).
         b.HasIndex(CompanyBinIndex.Property).IsUnique().HasFilter("status <> 'Rejected'").HasDatabaseName("ux_companies_bin");
         b.HasIndex(c => c.Status).HasDatabaseName("ix_companies_status");

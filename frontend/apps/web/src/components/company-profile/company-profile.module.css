@@ -1,0 +1,1353 @@
+/*
+ * Company profile motion. Rules:
+ * - Only transform and opacity are animated (no layout shift, no repaint-heavy properties).
+ * - Without JavaScript everything is visible: reveal-on-scroll only hides content after RevealOnScroll marks the root.
+ * - prefers-reduced-motion: every animation and transition is switched off at the bottom of this file.
+ */
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  background: linear-gradient(135deg, #0b2545 0%, #002060 55%, #123d55 100%);
+}
+
+/* Blueprint grid drifting slowly behind the hero (the layer is larger than the hero, so the drift never shows an edge). */
+.heroGrid {
+  position: absolute;
+  inset: -64px;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+  animation: gridDrift 24s linear infinite;
+}
+
+.heroGlow {
+  position: absolute;
+  z-index: -1;
+  right: -10%;
+  top: -30%;
+  width: 60%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(31, 111, 120, 0.55) 0%, rgba(31, 111, 120, 0) 65%);
+  animation: glowBreath 9s ease-in-out infinite;
+}
+
+@keyframes gridDrift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(32px, 32px, 0); }
+}
+
+@keyframes glowBreath {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+/* Hero text enters once on load. */
+.enter {
+  animation: enterUp 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+@keyframes enterUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Hero media (poster + muted looping clip under a navy shade) ---------- */
+.heroMedia {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+}
+
+.heroPoster,
+.heroVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.heroVideo {
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+.heroVideo[data-playing] {
+  opacity: 1;
+}
+
+.heroShade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(8, 28, 58, 0.86) 0%, rgba(8, 28, 58, 0.7) 60%, rgba(8, 28, 58, 0.9) 100%);
+}
+
+/* Wide screens: dark behind the text column, light on the right half so the reel reads clearly there. */
+@media (min-width: 1024px) {
+  .heroShade {
+    background: linear-gradient(
+      90deg,
+      rgba(8, 28, 58, 0.93) 0%,
+      rgba(8, 28, 58, 0.8) 42%,
+      rgba(8, 28, 58, 0.34) 68%,
+      rgba(8, 28, 58, 0.14) 100%
+    );
+  }
+}
+
+/* Reel HUD: tag, counter and progress line, in the hero's bottom padding (below the hero card), tablet width and up. */
+.heroHud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22px;
+  z-index: 1;
+  display: none;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+@media (min-width: 768px) {
+  .heroHud {
+    display: block;
+  }
+}
+
+.heroHud[data-playing] {
+  opacity: 1;
+}
+
+.heroHudInner {
+  display: flex;
+  justify-content: flex-end;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.heroHudTag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  padding: 7px 12px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  background: rgba(6, 18, 40, 0.78);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.heroHudDot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  background: #e2642a;
+}
+
+.heroHudText {
+  animation: hudIn 400ms ease both;
+}
+
+@keyframes hudIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.heroHudCount {
+  color: #f4b48c;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: 0.06em;
+}
+
+.heroHudTrack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.heroHudBar {
+  display: block;
+  height: 100%;
+  background: #e2642a;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* ---------- Production line (engineering-schematic HMI: sensor -> PLC -> actuator -> quality -> SCADA) ---------- */
+.hmi {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 14px;
+  padding: 10px 12px 0;
+  border: 1px solid rgba(159, 221, 226, 0.22);
+  background: linear-gradient(180deg, rgba(13, 42, 80, 0.94), rgba(5, 20, 41, 0.96));
+  box-shadow: 0 28px 60px -24px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  font-variant-numeric: tabular-nums;
+}
+
+/* faint engineering grid inside a hairline inner border */
+.hmi::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border-radius: 10px;
+  border: 1px solid rgba(159, 221, 226, 0.1);
+  background-image: linear-gradient(rgba(159, 221, 226, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(159, 221, 226, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+}
+
+/* one slow light sheen every ~11 s */
+.hmi::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 38%;
+  z-index: 3;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+  transform: translateX(-130%) skewX(-14deg);
+  animation: sheen 11s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes sheen {
+  0%, 62% { transform: translateX(-130%) skewX(-14deg); }
+  100% { transform: translateX(340%) skewX(-14deg); }
+}
+
+.mono {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+.hmiBar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  padding: 0 2px 8px;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(232, 244, 246, 0.82);
+  white-space: nowrap;
+}
+
+.hmiBar > span:last-child {
+  margin-inline-start: auto;
+}
+
+.lamp {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 6px rgba(74, 222, 128, 0.7);
+  vertical-align: 0;
+  animation: lamp 2.4s ease-in-out infinite;
+}
+
+@keyframes lamp {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.line {
+  /* display comes from the Tailwind classes (which layout shows at which width) */
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Products ride the belt: one full trip every --cycle seconds, spaced evenly by their negative --d delays. */
+.prod {
+  opacity: 0;
+  animation: ride var(--cycle) linear infinite;
+  animation-delay: var(--d, 0s);
+}
+
+@keyframes ride {
+  0% { transform: translateX(0); opacity: 0; }
+  3% { opacity: 1; }
+  97% { opacity: 1; }
+  100% { transform: translateX(var(--lane)); opacity: 0; }
+}
+
+/* The one product per cycle that fails the quality check: it rides to the gate (70% of the belt), is pushed off and falls into the bin. */
+.reject {
+  opacity: 0;
+  animation: rejectRide var(--cycle) linear infinite;
+  animation-delay: var(--d, 0s);
+}
+
+@keyframes rejectRide {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  3% { opacity: 1; }
+  70% { transform: translate(calc(var(--lane) * 0.7), 0) rotate(0deg); opacity: 1; }
+  72% { transform: translate(calc(var(--lane) * 0.7 + 6px), 2px) rotate(14deg); }
+  79% { transform: translate(calc(var(--lane) * 0.7 + 16px), 36px) rotate(60deg); opacity: 1; }
+  84% { transform: translate(calc(var(--lane) * 0.7 + 18px), 50px) rotate(80deg); opacity: 0; }
+  100% { transform: translate(calc(var(--lane) * 0.7 + 18px), 50px) rotate(80deg); opacity: 0; }
+}
+
+.bad {
+  opacity: 0;
+  animation: badMark var(--cycle) linear infinite;
+  animation-delay: var(--d, 0s);
+}
+
+@keyframes badMark {
+  0%, 56% { opacity: 0; }
+  68%, 100% { opacity: 1; }
+}
+
+/* Pushers sit retracted until a product arrives: the actuator presses on every one, the gate only on the bad one. */
+.actuator {
+  transform: translateY(var(--retract));
+  animation: push var(--spacing) ease-in-out infinite;
+  animation-delay: var(--pd, 0s);
+}
+
+@keyframes push {
+  0%, 100% { transform: translateY(var(--retract)); }
+  12% { transform: translateY(0); }
+  26% { transform: translateY(var(--retract)); }
+}
+
+.gate {
+  transform: translateY(var(--retract));
+  animation: gatePush var(--cycle) ease-in-out infinite;
+  animation-delay: var(--pd, 0s);
+}
+
+@keyframes gatePush {
+  0%, 100% { transform: translateY(var(--retract)); }
+  2.5% { transform: translateY(0); }
+  6% { transform: translateY(var(--retract)); }
+}
+
+/* Status LEDs light as a product (or the signal pulse) reaches their station. */
+.led {
+  opacity: 0.3;
+  animation: ledOn var(--spacing) ease-out infinite;
+  animation-delay: var(--fd, 0s);
+}
+
+@keyframes ledOn {
+  0% { opacity: 1; }
+  45%, 100% { opacity: 0.3; }
+}
+
+/* Photo-eye beam: broken while a product crosses it. */
+.beam {
+  opacity: 0.85;
+  animation: beamBreak var(--spacing) ease-out infinite;
+  animation-delay: var(--fd, 0s);
+}
+
+@keyframes beamBreak {
+  0%, 32% { opacity: 0.12; }
+  44%, 100% { opacity: 0.85; }
+}
+
+/* Signal pulse that travels along the control wire, station to station, once per product. */
+.pulse {
+  opacity: 0;
+  animation: pulse var(--spacing) ease-in-out infinite;
+  animation-delay: var(--fd, 0s);
+}
+
+@keyframes pulse {
+  0% { opacity: 0; transform: translateX(0); }
+  4% { opacity: 1; }
+  22% { opacity: 1; transform: translateX(var(--seg)); }
+  26%, 100% { opacity: 0; transform: translateX(var(--seg)); }
+}
+
+/* Vision camera: a scan line sweeps the product as it passes under the cone. */
+.scan {
+  opacity: 0;
+  animation: scan var(--spacing) ease-in-out infinite;
+  animation-delay: calc(var(--fd, 0s) - 0.5s);
+}
+
+@keyframes scan {
+  0% { opacity: 0; transform: translateY(0); }
+  8% { opacity: 1; }
+  50% { opacity: 1; transform: translateY(var(--scan-h)); }
+  60%, 100% { opacity: 0; transform: translateY(var(--scan-h)); }
+}
+
+.beltDash {
+  animation: beltRun var(--belt, 1s) linear infinite;
+}
+
+@keyframes beltRun {
+  to { transform: translateX(40px); }
+}
+
+.roller {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin var(--rev, 1.2s) linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* SCADA trend: two periods of the curve scroll left by one period, forever. */
+.trend {
+  animation: trend 7s linear infinite;
+}
+
+@keyframes trend {
+  to { transform: translateX(-36px); }
+}
+
+.blink {
+  animation: blink 1.6s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* Instrument strip under the line: three readouts divided by hairlines. */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 4px -12px 0;
+  border-top: 1px solid rgba(159, 221, 226, 0.18);
+  background: rgba(3, 14, 30, 0.55);
+}
+
+.stat {
+  padding: 8px 12px 10px;
+  min-width: 0;
+}
+
+.stat + .stat {
+  border-inline-start: 1px solid rgba(159, 221, 226, 0.14);
+}
+
+.statLabel {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(232, 244, 246, 0.74);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.statValue {
+  display: block;
+  margin-top: 2px;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  animation: tick 0.5s ease-out;
+}
+
+@media (min-width: 768px) {
+  .statValue { font-size: 1.6rem; }
+}
+
+@keyframes tick {
+  from { opacity: 0.45; transform: translateY(2px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Ribbons (moving photo rows and the platform strip) ---------- */
+.marqueeGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pauseButton {
+  align-self: center;
+}
+
+.ribbon {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.ribbon:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.ribbonTrack {
+  display: flex;
+  width: max-content;
+  animation: ribbonSlide var(--ribbon-s, 60s) linear infinite;
+}
+
+.ribbon[data-reverse] .ribbonTrack {
+  animation-direction: reverse;
+}
+
+.marqueeGroup[data-paused] .ribbonTrack,
+.marqueeGroup:hover .ribbonTrack,
+.marqueeGroup:focus-within .ribbonTrack {
+  animation-play-state: paused;
+}
+
+@keyframes ribbonSlide {
+  to { transform: translateX(-50%); }
+}
+
+.ribbonList {
+  display: flex;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ribbonItem {
+  flex: none;
+  width: 184px;
+  margin-inline-end: 12px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #0e2c55;
+}
+
+.ribbonItem img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+  transition: transform 500ms ease;
+}
+
+@media (min-width: 640px) {
+  .ribbonItem {
+    width: 256px;
+  }
+}
+
+@media (hover: hover) {
+  .ribbonItem:hover img {
+    transform: scale(1.07);
+  }
+}
+
+.wordItem {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 24px;
+  padding-inline-end: 24px;
+  white-space: nowrap;
+}
+
+.wordDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #e0743a;
+}
+
+/* ---------- Photo blocks: services, project cards, gallery ---------- */
+.serviceMedia,
+.cardMedia {
+  position: relative;
+  overflow: hidden;
+  background: #0e2c55;
+}
+
+.serviceMedia {
+  aspect-ratio: 16 / 9;
+}
+
+.cardMedia {
+  aspect-ratio: 16 / 10;
+}
+
+.cardMedia img,
+.parallax img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The picture is taller than its frame so it can drift a little as the card scrolls past (browsers without scroll-driven animation just show it still). */
+.parallax {
+  position: absolute;
+  inset: -9% 0;
+}
+
+@supports (animation-timeline: view()) {
+  .parallax {
+    animation: drift linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+}
+
+@keyframes drift {
+  from { transform: translateY(-7%); }
+  to { transform: translateY(7%); }
+}
+
+/* Pictures start slightly zoomed and settle when their card is revealed. */
+.root [data-reveal] .zoomIn {
+  transition: transform 1100ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.root[data-reveal-ready] [data-reveal]:not([data-shown]) .zoomIn {
+  transform: scale(1.18);
+}
+
+@media (hover: hover) {
+  .lift:hover .zoomIn {
+    transform: scale(1.06);
+  }
+}
+
+.galleryItem {
+  animation: cardInA 460ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+.thumb img {
+  transition: transform 500ms ease;
+}
+
+.thumbCaption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 32px 10px 8px;
+  background: linear-gradient(to top, rgba(5, 15, 35, 0.92), transparent);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 250ms ease, transform 250ms ease;
+}
+
+.thumb:hover .thumbCaption,
+.thumb:focus-visible .thumbCaption {
+  opacity: 1;
+  transform: none;
+}
+
+.thumb:hover img {
+  transform: scale(1.06);
+}
+
+@media (hover: none) {
+  .thumbCaption {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 72px 16px 24px;
+  background: rgba(4, 12, 28, 0.93);
+  animation: lbFade 200ms ease both;
+}
+
+.lightboxFigure {
+  display: flex;
+  max-width: min(1040px, 100%);
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  animation: lbIn 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes lbFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes lbIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Reveal on scroll ---------- */
+.root [data-reveal] {
+  transition:
+    opacity 600ms ease,
+    transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+.root[data-reveal-ready] [data-reveal]:not([data-shown]) {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+/* ---------- Process timeline ---------- */
+.stepNumber {
+  position: relative;
+  z-index: 1;
+}
+
+/* Connector from one step to the next: vertical on small screens, horizontal in the 4-column layout. */
+.connector {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--border);
+  left: 21px;
+  top: 44px;
+  bottom: -20px;
+  width: 2px;
+}
+
+.connector::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, #1f6f78, #b93e00);
+  transform-origin: top;
+  transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 350ms;
+}
+
+/* The line draws itself towards the next step when its step scrolls into view. */
+.root[data-reveal-ready] [data-reveal]:not([data-shown]) .connector::before {
+  transform: scaleY(0);
+}
+
+.root[data-reveal-ready] [data-shown] .stepNumber {
+  animation: stepPop 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes stepPop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.connector::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 0%, rgba(255, 255, 255, 0.9) 50%, transparent 100%);
+  transform: translateY(-100%);
+  animation: flowDown 4s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 0.5s);
+}
+
+@keyframes flowDown {
+  0% { transform: translateY(-100%); }
+  25%, 100% { transform: translateY(100%); }
+}
+
+@keyframes flowRight {
+  0% { transform: translateX(-100%); }
+  25%, 100% { transform: translateX(100%); }
+}
+
+.lastStep .connector {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .connector {
+    left: 52px;
+    right: -12px;
+    top: 21px;
+    bottom: auto;
+    width: auto;
+    height: 2px;
+  }
+
+  .connector::before {
+    background: linear-gradient(to right, #1f6f78, #b93e00);
+    transform-origin: left;
+  }
+
+  .root[data-reveal-ready] [data-reveal]:not([data-shown]) .connector::before {
+    transform: scaleX(0);
+  }
+
+  .connector::after {
+    background: linear-gradient(to right, transparent 0%, rgba(255, 255, 255, 0.9) 50%, transparent 100%);
+    transform: translateX(-100%);
+    animation-name: flowRight;
+  }
+
+  .rowEnd .connector {
+    display: none;
+  }
+}
+
+/* ---------- Roadmap track ---------- */
+.track {
+  position: relative;
+  overflow: hidden;
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--border);
+}
+
+.track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, transparent, #b93e00 50%, transparent);
+  transform: translateX(-100%);
+  animation: trackRun 3.6s ease-in-out infinite;
+}
+
+@keyframes trackRun {
+  0% { transform: translateX(-100%); }
+  70%, 100% { transform: translateX(100%); }
+}
+
+/* ---------- Featured project ---------- */
+.featStage {
+  aspect-ratio: 16 / 10;
+  background: #0e2c55;
+}
+
+.featFade {
+  animation: featIn 320ms ease both;
+}
+
+@keyframes featIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ---------- Project filter ---------- */
+.filterRoot[data-filter='siemens'] [data-tech]:not([data-tech='siemens']),
+.filterRoot[data-filter='mitsubishi'] [data-tech]:not([data-tech='mitsubishi']),
+.filterRoot[data-filter='delta'] [data-tech]:not([data-tech='delta']),
+.filterRoot[data-filter='yaskawa'] [data-tech]:not([data-tech='yaskawa']),
+.filterRoot[data-filter='other'] [data-tech]:not([data-tech='other']) {
+  display: none;
+}
+
+.filterRoot[data-sector-filter='textile'] [data-tech]:not([data-sector='textile']),
+.filterRoot[data-sector-filter='food'] [data-tech]:not([data-sector='food']),
+.filterRoot[data-sector-filter='pharma'] [data-tech]:not([data-sector='pharma']),
+.filterRoot[data-sector-filter='paper'] [data-tech]:not([data-sector='paper']),
+.filterRoot[data-sector-filter='electronics'] [data-tech]:not([data-sector='electronics']),
+.filterRoot[data-sector-filter='chemicals'] [data-tech]:not([data-sector='chemicals']),
+.filterRoot[data-sector-filter='steel'] [data-tech]:not([data-sector='steel']),
+.filterRoot[data-sector-filter='water'] [data-tech]:not([data-sector='water']) {
+  display: none;
+}
+
+.filterRoot[data-pass='a'] [data-tech] {
+  animation: cardInA 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.filterRoot[data-pass='b'] [data-tech] {
+  animation: cardInB 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes cardInA {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cardInB {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Cards lift a little on hover (pointer devices only). */
+@media (hover: hover) {
+  .lift {
+    transition: transform 200ms ease, box-shadow 200ms ease;
+  }
+  .lift:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* ---------- Reduced motion: everything static and fully visible ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .heroGrid,
+  .heroGlow,
+  .enter,
+  .blink,
+  .lamp,
+  .connector::after,
+  .track::after,
+  .beltDash,
+  .roller,
+  .trend,
+  .led,
+  .scan,
+  .statValue,
+  .hmi::after,
+  .actuator,
+  .gate,
+  .galleryItem,
+  .stepNumber,
+  .lightbox,
+  .lightboxFigure,
+  .featFade,
+  .filterRoot[data-pass] [data-tech] {
+    animation: none !important;
+  }
+
+  /* The line stands still in a good frame: products spread along the belt, no flashes, the gate retracted, no reject. */
+  .prod {
+    animation: none !important;
+    opacity: 1;
+    transform: translateX(var(--sx));
+  }
+
+  .reject,
+  .pulse,
+  .scan {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  .beam {
+    animation: none !important;
+    opacity: 0.85;
+  }
+
+  .led {
+    opacity: 0.9;
+  }
+
+  .hmi::after {
+    display: none;
+  }
+
+  .actuator {
+    transform: translateY(calc(var(--retract) * 0.4));
+  }
+
+  .heroVideo {
+    display: none;
+  }
+
+  /* Ribbons do not move: each becomes a row you can scroll by hand, and the hidden second copy is dropped. */
+  .ribbonTrack {
+    animation: none !important;
+  }
+
+  .ribbon {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .ribbonList[aria-hidden] {
+    display: none;
+  }
+
+  .pauseButton {
+    display: none;
+  }
+
+  .parallax {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .zoomIn,
+  .connector::before,
+  .thumb img,
+  .ribbonItem img {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .root [data-reveal],
+  .root[data-reveal-ready] [data-reveal]:not([data-shown]) {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .root[data-reveal-ready] [data-reveal]:not([data-shown]) .connector::before {
+    transform: none !important;
+  }
+
+  .lift,
+  .lift:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ---------- Case study dialog ---------- */
+.dialogBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgba(4, 12, 28, 0.93);
+  animation: lbFade 200ms ease both;
+}
+
+.dialogPanel {
+  display: flex;
+  width: min(1080px, 100%);
+  max-height: min(94vh, 900px);
+  max-height: min(94dvh, 900px);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  background: #0b2545;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  animation: lbIn 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.dialogStage {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  background: #000;
+}
+
+.dialogPhoto {
+  animation: lbFade 260ms ease both;
+}
+
+.videoToggle {
+  position: absolute;
+  bottom: 10px;
+  inset-inline-end: 10px;
+}
+
+/* ---------- Timeline drawn on scroll ---------- */
+.tl {
+  position: relative;
+  margin-top: 2rem;
+}
+
+.tlList {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tlLine {
+  position: absolute;
+  z-index: 0;
+  inset-block: 14px;
+  inset-inline-start: 27px;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #1f6f78, #e0743a);
+  transform-origin: top;
+  transition: transform 1600ms cubic-bezier(0.3, 0.6, 0.2, 1);
+}
+
+.tlYear {
+  position: relative;
+  z-index: 1;
+  padding-inline-start: 4.5rem;
+  min-height: 28px;
+}
+
+.tlMarker {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  display: inline-flex;
+  width: 56px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #002060;
+  color: #fff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  box-shadow: 0 0 0 4px var(--bg-subtle, #f4f6f8);
+  transition:
+    transform 450ms cubic-bezier(0.3, 1.5, 0.5, 1),
+    opacity 300ms ease;
+  transition-delay: calc(0.35s + var(--i, 0) * 0.35s);
+}
+
+.tlDots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tlDot {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  transition:
+    transform 400ms cubic-bezier(0.3, 1.6, 0.5, 1),
+    opacity 300ms ease;
+  transition-delay: calc(0.7s + var(--i, 0) * 0.35s + var(--j, 0) * 0.06s);
+}
+
+.tlDot span {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #1f6f78;
+  box-shadow: 0 0 0 3px rgba(31, 111, 120, 0.22);
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease;
+}
+
+.tlDot:hover span,
+.tlDot:focus-visible span {
+  background: #e0743a;
+  transform: scale(1.5);
+}
+
+.tlDot:focus-visible {
+  outline: 2px solid var(--focus-ring, #1f6f78);
+  outline-offset: 1px;
+}
+
+.root[data-reveal-ready] [data-reveal]:not([data-shown]) .tlLine {
+  transform: scaleY(0);
+}
+
+.root[data-reveal-ready] [data-reveal]:not([data-shown]) .tlMarker,
+.root[data-reveal-ready] [data-reveal]:not([data-shown]) .tlDot {
+  opacity: 0;
+  transform: scale(0);
+}
+
+@media (min-width: 768px) {
+  .tlList {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .tlLine {
+    inset-block: auto;
+    inset-inline: 0;
+    top: 13px;
+    width: auto;
+    height: 3px;
+    background: linear-gradient(90deg, #1f6f78, #e0743a);
+    transform-origin: left;
+  }
+
+  :global([dir='rtl']) .tlLine {
+    transform-origin: right;
+  }
+
+  .tlYear {
+    padding-inline-start: 0;
+    text-align: center;
+  }
+
+  .tlMarker {
+    position: relative;
+    inset-inline-start: auto;
+    display: inline-flex;
+  }
+
+  .tlDots {
+    justify-content: center;
+  }
+
+  .root[data-reveal-ready] [data-reveal]:not([data-shown]) .tlLine {
+    transform: scaleX(0);
+  }
+}
+
+/* ---------- Our own SCADA: screen recording in a control-room monitor frame ---------- */
+.led {
+  animation: ledBlink 1.4s ease-in-out infinite;
+}
+
+@keyframes ledBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+.cabSection {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  border-block: 1px solid rgba(159, 221, 226, 0.16);
+  background:
+    radial-gradient(60% 90% at 78% 45%, rgba(31, 111, 120, 0.3), transparent 70%),
+    linear-gradient(180deg, #071729 0%, #0a2038 55%, #071527 100%);
+}
+
+/* Fine dot grid (the hero uses lines), faded toward the edges. */
+.cabSection::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(159, 221, 226, 0.16) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(80% 90% at 60% 50%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(80% 90% at 60% 50%, #000 30%, transparent 100%);
+}
+
+.monitor {
+  border: 1px solid rgba(207, 233, 237, 0.2);
+  border-radius: 16px;
+  background: linear-gradient(165deg, #1b2733 0%, #0c141d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 40px 70px -34px rgba(0, 0, 0, 0.8),
+    0 0 80px -30px rgba(31, 111, 120, 0.55);
+}
+
+.screen {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1280 / 608;
+  border-radius: 8px;
+  background: #000;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.screen > img,
+.screen > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.screen > video {
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+
+.screen > video[data-playing] {
+  opacity: 1;
+}
+
+/* The live SCADA demo: taller than the video, since the SCADA's screens are laid out for a desktop window. */
+.liveScreen {
+  position: relative;
+  overflow: hidden;
+  /* A height range, not aspect-ratio: with a min-height, aspect-ratio would also force a min-width wider than the box. */
+  width: 100%;
+  height: clamp(560px, 56vw, 82vh);
+  border-radius: 8px;
+  background: #e9edf1;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.liveScreen > iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* Soft reflection of the room light across the glass. */
+.screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 38%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialogBackdrop,
+  .dialogPanel,
+  .dialogPhoto,
+  .led {
+    animation: none !important;
+  }
+
+  .tlLine,
+  .tlMarker,
+  .tlDot,
+  .tlDot span {
+    transition: none !important;
+  }
+
+  .root[data-reveal-ready] [data-reveal]:not([data-shown]) .tlLine,
+  .root[data-reveal-ready] [data-reveal]:not([data-shown]) .tlMarker,
+  .root[data-reveal-ready] [data-reveal]:not([data-shown]) .tlDot {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Letter-spacing pulls Bangla conjuncts and vowel signs apart: the wide-tracked eyebrows and mono labels keep normal spacing in bn. */
+.root:lang(bn) [class*='tracking-[0.'],
+.root:lang(bn) [class*='tracking-wide'] {
+  letter-spacing: normal;
+}
