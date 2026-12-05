@@ -7,11 +7,11 @@
 // Needs the API (seeded catalogue, Development demo accounts) and the web app built against it. The API allows CORS only from
 // localhost:3000/3001. Skipped (exit 0) unless E2E_ORDERS=1. Creates and cancels ~24 orders and one company: use a scratch DB.
 //   E2E_ORDERS=1 E2E_API_URL=http://localhost:5950 E2E_WEB_URL=http://localhost:3000 E2E_VARIANT_A=<id> E2E_VARIANT_B=<id> node tests/orders.mjs
-import { execSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WEB, API, SHOTS, USERS, apiCall, apiLogin, launch, totp, uniqueBin } from './lib.mjs';
+import { escapeRegExp, runSql } from './safe-exec.mjs';
 
 if (process.env.E2E_ORDERS !== '1') {
   console.log('SKIP  orders E2E (set E2E_ORDERS=1 with the API, a seeded catalogue and the web app running)');
@@ -108,7 +108,7 @@ async function signIn(page, prefix, who, path) {
   await page.getByLabel(auth.emailOrPhoneLabel).fill(who.email);
   await page.locator('#auth-pw').fill(who.password);
   await page.locator('form').getByRole('button', { name: auth.signInButton, exact: true }).click();
-  await page.waitForURL(new RegExp(`${prefix}${path.replace(/[/?.]/g, '\\$&')}`), { timeout: 60000 });
+  await page.waitForURL(new RegExp(`${prefix}${escapeRegExp(path)}`), { timeout: 60000 });
 }
 
 (async () => {
@@ -293,7 +293,7 @@ async function signIn(page, prefix, who, path) {
     const T = await place({ lines: [{ variantId: VARIANT_B, quantity: 1 }], shippingAddressId: addr.id });
     toCancel.push(T.orderId);
     const Tn = (await full(T)).orderNumber;
-    execSync(process.env.E2E_SQL_CMD, { input: `UPDATE orders SET status = 'Confirmed' WHERE id = '${T.orderId}';`, encoding: 'utf8' });
+    runSql(`UPDATE orders SET status = 'Confirmed' WHERE id = '${T.orderId}';`);
     let rv = (await apiCall(admin, 'GET', `/api/v1/admin/orders/${T.orderId}`)).json.data.rowVersion;
     const move = async (step, extra = {}) => {
       const res = await apiCall(admin, 'POST', `/api/v1/admin/orders/${T.orderId}/${step}`, { rowVersion: rv, ...extra });

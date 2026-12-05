@@ -6,7 +6,7 @@
 // Mocked: one 120-row list answer (the paging buttons need more than a page of invoices).
 // SCRATCH DB only (E2E_SQL_CMD against mw_*). Set E2E_CONSOLE_INVOICES=1 to run. E2E_DOCS_DIR = the API's Documents:LocalPath. E2E_CONSOLE_URL = the console.
 import { createHash, randomBytes } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CONSOLE, API, USERS, apiCall, launch } from './lib.mjs';
 import { PEOPLE as BASE, VARIANT_A, apiToken, axeCheck, freshCode, key, noOverflow, r, requireScratch, send, setupCompany, tag } from './returns-lib.mjs';
@@ -264,8 +264,11 @@ async function shippedOrder(staff, buyer, company) {
   await s.getByTestId('invoice-number').waitFor();
   await download(s, 'invoice-pdf-en');
   const file = join(process.env.E2E_DOCS_DIR, 'invoices', I2.id.replace(/-/g, ''), 'en.pdf');
-  r.check('setup: the stored file of invoice 2 exists after the first download', existsSync(file), file);
-  writeFileSync(file, Buffer.concat([readFileSync(file), Buffer.from('tampered')]));
+  // read once (no exists-then-read race), then tamper with what was read
+  let stored = null;
+  try { stored = readFileSync(file); } catch { /* checked below */ }
+  r.check('setup: the stored file of invoice 2 exists after the first download', stored !== null, file);
+  if (stored) writeFileSync(file, Buffer.concat([stored, Buffer.from('tampered')]));
   await s.getByTestId('invoice-pdf-en').click();
   await s.getByTestId('invoice-pdf-refusal').waitFor();
   r.check('tampered file: 503 said in words ("could not be verified"), no file saved', (await s.getByTestId('invoice-pdf-refusal').innerText()).includes('could not be verified'));

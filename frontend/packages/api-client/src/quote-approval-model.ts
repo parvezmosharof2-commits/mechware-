@@ -5,6 +5,7 @@
  * even when the approval is then refused). The API checks everything again and its answer always wins.
  */
 import type { StaffQuoteDetail, StaffQuoteFlags, StaffQuoteLine, StaffQuoteVersion } from './quotes-desk-model';
+import { bracketAfter } from './text.ts';
 
 export const QUOTE_APPROVAL_PERMISSIONS = { approve: 'quotes.approve', approveBelowFloor: 'quotes.approve_below_floor', edit: 'quotes.edit' } as const;
 
@@ -192,10 +193,18 @@ const GUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
  * "... Below the floor: [id, id]; over the discount authority: [id]." Returns null when the text has no such shape.
  */
 export function flagsFromMessage(message: string | null | undefined): RequiredLines | null {
-  const m = /below the floor:\s*\[([^\]]*)\];\s*over the discount authority:\s*\[([^\]]*)\]/i.exec(message ?? '');
-  if (!m) return null;
+  // A linear scan, not one regular expression (that one could backtrack quadratically on a long crafted message).
+  const text = message ?? '';
+  const below = bracketAfter(text, 'below the floor:');
+  if (!below || text[below.end] !== ';') return null;
+  let i = below.end + 1;
+  while (/\s/.test(text[i] ?? '')) i++;
+  const label = 'over the discount authority:';
+  if (text.slice(i, i + label.length).toLowerCase() !== label) return null;
+  const over = bracketAfter(text, label, i);
+  if (!over) return null;
   const ids = (s: string) => (s.match(GUID) ?? []).map((x) => x.toLowerCase());
-  return { belowFloorLineIds: ids(m[1]), overAuthorityLineIds: ids(m[2]) };
+  return { belowFloorLineIds: ids(below.inner), overAuthorityLineIds: ids(over.inner) };
 }
 
 export interface Ticks { belowFloor: ReadonlySet<string>; overAuthority: ReadonlySet<string> }

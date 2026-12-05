@@ -6,11 +6,11 @@
 // SCRATCH database, e.g. `docker exec -i mechware_postgres psql -U mechware -d mw_d421 -At -q -v ON_ERROR_STOP=1`.
 // Not covered here: that a SENT quote's PDF keeps its terms after a save (needs a full company + quote + send setup; D4.20 integration test
 // `ASentVersion_KeepsThePdfTermsItWasSentWith_...` proves it on the API). Set E2E_CONSOLE_QUOTE_TERMS=1 to run. Docs: docs/modules/D4.md HANDOFF D4.21.
-import { execSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { API, CONSOLE as WEB, USERS, launch, reporter, totp } from './lib.mjs';
+import { runSql } from './safe-exec.mjs';
 
 if (process.env.E2E_CONSOLE_QUOTE_TERMS !== '1') {
   console.log('SKIP  console quote terms E2E (set E2E_CONSOLE_QUOTE_TERMS=1 to run it)');
@@ -40,7 +40,7 @@ async function axeCheck(page, label) {
 }
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-const sql = (text) => execSync(process.env.E2E_SQL_CMD, { input: text, encoding: 'utf8' });
+const sql = (text) => runSql(text);
 
 const SECRET = USERS.admin.totpSecret;
 const PASSWORD = USERS.admin.password;

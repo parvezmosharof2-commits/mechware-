@@ -171,7 +171,8 @@ public sealed class InvoicePdfService(MechwareDbContext db, IOrderService orders
 
     private async Task<Exception> IntegrityFailedAsync(Invoice invoice, string lang, string expected, string actual, string what, CancellationToken ct)
     {
-        log.LogError("Invoice PDF integrity check failed for {Number} {Locale} ({What}): expected {Expected}, got {Actual}.", invoice.Number, lang, what, expected, actual);
+        // lang comes from the request: only the two known values reach the log
+        log.LogError("Invoice PDF integrity check failed for {Number} {Locale} ({What}): expected {Expected}, got {Actual}.", invoice.Number, lang == "bn" ? "bn" : "en", what, expected, actual);
         db.AuditLogs.Add(Audit("invoice.pdf_integrity_failed", invoice.Id, JsonSerializer.Serialize(new { invoice.Number, Locale = lang, Expected = expected, Actual = actual, What = what })));
         await db.SaveChangesAsync(ct);
         return Unavailable();

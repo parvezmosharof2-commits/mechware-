@@ -10,6 +10,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WEB, API, USERS, apiCall, apiLogin, launch, reporter } from './lib.mjs';
+import { escapeRegExp } from './safe-exec.mjs';
 
 if (process.env.E2E_REORDER !== '1') {
   console.log('SKIP  reorder E2E (set E2E_REORDER=1 with the API, a scratch DB and the web app running)');
@@ -99,7 +100,7 @@ async function signIn(page, prefix, who, path) {
   await page.getByLabel(auth.emailOrPhoneLabel).fill(who.email);
   await page.locator('#auth-pw').fill(who.password);
   await page.locator('form').getByRole('button', { name: auth.signInButton, exact: true }).click();
-  await page.waitForURL(new RegExp(`${prefix}${path.replace(/[/?.]/g, '\\$&')}`), { timeout: 60000 });
+  await page.waitForURL(new RegExp(`${prefix}${escapeRegExp(path)}`), { timeout: 60000 });
 }
 const fill = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (_, k) => String(vars[k]));
 

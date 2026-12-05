@@ -116,7 +116,15 @@ const credentialKept = (page) => page.evaluate((c) => {
       const { page, seen } = await preparePage(browser, { width, lname, google: 'ok' });
       const res = await page.goto(loginUrl, { waitUntil: 'networkidle', timeout: 120000 });
       const csp = res.headers()['content-security-policy'] ?? '';
-      r.check(`[${tag}] CSP allows only Google's /gsi/ paths`, /script-src[^;]*https:\/\/accounts\.google\.com\/gsi\/client/.test(csp) && /frame-src https:\/\/accounts\.google\.com\/gsi\/(;|$)/.test(csp) && /connect-src[^;]*https:\/\/accounts\.google\.com\/gsi\//.test(csp) && !/https:\/\/accounts\.google\.com(?!\/gsi\/)/.test(csp), csp.slice(0, 300));
+      // Parsed per directive and compared token by token (exact values and prefixes, no unanchored patterns).
+      const dirs = Object.fromEntries(csp.split(';').map((d) => d.trim().split(/\s+/)).filter((d) => d[0]).map(([n, ...v]) => [n, v]));
+      const googleIn = (name) => (dirs[name] ?? []).filter((t) => t === 'https://accounts.google.com' || t.startsWith('https://accounts.google.com/') || t.startsWith('https://accounts.google.com:'));
+      const allGoogle = Object.keys(dirs).flatMap(googleIn);
+      const gsiOk = googleIn('script-src').some((t) => t === 'https://accounts.google.com/gsi/client')
+        && googleIn('frame-src').length === 1 && googleIn('frame-src')[0] === 'https://accounts.google.com/gsi/'
+        && googleIn('connect-src').some((t) => t === 'https://accounts.google.com/gsi/')
+        && allGoogle.every((t) => t.startsWith('https://accounts.google.com/gsi/'));
+      r.check(`[${tag}] CSP allows only Google's /gsi/ paths`, gsiOk, csp.slice(0, 300));
       r.check(`[${tag}] label is "${label}" (no "Workspace OIDC")`, !/Workspace|OIDC/.test(label) && label.normalize('NFC') === (lname === 'bn' ? 'Google দিয়ে সাইন ইন' : 'Sign in with Google').normalize('NFC'));
       const fake = page.locator('[data-fake-gsi]');
       await fake.waitFor({ timeout: 30000 });

@@ -33,26 +33,21 @@ public sealed class SmtpEmailSender(EmailOptions options, ILogger<SmtpEmailSende
             client.Credentials = new NetworkCredential(options.Username, options.Password);
 
         await client.SendMailAsync(mail, cancellationToken);
-        logger.LogInformation("Email sent to {Recipient}", Mask(message.To));
+        // No address in the log, not even masked (personal data; the caller logs which user it was for).
+        logger.LogInformation("Email sent");
     }
 
     private static AlternateView View(string body, string mediaType) =>
         new(new MemoryStream(Encoding.UTF8.GetBytes(body)), new ContentType(mediaType) { CharSet = "utf-8" })
         { TransferEncoding = TransferEncoding.Base64 };
-
-    internal static string Mask(string address)
-    {
-        int at = address.IndexOf('@');
-        return at <= 1 ? "***" : address[0] + "***" + address[at..];
-    }
 }
 
-/// <summary>Development/Testing fallback when no SMTP host is configured: logs a masked line, sends nothing.</summary>
+/// <summary>Development/Testing fallback when no SMTP host is configured: logs one line without the address, sends nothing.</summary>
 public sealed class LoggingEmailSender(ILogger<LoggingEmailSender> logger) : INotificationSender
 {
     public Task SendEmailAsync(EmailMessage message, CancellationToken cancellationToken = default)
     {
-        logger.LogInformation("[MECHWARE-EMAIL-LOG] Would send \"{Subject}\" to {Recipient}", message.Subject, SmtpEmailSender.Mask(message.To));
+        logger.LogInformation("[MECHWARE-EMAIL-LOG] Would send an email ({Chars} characters of text)", message.TextBody.Length);
         return Task.CompletedTask;
     }
 }

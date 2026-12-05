@@ -14,7 +14,10 @@ namespace Mechware.UnitTests.Invoicing;
 public class InvoicePdfTests
 {
     private static readonly SkiaPdfRenderer Renderer = new();
-    private static readonly string GoldenFile = Path.Combine(Path.GetDirectoryName(Here())!, "Golden", "invoice-pdf-sha256.txt");
+    // Skia renders text with the platform's font engine, so the same snapshot gives the same bytes on every run of one OS but
+    // other bytes on Windows (the owner's PC) and Linux (CI). One golden list per OS: each still catches any layout change there.
+    private static readonly string GoldenFile = Path.Combine(Path.GetDirectoryName(Here())!, "Golden",
+        OperatingSystem.IsWindows() ? "invoice-pdf-sha256.txt" : "invoice-pdf-sha256.linux.txt");
 
     private static string Here([CallerFilePath] string p = "") => p;
 

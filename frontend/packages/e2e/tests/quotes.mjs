@@ -15,6 +15,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WEB, API, USERS, apiCall, apiLogin, launch, reporter, totp, uniqueBin } from './lib.mjs';
+import { escapeRegExp } from './safe-exec.mjs';
 
 if (process.env.E2E_QUOTES !== '1') {
   console.log('SKIP  quotes E2E (set E2E_QUOTES=1 with the API, a scratch DB and the web app running)');
@@ -87,7 +88,7 @@ async function signIn(page, prefix, who, path) {
   await page.locator('form').getByRole('button', { name: auth.signInButton, exact: true }).click();
   const login = await answer;
   if (!login.ok()) throw new Error(`sign-in of ${who.email} failed: ${login.status()}`);
-  await page.waitForURL(new RegExp(`${prefix}${path.replace(/[/?.=&]/g, '\\$&')}`), { timeout: 60000 });
+  await page.waitForURL(new RegExp(`${prefix}${escapeRegExp(path)}`), { timeout: 60000 });
 }
 
 (async () => {

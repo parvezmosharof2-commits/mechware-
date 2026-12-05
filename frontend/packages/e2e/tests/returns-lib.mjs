@@ -2,11 +2,11 @@
 // Everything is done through the real API (company with credit, orders placed, moved to Delivered by staff, returns opened); only the screens are driven by the browser.
 // Same environment as console-fulfilment.mjs: API on a scratch DB, a CORS proxy on localhost, web and console built from temporary copies, support.e2e@ and
 // finance.a.e2e@ cloned from the admin row with the same TOTP secret, Returns:NonReturnableCategorySlugs naming the category of VARIANT_B.
-import { execSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { API, USERS, apiCall, apiLogin, reporter, totp, uniqueBin } from './lib.mjs';
+import { runSql } from './safe-exec.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
@@ -16,7 +16,7 @@ export const tag = String(Date.now() % 1000000);
 export function requireScratch() {
   if (!process.env.E2E_SQL_CMD || !/mw_/.test(process.env.E2E_SQL_CMD)) throw new Error('E2E_SQL_CMD must be a command against a scratch database (mw_*)');
 }
-export const sql = (text) => execSync(process.env.E2E_SQL_CMD, { input: text, encoding: 'utf8' });
+export const sql = (text) => runSql(text);
 
 function findAxe() {
   const ui = resolve(here, '../../ui/node_modules/axe-core/axe.min.js');

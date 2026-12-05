@@ -17,14 +17,8 @@ public sealed class LoggingSmsProvider : ISmsProvider
 
     public Task SendSmsAsync(string phoneNumber, string message, CancellationToken cancellationToken = default)
     {
-        string maskedPhone = phoneNumber.Length > 6
-            ? $"{phoneNumber[..4]}****{phoneNumber[^2..]}"
-            : "****";
-
-        _logger.LogInformation(
-            "[MECHWARE-SMS-ADAPTER] Dispatched OTP SMS to {MaskedPhone} (Length: {Chars} chars)",
-            maskedPhone,
-            message.Length);
+        // No number in the log, not even masked: it is personal data, and a number from a request must not shape log lines.
+        _logger.LogInformation("[MECHWARE-SMS-ADAPTER] Dispatched OTP SMS (Length: {Chars} chars)", message.Length);
 
         return Task.CompletedTask;
     }

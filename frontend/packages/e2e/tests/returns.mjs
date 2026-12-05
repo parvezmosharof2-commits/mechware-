@@ -9,6 +9,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { API, USERS, WEB, apiLogin, launch } from './lib.mjs';
 import { PEOPLE, VARIANT_A, VARIANT_B, apiToken, axeCheck, deliveredOrder, key, lineOf, move, moveDelivery, noOverflow, openReturn, r, requireScratch, send, setupCompany, sql, staffReturn, tag } from './returns-lib.mjs';
+import { escapeRegExp } from './safe-exec.mjs';
 
 if (process.env.E2E_RETURNS !== '1') {
   console.log('SKIP  returns E2E (set E2E_RETURNS=1 to run it)');
@@ -29,7 +30,7 @@ async function signIn(page, prefix, lang, path) {
   await page.getByLabel(auth.emailOrPhoneLabel).fill(USERS.buyer.email);
   await page.locator('#auth-pw').fill(USERS.buyer.password);
   await page.locator('form').getByRole('button', { name: auth.signInButton, exact: true }).click();
-  await page.waitForURL(new RegExp(`${prefix}${path.replace(/[/?.]/g, '\\$&')}`), { timeout: 60000 });
+  await page.waitForURL(new RegExp(`${prefix}${escapeRegExp(path)}`), { timeout: 60000 });
 }
 const text = (page, id) => page.getByTestId(id).first().innerText();
 

@@ -9,11 +9,11 @@
 // (ORDER_NOT_CANCELLABLE in words), a paid order cancelled (payment lands in the refund queue), refund request (amount cap before sending),
 // four eyes (button disabled for the requester AND the real API refusal), approve with a code (the scratch provider cannot refund, so the
 // answer is a Failed refund shown as a problem, not as success), reject, axe 0, 360 px. Mocked: nothing.
-import { execSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { API, CONSOLE as WEB, USERS, apiCall, apiLogin, launch, reporter, totp, uniqueBin } from './lib.mjs';
+import { runSql } from './safe-exec.mjs';
 
 if (process.env.E2E_CONSOLE_ORDERS !== '1') {
   console.log('SKIP  console orders E2E (set E2E_CONSOLE_ORDERS=1 to run it)');
@@ -43,7 +43,7 @@ async function axeCheck(page, label) {
 }
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-const sql = (text) => execSync(process.env.E2E_SQL_CMD, { input: text, encoding: 'utf8' });
+const sql = (text) => runSql(text);
 const tag = String(Date.now() % 1000000);
 
 const SECRET = USERS.admin.totpSecret;

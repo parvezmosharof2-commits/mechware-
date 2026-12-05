@@ -6,11 +6,11 @@
 // on screen (nothing sent), a stale save (ORDER_CHANGED, reload, in words), ORDER_INVALID_TRANSITION in words (the real answer to a request that only had its
 // rowVersion corrected), Finance sees no buttons and says why while the API gives 403, a delivered order has no button, axe 0, 360 px. Mocked: nothing
 // but the rowVersion in one request body (it is how a row that is current but in the wrong state is reached).
-import { execSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { API, CONSOLE as WEB, USERS, apiCall, apiLogin, launch, reporter, totp, uniqueBin } from './lib.mjs';
+import { escapeRegExp, runSql } from './safe-exec.mjs';
 
 if (process.env.E2E_CONSOLE_FULFILMENT !== '1') {
   console.log('SKIP  console fulfilment E2E (set E2E_CONSOLE_FULFILMENT=1 to run it)');
@@ -40,7 +40,7 @@ async function axeCheck(page, label) {
 }
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-const sql = (text) => execSync(process.env.E2E_SQL_CMD, { input: text, encoding: 'utf8' });
+const sql = (text) => runSql(text);
 const tag = String(Date.now() % 1000000);
 
 const SECRET = USERS.admin.totpSecret;
@@ -207,7 +207,7 @@ const key = (what) => `e2e-f13-${tag}-${what}-${++keySeq}`;
   const dhaka = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso)).replace(',', '');
   const bt = await block.innerText();
   r.check('shipment block: cleaned courier name, tracking number, link, Dhaka shipped time, "Not delivered yet"',
-    sh.courierName === 'Steadfast Courier' && bt.includes('Steadfast Courier') && bt.includes('SF-2026-0001') && bt.includes(LINK) && bt.includes('Dhaka') && bt.includes(dhaka(sh.shippedAtUtc).slice(0, 10)) && bt.includes('Not delivered yet'), bt.replace(/\n/g, ' | ').slice(0, 220));
+    sh.courierName === 'Steadfast Courier' && bt.includes('Steadfast Courier') && bt.includes('SF-2026-0001') && new RegExp(`(^|\\s)${escapeRegExp(LINK)}(\\s|$)`).test(bt) && bt.includes('Dhaka') && bt.includes(dhaka(sh.shippedAtUtc).slice(0, 10)) && bt.includes('Not delivered yet'), bt.replace(/\n/g, ' | ').slice(0, 220));
   const link = block.getByRole('link');
   r.check('shipment block: the link opens in a new tab with rel=noopener noreferrer', (await link.getAttribute('href')) === LINK && (await link.getAttribute('target')) === '_blank' && (await link.getAttribute('rel')) === 'noopener noreferrer');
   r.check('the ship event is in the timeline with the courier and number', (await s.getByTestId('timeline').innerText()).includes('Shipped with Steadfast Courier, tracking SF-2026-0001'));

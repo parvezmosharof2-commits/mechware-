@@ -1,7 +1,7 @@
 // C10.3: bulk catalogue import screen of the staff console. Needs the API (Development), the console, and the dev admin.
 // Real calls: dry run and the seller list (GET /api/v1/admin/sellers). Every commit is mocked (the picker can only choose real
 // approved sellers, so a real commit would write); this run never writes to the catalogue.
-import { writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
+import { writeFileSync, mkdtempSync, existsSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,8 +28,8 @@ async function axeCheck(page, label) {
   });
   r.check(`axe 0 violations: ${label}`, v.length === 0, v.length ? JSON.stringify(v) : '');
 }
-const dir = join(tmpdir(), 'mw-e2e-import');
-mkdirSync(dir, { recursive: true });
+// a fresh private directory per run (mkdtemp), not a fixed name another user could prepare in the shared temp folder
+const dir = mkdtempSync(join(tmpdir(), 'mw-e2e-import-'));
 const HEAD = 'product_slug,product_title_en,product_title_bn,category,sku,manufacturer_part_number,price_bdt\n';
 const file = (name, text) => { const p = join(dir, name); writeFileSync(p, text); return p; };
 const good = file('good.csv', HEAD + 'zz-e2e-x,Zed,জেড,programmable-logic-controllers,ZZE2E1,ZZE2E-1,100\n');

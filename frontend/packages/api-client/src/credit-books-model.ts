@@ -5,6 +5,7 @@
  * permission, four eyes, caps and the authenticator code again, and its answer always wins.
  */
 import type { CreditHint, CreditLedgerLine, CreditPage } from './credit-payments-model';
+import { trimChars } from './text.ts';
 
 // Small copies of the money and date rules of `credit-payments-model.ts`: Node's test runner cannot follow an extension-less
 // runtime import between two model files, and these four are a few lines each (the sibling's own tests pin the same behaviour).
@@ -150,7 +151,7 @@ export const ledgerKindText = (kind: string): string => KIND_TEXT[kind] ?? kind.
 export const signedBdt = (minor: number): string => (minor === 0 ? '0.00' : `${minor > 0 ? '+' : ''}${formatBdt(minor)}`);
 
 export function statementCsvName(companyName: string, today: string): string {
-  const slug = companyName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'company';
+  const slug = trimChars(companyName.toLowerCase().replace(/[^a-z0-9]+/g, '-'), '-').slice(0, 40) || 'company';
   return `credit-statement-${slug}-${today}.csv`;
 }
 

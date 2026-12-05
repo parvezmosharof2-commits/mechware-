@@ -4,11 +4,11 @@
 // Encryption__FieldKey as the API (support.e2e@, finance.a.e2e@, admin2.e2e@), and E2E_SQL_CMD = a command that reads SQL on stdin against the SCRATCH
 // database, e.g. `docker exec -i mechware_postgres psql -U mechware -d mw_d417 -At -q -v ON_ERROR_STOP=1`.
 // Set E2E_CONSOLE_QUOTE_APPROVAL=1 to run; otherwise it exits 0 without doing anything. Docs: docs/modules/D4.md HANDOFF D4.17.
-import { execSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { API, CONSOLE as WEB, USERS, apiCall, apiLogin, launch, reporter, totp, uniqueBin } from './lib.mjs';
+import { runSql } from './safe-exec.mjs';
 
 if (process.env.E2E_CONSOLE_QUOTE_APPROVAL !== '1') {
   console.log('SKIP  console quote approval E2E (set E2E_CONSOLE_QUOTE_APPROVAL=1 to run it)');
@@ -38,7 +38,7 @@ async function axeCheck(page, label) {
 }
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-const sql = (text) => execSync(process.env.E2E_SQL_CMD, { input: text, encoding: 'utf8' });
+const sql = (text) => runSql(text);
 const tag = String(Date.now() % 1000000);
 
 const SECRET = USERS.admin.totpSecret;

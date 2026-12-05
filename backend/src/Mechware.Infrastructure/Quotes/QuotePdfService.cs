@@ -158,7 +158,8 @@ public sealed class QuotePdfService(MechwareDbContext db, IBuyerQuoteService buy
 
     private async Task<Exception> IntegrityFailedAsync(Guid quoteId, string number, int versionNo, string lang, string expected, string actual, string what, CancellationToken ct)
     {
-        log.LogError("Quote PDF integrity check failed for {Number} v{Version} {Locale} ({What}): expected {Expected}, got {Actual}.", number, versionNo, lang, what, expected, actual);
+        // lang comes from the request: only the two known values reach the log
+        log.LogError("Quote PDF integrity check failed for {Number} v{Version} {Locale} ({What}): expected {Expected}, got {Actual}.", number, versionNo, lang == "bn" ? "bn" : "en", what, expected, actual);
         db.AuditLogs.Add(Audit("quote.pdf_integrity_failed", quoteId, JsonSerializer.Serialize(new { Number = number, VersionNo = versionNo, Locale = lang, Expected = expected, Actual = actual, What = what })));
         await db.SaveChangesAsync(ct);
         return Unavailable();

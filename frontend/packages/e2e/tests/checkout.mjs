@@ -12,6 +12,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WEB, API, SHOTS, USERS, apiCall, apiLogin, launch, totp, uniqueBin } from './lib.mjs';
+import { escapeRegExp } from './safe-exec.mjs';
 
 if (process.env.E2E_CHECKOUT !== '1') {
   console.log('SKIP  checkout E2E (set E2E_CHECKOUT=1 with the API, a seeded catalogue and the web app running)');
@@ -119,7 +120,7 @@ async function signIn(page, prefix, path = '/checkout') {
   await page.getByLabel(auth.emailOrPhoneLabel).fill(USERS.buyer.email);
   await page.locator('#auth-pw').fill(USERS.buyer.password);
   await page.locator('form').getByRole('button', { name: auth.signInButton, exact: true }).click();
-  await page.waitForURL(new RegExp(`${prefix}${path.replace(/\//g, '\\/')}`), { timeout: 60000 });
+  await page.waitForURL(new RegExp(`${prefix}${escapeRegExp(path)}`), { timeout: 60000 });
 }
 const jsonBody = (status, code, message = 'x', details = []) => ({ status, contentType: 'application/json', body: JSON.stringify({ status, error: { code, message, details } }) });
 

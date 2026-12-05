@@ -28,8 +28,9 @@ test('with Google sign-in only the GIS paths are added, each to the one directiv
   for (const d of ['default-src', 'img-src', 'font-src', 'form-action', 'frame-ancestors', 'object-src', 'base-uri']) {
     assert.deepEqual(googleIn(d), [], d);
   }
-  // No bare origin: nothing else on accounts.google.com may be framed, fetched or run.
-  assert.doesNotMatch(Object.values(p).flat().join(' '), /https:\/\/accounts\.google\.com(?!\/gsi\/)/);
+  // No bare origin: nothing else on accounts.google.com may be framed, fetched or run (token by token, exact prefixes).
+  const googleTokens = Object.values(p).flat().filter((t) => t === 'https://accounts.google.com' || t.startsWith('https://accounts.google.com/') || t.startsWith('https://accounts.google.com:'));
+  assert.ok(googleTokens.length > 0 && googleTokens.every((t) => t.startsWith('https://accounts.google.com/gsi/')), googleTokens.join(' '));
 });
 
 test('Google sign-in keeps scripts strict: nonce + strict-dynamic, no unsafe-inline, frames of this site still refused', () => {
@@ -43,16 +44,19 @@ test('Google sign-in keeps scripts strict: nonce + strict-dynamic, no unsafe-inl
   assert.equal(coop.value, 'same-origin-allow-popups', 'the Google popup must be able to answer');
 });
 
+// A directive's source list holds this exact token (a list lookup, not a substring search).
+const hasToken = (list, token) => list.some((t) => t === token);
+
 test('product pictures from the API load: its origin is in img-src even over http (dev, local tests)', () => {
-  assert.ok(policy({})['img-src'].includes('https://api.mechware.com.bd'));
+  assert.ok(hasToken(policy({})['img-src'], 'https://api.mechware.com.bd'));
   const dev = policy({ apiBaseUrl: 'http://localhost:5000' });
-  assert.ok(dev['img-src'].includes('http://localhost:5000'));
-  assert.ok(!dev['img-src'].includes('http:'), 'no blanket http:');
+  assert.ok(hasToken(dev['img-src'], 'http://localhost:5000'));
+  assert.ok(!hasToken(dev['img-src'], 'http:'), 'no blanket http:');
 });
 
 test('company profile videos from the API load: its origin is in media-src', () => {
-  assert.ok(policy({})['media-src'].includes('https://api.mechware.com.bd'));
-  assert.ok(!policy({})['media-src'].includes('https:'));
+  assert.ok(hasToken(policy({})['media-src'], 'https://api.mechware.com.bd'));
+  assert.ok(!hasToken(policy({})['media-src'], 'https:'));
 });
 
 test('the live SCADA demo origin is the only extra frame, and only when it is safe', () => {

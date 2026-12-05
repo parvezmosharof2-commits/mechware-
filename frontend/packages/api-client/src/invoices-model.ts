@@ -1,3 +1,4 @@
+import { trimChars } from './text.ts';
 /**
  * Invoices a buyer may read (E6.8a read APIs, E6.4b PDF). Pure shapes and helpers with no runtime imports of the client, so Node's type
  * stripping can test them. Hand-written from `InvoiceReadContracts.cs` (the OpenAPI document has no response bodies for these routes).
@@ -99,7 +100,7 @@ export function invoicePdfPath(orderId: string, invoiceId: string, locale: Invoi
 
 /** File name for a saved PDF: the number with anything unsafe replaced, plus the language. */
 export function invoicePdfFileName(number: string, locale: InvoiceLocale): string {
-  const safe = number.replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^[-.]+|[-.]+$/g, '') || 'invoice';
+  const safe = trimChars(number.replace(/[^A-Za-z0-9._-]+/g, '-'), '-.') || 'invoice';
   return `${safe}-${locale === 'bn' ? 'bn' : 'en'}.pdf`;
 }
 
@@ -161,7 +162,7 @@ export function staffChallanPdfPath(orderId: string, locale: InvoiceLocale): str
   return `/api/v1/admin/orders/${encodeURIComponent(orderId)}/challan?locale=${locale === 'bn' ? 'bn' : 'en'}`;
 }
 export function challanFileName(orderNumber: string, locale: InvoiceLocale): string {
-  const safe = orderNumber.replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^[-.]+|[-.]+$/g, '') || 'order';
+  const safe = trimChars(orderNumber.replace(/[^A-Za-z0-9._-]+/g, '-'), '-.') || 'order';
   return `challan-${safe}-${locale === 'bn' ? 'bn' : 'en'}.pdf`;
 }
 

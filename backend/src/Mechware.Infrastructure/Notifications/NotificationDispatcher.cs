@@ -56,8 +56,9 @@ public sealed class NotificationDispatcher(
         catch (Exception ex) when (IsPermanent(ex))
         {
             await SetStatusAsync(eventId, target.UserId, templateKey, NotificationLogOutcome.Failed, ex.GetType().Name, ct);
-            logger.LogError("Notification {Template} for event {EventId} to {Recipient} failed permanently ({Error}); not retried",
-                templateKey, eventId, SmtpEmailSender.Mask(target.Email), ex.GetType().Name);
+            // the user id, not the address: no personal data in the log
+            logger.LogError("Notification {Template} for event {EventId} to user {UserId} failed permanently ({Error}); not retried",
+                templateKey, eventId, target.UserId, ex.GetType().Name);
             return;
         }
         catch
@@ -65,7 +66,7 @@ public sealed class NotificationDispatcher(
             // Release the claim so the outbox retry sends it.
             await db.Database.ExecuteSqlInterpolatedAsync($@"
                 DELETE FROM notification_log WHERE event_id = {eventId} AND recipient_user_id = {target.UserId} AND template_key = {templateKey}", CancellationToken.None);
-            logger.LogWarning("Notification {Template} for event {EventId} to {Recipient} failed; will be retried", templateKey, eventId, SmtpEmailSender.Mask(target.Email));
+            logger.LogWarning("Notification {Template} for event {EventId} to user {UserId} failed; will be retried", templateKey, eventId, target.UserId);
             throw;
         }
 

@@ -9,11 +9,11 @@
 // Real: every success path, permissions, the conflict of interest (a Support member of the buyer's company), a race (a quote closed behind the open page),
 // SLA breach (a request backdated in the scratch DB), obsolete line (scratch DB row), a quote with a sent version (scratch DB row) so Revise can be used.
 // Mocked: the two 409 codes that need a real race (QUOTE_VERSION_CHANGED, QUOTE_NUMBER_CLASH): the documented bodies, in plain words with a reload.
-import { execSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { API, CONSOLE as WEB, USERS, apiCall, apiLogin, launch, reporter, totp, uniqueBin } from './lib.mjs';
+import { runSql } from './safe-exec.mjs';
 
 if (process.env.E2E_CONSOLE_QUOTES !== '1') {
   console.log('SKIP  console quotes E2E (set E2E_CONSOLE_QUOTES=1 to run it)');
@@ -43,7 +43,7 @@ async function axeCheck(page, label) {
 }
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-const sql = (text) => execSync(process.env.E2E_SQL_CMD, { input: text, encoding: 'utf8' });
+const sql = (text) => runSql(text);
 const tag = String(Date.now() % 1000000);
 
 const SECRET = USERS.admin.totpSecret;

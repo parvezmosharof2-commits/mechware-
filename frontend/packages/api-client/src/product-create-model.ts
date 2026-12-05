@@ -1,4 +1,5 @@
 import { MAX_TITLE, SUPPLY_STATUSES, priceTextProblem, priceTextToMinor, validateOrderUnits, validatePartNumber, type FieldErrors, type SupplyStatus } from './catalog-admin-model.ts';
+import { trimChars } from './text.ts';
 
 /**
  * "New product" form, C1.9. Mirrors `CreateProductRequest` and the import rules the server applies (`CatalogProductRules`): the
@@ -42,8 +43,8 @@ export const NEW_PRODUCT_FIELDS: readonly { field: string; label: string }[] = [
 
 /** The slug the server would make from the English title (blank when the title has no letters a-z or digits). */
 export function autoProductSlug(titleEn: string): string {
-  const s = titleEn.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');   // as slugFromName (catalog-taxonomy-model)
-  return (s.length > SLUG_MAX - 6 ? s.slice(0, SLUG_MAX - 6) : s).replace(/-+$/, '');
+  const s = trimChars(titleEn.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-'), '-');   // as slugFromName (catalog-taxonomy-model)
+  return trimChars(s.length > SLUG_MAX - 6 ? s.slice(0, SLUG_MAX - 6) : s, '-');
 }
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

@@ -51,7 +51,7 @@ public sealed class ProfileHeroService(
         var stream = await storage.OpenReadAsync(file.Key, ct);
         if (stream is null)
         {
-            logger.LogError("Company profile hero {Slot} has no stored file", slot);
+            logger.LogError("Company profile hero {Slot} has no stored file", SlotName(slot));
             throw NoFile(slot);
         }
 
@@ -182,6 +182,14 @@ public sealed class ProfileHeroService(
         ProfileHeroSlot.Video => "The hero has no video.",
         _ => "The hero has no phone video."
     });
+
+    /// <summary>A fixed word per slot for log lines (the enum name "VideoMobile" reads as a phone number to scanners).</summary>
+    private static string SlotName(ProfileHeroSlot slot) => slot switch
+    {
+        ProfileHeroSlot.Poster => "poster",
+        ProfileHeroSlot.Video => "video",
+        _ => "phone video"
+    };
 
     private DateTime Now() => clock.GetUtcNow().UtcDateTime;
 

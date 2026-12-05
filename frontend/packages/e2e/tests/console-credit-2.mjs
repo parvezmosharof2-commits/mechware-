@@ -7,11 +7,11 @@
 // Real: sign-in with TOTP, permission gating, aging buckets/totals/hold badge/filter/CSV with a wrong then a real code, statement + range check
 // + CSV, hold override (Admin only, code), adjustments (request by Finance, approve by Admin with a code, four eyes on screen, reject, withdraw),
 // apply on-account (one Idempotency-Key per body, server refusals in words), axe 0, 360 px. Mocked: nothing.
-import { execSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { API, CONSOLE as WEB, SHOTS, USERS, apiCall, apiLogin, launch, reporter, totp, uniqueBin } from './lib.mjs';
+import { runSql } from './safe-exec.mjs';
 
 if (process.env.E2E_CONSOLE_CREDIT2 !== '1') {
   console.log('SKIP  console credit 2 E2E (set E2E_CONSOLE_CREDIT2=1 to run it)');
@@ -49,7 +49,7 @@ async function settled(fn, ms = 10000) {
 const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
 const day = (n) => new Date(Date.now() + 6 * 3600000 + n * 86400000).toISOString().slice(0, 10);
 const tag = String(Date.now() % 1000000);
-const sql = (text) => execSync(process.env.E2E_SQL_CMD, { input: text, encoding: 'utf8' });
+const sql = (text) => runSql(text);
 
 const SECRET = USERS.admin.totpSecret;
 const PASSWORD = USERS.admin.password;

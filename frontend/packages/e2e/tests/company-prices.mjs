@@ -9,6 +9,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WEB, API, USERS, apiCall, apiLogin, launch, reporter, totp, uniqueBin } from './lib.mjs';
+import { escapeRegExp } from './safe-exec.mjs';
 
 if (process.env.E2E_COMPANY_PRICES !== '1') {
   console.log('SKIP  company prices E2E (set E2E_COMPANY_PRICES=1 with the API, a seeded scratch DB and the web app running)');
@@ -86,7 +87,7 @@ async function signIn(page, prefix, who, path) {
   await page.getByLabel(auth.emailOrPhoneLabel).fill(who.email);
   await page.locator('#auth-pw').fill(who.password);
   await page.locator('form').getByRole('button', { name: auth.signInButton, exact: true }).click();
-  await page.waitForURL(new RegExp(`${prefix}${path.replace(/[/?.]/g, '\\$&')}`), { timeout: 60000 });
+  await page.waitForURL(new RegExp(`${prefix}${escapeRegExp(path)}`), { timeout: 60000 });
 }
 const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
 

@@ -7,11 +7,11 @@
 // Real: seller refused (no link, page says no), admin sees the verdict equal to the API answer, the 5-minute cache shared notice,
 // a row changed in the scratch DB (replication role replica, guards off for that one statement) shows Broken with the first broken
 // row and role=alert, axe 0 on both states, 360 px no overflow, no page errors. Mocked: nothing.
-import { execSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { API, CONSOLE as WEB, USERS, apiLogin, launch, reporter, totp } from './lib.mjs';
+import { runSql } from './safe-exec.mjs';
 
 if (process.env.E2E_AUDIT !== '1') {
   console.log('SKIP  console audit E2E (set E2E_AUDIT=1 to run it)');
@@ -42,7 +42,7 @@ async function axeCheck(page, label) {
 }
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-const sql = (text) => execSync(process.env.E2E_SQL_CMD, { input: text, encoding: 'utf8' });
+const sql = (text) => runSql(text);
 const admin = USERS.admin;
 
 let lastStep = -1;

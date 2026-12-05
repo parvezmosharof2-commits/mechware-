@@ -9,12 +9,12 @@
 // PDF (D4.11 route, D4.14b): the button downloads the real file in the page language; it starts with %PDF, and its SHA-256 is found by the staff
 // document lookup (/admin/quote-documents/{sha256}) as this very quote, version and language (buyers are shown no hash). 404/429/503 are worded (mocked).
 // Skipped (exit 0) unless E2E_QUOTES_BUYER=1.
-import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WEB, API, USERS, apiCall, apiLogin, launch, reporter, totp, uniqueBin } from './lib.mjs';
+import { runSql } from './safe-exec.mjs';
 
 if (process.env.E2E_QUOTES_BUYER !== '1') {
   console.log('SKIP  buyer quotes E2E (set E2E_QUOTES_BUYER=1 with the API, a scratch DB and the web app running)');
@@ -25,7 +25,7 @@ if (!process.env.E2E_SQL_CMD || !/-d mw_\w+/.test(process.env.E2E_SQL_CMD)) thro
 const r = reporter();
 const here = dirname(fileURLToPath(import.meta.url));
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
-const sql = (text) => execSync(process.env.E2E_SQL_CMD, { input: text, encoding: 'utf8' });
+const sql = (text) => runSql(text);
 function findAxe() {
   const ui = resolve(here, '../../ui/node_modules/axe-core/axe.min.js');
   if (existsSync(ui)) return ui;

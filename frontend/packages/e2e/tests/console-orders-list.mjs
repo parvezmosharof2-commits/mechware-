@@ -6,11 +6,11 @@
 // written in the scratch DB, so only the link is checked, not the quote page), every filter against the API as oracle, the URL round trip (reload, a second
 // browser, back), a from-after-to dialog that sends nothing, the detail of a cart order and of a quote order, the cancel flow from the detail, a seller
 // refused (page text and API 403), unknown order, axe 0, 360 px. Mocked: nothing.
-import { execSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { API, CONSOLE as WEB, USERS, apiCall, apiLogin, launch, reporter, totp, uniqueBin } from './lib.mjs';
+import { runSql } from './safe-exec.mjs';
 
 if (process.env.E2E_CONSOLE_ORDERS_LIST !== '1') {
   console.log('SKIP  console orders list E2E (set E2E_CONSOLE_ORDERS_LIST=1 to run it)');
@@ -40,7 +40,7 @@ async function axeCheck(page, label) {
 }
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-const sql = (text) => execSync(process.env.E2E_SQL_CMD, { input: text, encoding: 'utf8' });
+const sql = (text) => runSql(text);
 const tag = String(Date.now() % 1000000);
 const same = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
 

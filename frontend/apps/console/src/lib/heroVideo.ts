@@ -18,6 +18,8 @@ function loadVideo(file: File): Promise<{ video: HTMLVideoElement; url: string; 
       resolve({ video, url, info: { width: video.videoWidth, height: video.videoHeight, duration: video.duration } });
     };
     video.onerror = () => { window.clearTimeout(timer); URL.revokeObjectURL(url); reject(new Error('cannot decode')); };
+    // Only ever a local blob: URL of the file the admin picked; anything else is refused rather than loaded.
+    if (!url.startsWith('blob:')) { window.clearTimeout(timer); reject(new Error('not a local file')); return; }
     video.src = url;
   });
 }

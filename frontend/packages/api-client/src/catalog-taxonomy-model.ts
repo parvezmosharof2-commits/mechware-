@@ -1,3 +1,4 @@
+import { trimChars } from './text.ts';
 /**
  * Staff categories and brands, C1.8. Mirrors `TaxonomyAdminContracts.cs` and the server rules (`Category`, `Brand`,
  * `CategoryAdminService`): three levels at most, slugs are small letters a-z, digits and single hyphens, a slug left empty
@@ -35,7 +36,7 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** The slug the server would make from a name (accents dropped, everything else not a-z/0-9 becomes one hyphen). */
 export function slugFromName(name: string): string {
-  return name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return trimChars(name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-'), '-');
 }
 
 const blankToNull = (s: string) => (s.trim() ? s.trim() : null);
