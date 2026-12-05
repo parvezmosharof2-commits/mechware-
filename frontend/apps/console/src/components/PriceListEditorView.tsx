@@ -14,9 +14,11 @@ import { useAuth } from '../lib/auth';
 import { resolveSkus } from '../lib/skuLookup';
 import { useResource } from '../lib/useResource';
 import { ConsoleShell } from './ConsoleShell';
-import { PriceListDecisionPanel } from './PriceListDecisionPanel';
 import { StateBadges, fmtDate } from './PriceListsView';
 import { Modal, ModalFooter } from './Modal';
+
+// Only approvers act on a submitted list: loaded when it is shown, which keeps this route's first load inside the JS budget.
+const PriceListDecisionPanel = React.lazy(() => import('./PriceListDecisionPanel').then((m) => ({ default: m.PriceListDecisionPanel })));
 
 interface Notice { text: string; retry: boolean }
 
@@ -377,12 +379,14 @@ function Editor({ id, canEdit }: { id: string; canEdit: boolean }) {
       </section>
 
       {user && detail.status !== 'Draft' && (
+        <React.Suspense fallback={<Skeleton className="h-24 w-full" />}>
         <PriceListDecisionPanel
           detail={detail}
           me={{ id: user.id, permissions: user.permissions }}
           onDecided={(d, message) => { apply(d); setOkText(message); }}
           onReload={res.reload}
         />
+        </React.Suspense>
       )}
       {banner && <div role="status" data-testid="readonly-banner" className="rounded-md border border-surface-border bg-bg-subtle p-3 text-sm font-medium">{banner}</div>}
       {notice && (

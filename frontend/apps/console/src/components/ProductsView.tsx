@@ -9,7 +9,7 @@ import { useAuth } from '../lib/auth';
 import { useResource } from '../lib/useResource';
 import { BrandLookupPicker, CategoryLookupPicker, type Picked } from './LookupPicker';
 import { ConsoleShell } from './ConsoleShell';
-import { NoAccess } from './ShippingZonesView';
+import { NoAccess } from './NoAccess';
 
 const SELECT = 'block w-full rounded-md border border-surface-border bg-surface p-2 text-sm';
 
