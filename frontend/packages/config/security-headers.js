@@ -17,11 +17,35 @@
 const CSP_REPORT_PATH = '/api/csp-report';
 
 /**
- * @param {{ apiBaseUrl?: string, googleSignIn?: boolean, isDev?: boolean, nonce: string }} options
+ * The origin of the live SCADA demo the company profile may frame (env SCADA_DEMO_URL), or null when unset or unsafe.
+ * Only https, or http on this PC while developing; no credentials, no IP literal tricks beyond localhost. The URL itself
+ * may carry a path; only its origin goes into frame-src.
+ *
+ * @param {string | undefined} raw
+ * @param {boolean} isDev
+ * @returns {string | null}
+ */
+function scadaDemoOrigin(raw, isDev) {
+  if (!raw || typeof raw !== 'string') return null;
+  let u;
+  try {
+    u = new URL(raw.trim());
+  } catch {
+    return null;
+  }
+  if (u.username || u.password) return null;
+  const local = u.hostname === 'localhost' || u.hostname === '127.0.0.1';
+  if (u.protocol === 'https:' && !local) return u.origin;
+  if (isDev && local && (u.protocol === 'http:' || u.protocol === 'https:')) return u.origin;
+  return null;
+}
+
+/**
+ * @param {{ apiBaseUrl?: string, googleSignIn?: boolean, isDev?: boolean, frameOrigins?: string[], nonce: string }} options
  * @returns {string}
  */
 function contentSecurityPolicy(options) {
-  const { apiBaseUrl = 'http://localhost:5000', googleSignIn = false, isDev = false, nonce } = options;
+  const { apiBaseUrl = 'http://localhost:5000', googleSignIn = false, isDev = false, frameOrigins = [], nonce } = options;
   if (!nonce || !/^[A-Za-z0-9+/=_-]{16,}$/.test(nonce)) throw new Error('A random nonce of at least 16 characters is required.');
   const api = new URL(apiBaseUrl).origin;
   // Google Identity Services, and only its /gsi/ paths (Google's documented CSP for the sign-in button): the script, its
@@ -41,7 +65,11 @@ function contentSecurityPolicy(options) {
     ["media-src 'self' blob:", api].join(' '),
     "font-src 'self' data:",
     ["connect-src 'self'", api, isDev ? 'ws:' : '', ...gsi('')].filter(Boolean).join(' '),
-    ['frame-src', ...(googleSignIn ? gsi('') : ["'none'"])].join(' '),
+    // Framed: Google's sign-in button and, on the web app, the live SCADA demo origin (scadaDemoOrigin); nothing else.
+    (() => {
+      const frames = [...gsi(''), ...frameOrigins];
+      return ['frame-src', ...(frames.length ? frames : ["'none'"])].join(' ');
+    })(),
     "frame-ancestors 'none'",
     "object-src 'none'",
     "base-uri 'none'",
@@ -97,12 +125,19 @@ function applyNonceCsp(requestHeaders, options = defaultCspOptions()) {
   return csp;
 }
 
-/** The CSP inputs both apps share, from the build environment, so the two policies cannot drift apart. */
-function defaultCspOptions() {
+/**
+ * The CSP inputs both apps share, from the build environment, so the two policies cannot drift apart. `withScadaDemo`
+ * (web app only) adds the live SCADA demo origin to frame-src; SCADA_DEMO_URL is read at runtime, so a new address
+ * needs a restart, not a rebuild.
+ */
+function defaultCspOptions({ withScadaDemo = false } = {}) {
+  const isDev = process.env.NODE_ENV !== 'production';
+  const demo = withScadaDemo ? scadaDemoOrigin(process.env.SCADA_DEMO_URL, isDev) : null;
   return {
     apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:5000',
     googleSignIn: Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID),
-    isDev: process.env.NODE_ENV !== 'production'
+    isDev,
+    frameOrigins: demo ? [demo] : []
   };
 }
 
@@ -115,4 +150,4 @@ function isAssetOrApiPath(pathname) {
   return /^\/api(\/|$)/.test(pathname) || /\.[^/]+$/.test(pathname);
 }
 
-module.exports = { securityHeaders, applyNonceCsp, defaultCspOptions, isAssetOrApiPath };
+module.exports = { securityHeaders, applyNonceCsp, defaultCspOptions, isAssetOrApiPath, scadaDemoOrigin };

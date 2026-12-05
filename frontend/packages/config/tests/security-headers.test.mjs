@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { applyNonceCsp, securityHeaders } = require('../security-headers.js');
+const { applyNonceCsp, securityHeaders, scadaDemoOrigin, defaultCspOptions } = require('../security-headers.js');
 
 const policy = (options) => {
   const csp = applyNonceCsp(new Headers(), { apiBaseUrl: 'https://api.mechware.com.bd', isDev: false, ...options });
@@ -53,4 +53,36 @@ test('product pictures from the API load: its origin is in img-src even over htt
 test('company profile videos from the API load: its origin is in media-src', () => {
   assert.ok(policy({})['media-src'].includes('https://api.mechware.com.bd'));
   assert.ok(!policy({})['media-src'].includes('https:'));
+});
+
+test('the live SCADA demo origin is the only extra frame, and only when it is safe', () => {
+  assert.deepEqual(policy({ frameOrigins: ['https://scada-demo.mechware.com.bd'] })['frame-src'], ['https://scada-demo.mechware.com.bd']);
+  assert.deepEqual(policy({ frameOrigins: [] })['frame-src'], ["'none'"]);
+  assert.deepEqual(policy({ googleSignIn: true, frameOrigins: ['https://scada-demo.mechware.com.bd'] })['frame-src'], ['https://accounts.google.com/gsi/', 'https://scada-demo.mechware.com.bd']);
+  // Framing the demo never lets anyone frame us.
+  assert.deepEqual(policy({ frameOrigins: ['https://scada-demo.mechware.com.bd'] })['frame-ancestors'], ["'none'"]);
+
+  assert.equal(scadaDemoOrigin('https://abc-def.trycloudflare.com/', false), 'https://abc-def.trycloudflare.com');
+  assert.equal(scadaDemoOrigin(' https://scada-demo.mechware.com.bd/home?x=1 ', false), 'https://scada-demo.mechware.com.bd');
+  assert.equal(scadaDemoOrigin('http://scada-demo.mechware.com.bd', false), null, 'no plain http in production');
+  assert.equal(scadaDemoOrigin('http://localhost:5200', false), null, 'no localhost in production');
+  assert.equal(scadaDemoOrigin('http://localhost:5200', true), 'http://localhost:5200');
+  assert.equal(scadaDemoOrigin('http://10.0.0.5:5200', true), null);
+  assert.equal(scadaDemoOrigin('https://user:pw@scada.example.com', false), null);
+  assert.equal(scadaDemoOrigin('javascript:alert(1)', true), null);
+  assert.equal(scadaDemoOrigin('not a url', true), null);
+  assert.equal(scadaDemoOrigin('', true), null);
+  assert.equal(scadaDemoOrigin(undefined, true), null);
+});
+
+test('the console never frames the SCADA demo (only the web app asks for it)', () => {
+  const saved = process.env.SCADA_DEMO_URL;
+  process.env.SCADA_DEMO_URL = 'https://scada-demo.mechware.com.bd';
+  try {
+    assert.deepEqual(defaultCspOptions().frameOrigins, []);
+    assert.deepEqual(defaultCspOptions({ withScadaDemo: true }).frameOrigins, ['https://scada-demo.mechware.com.bd']);
+  } finally {
+    if (saved === undefined) delete process.env.SCADA_DEMO_URL;
+    else process.env.SCADA_DEMO_URL = saved;
+  }
 });

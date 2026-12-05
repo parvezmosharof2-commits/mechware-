@@ -1294,6 +1294,26 @@
   opacity: 1;
 }
 
+/* The live SCADA demo: taller than the video, since the SCADA's screens are laid out for a desktop window. */
+.liveScreen {
+  position: relative;
+  overflow: hidden;
+  /* A height range, not aspect-ratio: with a min-height, aspect-ratio would also force a min-width wider than the box. */
+  width: 100%;
+  height: clamp(560px, 56vw, 82vh);
+  border-radius: 8px;
+  background: #e9edf1;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.liveScreen > iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
 /* Soft reflection of the room light across the glass. */
 .screen::after {
   content: '';

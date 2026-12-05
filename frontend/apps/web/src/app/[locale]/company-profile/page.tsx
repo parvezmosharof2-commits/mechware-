@@ -53,6 +53,7 @@ import { ContactLines } from '../../../components/layout/ContactLines';
 import { COMPANIES, contactEnv, contactLines, countByTech, formatCount, type ProjectTech } from '../../../lib/company-profile';
 import { FEATURED_KEYS, buildTimeline } from '../../../lib/company-profile-cases';
 import { clientInitials, clientLogo } from '../../../lib/company-profile-logos';
+import { scadaDemoOrigin } from '@mechware/config/security-headers';
 import {
   casesFromApi,
   featuredFromApi,
@@ -142,6 +143,9 @@ export default async function CompanyProfilePage() {
     narrow: { mp4: '/company-profile/video/hero-reel-m.mp4', webm: '/company-profile/video/hero-reel-m.webm' }
   });
   const prefix = loc === 'bn' ? '/bn' : '';
+  // The live SCADA demo (view only, simulated data): shown only when SCADA_DEMO_URL passes the same check that puts its
+  // origin into the page's frame-src, so the button never points at a frame the browser would block.
+  const scadaDemoUrl = scadaDemoOrigin(process.env.SCADA_DEMO_URL, process.env.NODE_ENV !== 'production') ? process.env.SCADA_DEMO_URL!.trim() : null;
 
   // Staff-managed client names win when the API returns any; otherwise the built-in list.
   const apiClients = parseClients(rawClients);
@@ -476,7 +480,8 @@ export default async function CompanyProfilePage() {
 
       {/* 5b. Our own SCADA: screen recording of the solar SCADA in a control-room monitor frame */}
       <section aria-labelledby="cp-live" data-surface="dark" className={styles.cabSection}>
-        <div className="mx-auto grid max-w-[1700px] items-center gap-10 px-4 py-14 md:py-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] lg:gap-12">
+        {/* While the live SCADA demo is open (figure[data-live]) the section turns into one column, so the SCADA gets the full width. */}
+        <div className="mx-auto grid max-w-[1700px] items-center gap-10 px-4 py-14 md:py-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] lg:gap-12 lg:has-[[data-live]]:grid-cols-1">
           <div data-reveal className="min-w-0">
             <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#F4B48C]">{t('live.eyebrow')}</p>
             <h2 id="cp-live" className="mt-2 font-display text-2xl font-extrabold tracking-tight md:text-4xl">{t('live.title')}</h2>
@@ -506,6 +511,8 @@ export default async function CompanyProfilePage() {
                 narrow: { mp4: '/company-profile/video/solar-scada-m.mp4', webm: '/company-profile/video/solar-scada-m.webm' }
               }}
               labels={{ tag: t('live.tag'), videoLabel: t('live.videoLabel'), pause: t('live.pause'), play: t('live.play'), larger: t('live.larger'), close: t('live.close') }}
+              demoUrl={scadaDemoUrl}
+              live={{ tryLive: t('live.demo.try'), backToVideo: t('live.demo.back'), newTab: t('live.demo.newTab'), frameTitle: t('live.demo.frameTitle'), note: t('live.demo.note') }}
             />
           </div>
         </div>

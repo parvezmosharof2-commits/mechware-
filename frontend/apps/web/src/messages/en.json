@@ -2718,7 +2718,14 @@
       "pause": "Pause video",
       "play": "Play video",
       "larger": "Watch larger",
-      "close": "Close video"
+      "close": "Close video",
+      "demo": {
+        "try": "Try the live demo",
+        "back": "Back to the video",
+        "newTab": "Open in a new tab",
+        "frameTitle": "MECHWARE solar SCADA, live demo (view only)",
+        "note": "The real SCADA software on a simulated plant. View only: nothing you click reaches a machine."
+      }
     },
     "featured": {
       "eyebrow": "Featured project",

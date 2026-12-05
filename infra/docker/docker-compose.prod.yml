@@ -202,6 +202,9 @@ services:
     restart: unless-stopped
     environment:
       API_INTERNAL_BASE_URL: http://api:8080   # server-side calls stay on the private network
+      # Live SCADA demo on the company profile (https only; empty = no "Try the live demo" button). Read at runtime: a new
+      # address needs `docker compose up -d web`, not a rebuild.
+      SCADA_DEMO_URL: ${SCADA_DEMO_URL:-}
     read_only: true
     tmpfs: [/tmp, "/repo/frontend/apps/web/.next/cache:uid=1000,gid=1000"]
     cap_drop: [ALL]
