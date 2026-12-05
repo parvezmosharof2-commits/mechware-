@@ -23,7 +23,6 @@ $Web = Join-Path $Root 'frontend\apps\web'
 $EnvFile = Join-Path $Web '.env.local'
 $Gate = Join-Path $PSScriptRoot 'public-preview\gate.mjs'
 $State = Join-Path $env:TEMP 'mechware-go-live.json'
-$CfLog = Join-Path $env:TEMP 'mechware-go-live-cloudflared.log'
 $BlockStart = '# >>> go-live (temporary public link; removed on stop)'
 $BlockEnd = '# <<< go-live'
 
@@ -106,6 +105,32 @@ if ($Stop) { Stop-Live; exit 0 }
 Write-Host ''
 Say 'MECHWARE - going live (temporary public link)' 'Cyan'
 
+# Already live (another window runs this script)? Show that link instead of starting a second one.
+if (Test-Path $State) {
+  $s = Get-Content $State -Raw | ConvertFrom-Json
+  $running = $s.cloudflared -and (Get-Process -Id $s.cloudflared -ErrorAction SilentlyContinue)
+  if ($running -and -not $s.link) {
+    # started by an older version of this script: the link is in its log
+    $m = Get-ChildItem $env:TEMP -Filter 'mechware-go-live-cloudflared*.log' | Sort-Object LastWriteTime -Descending |
+      ForEach-Object { Select-String -Path $_.FullName -Pattern 'https://[a-z0-9-]+\.trycloudflare\.com' } | Select-Object -First 1
+    if ($m) { $s | Add-Member -NotePropertyName link -NotePropertyValue $m.Matches[0].Value -Force }
+  }
+  if ($running -and $s.link) {
+    Say 'Already live (started in another window). The link:' 'Green'
+    Write-Host ''
+    Write-Host "      $($s.link)/company-profile" -ForegroundColor White
+    Write-Host "      $($s.link)/bn/company-profile   (Bangla)" -ForegroundColor White
+    Write-Host ''
+    Set-Clipboard -Value "$($s.link)/company-profile"
+    Say 'Copied. To stop it: Ctrl+C in that window, or run this script with -Stop.' 'Yellow'
+    exit 0
+  }
+  if ($running) { Say 'A link from an earlier start is still running. Stop it first:  go-live.ps1 -Stop' 'Red'; exit 1 }
+  Remove-Item $State -Force
+}
+# a fresh log per start: a cloudflared from an earlier start may still hold the old one
+$CfLog = Join-Path $env:TEMP ("mechware-go-live-cloudflared-{0:yyyyMMdd-HHmmss}.log" -f (Get-Date))
+
 # --- 0. tools -----------------------------------------------------------------------------------------
 $Cloudflared = @("${env:ProgramFiles(x86)}\cloudflared\cloudflared.exe", "$env:ProgramFiles\cloudflared\cloudflared.exe") |
   Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
@@ -135,7 +160,6 @@ if (-not (Test-Port 5000)) {
 Say '3/5 Public gate and Cloudflare link ...'
 Stop-Port 3100
 $gateProc = Start-Process -FilePath 'node' -ArgumentList "`"$Gate`"" -WindowStyle Hidden -PassThru
-if (Test-Path $CfLog) { Remove-Item $CfLog -Force }
 $cfProc = Start-Process -FilePath $Cloudflared -ArgumentList 'tunnel', '--no-autoupdate', '--url', 'http://127.0.0.1:3100' `
   -RedirectStandardError $CfLog -RedirectStandardOutput "$CfLog.out" -WindowStyle Hidden -PassThru
 @{ gate = $gateProc.Id; cloudflared = $cfProc.Id } | ConvertTo-Json | Set-Content -Path $State -Encoding ascii
@@ -150,6 +174,7 @@ while (-not $Link -and (Get-Date) -lt $until) {
   }
 }
 if (-not $Link) { Say 'Cloudflare gave no link within 60 s. Check the internet connection and try again.' 'Red'; Stop-Live; exit 1 }
+@{ gate = $gateProc.Id; cloudflared = $cfProc.Id; link = $Link } | ConvertTo-Json | Set-Content -Path $State -Encoding ascii
 
 try {
   # --- 4. website settings + restart ---------------------------------------------------------------------
