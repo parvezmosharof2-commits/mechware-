@@ -1,6 +1,7 @@
 import Link from 'next/link';
+import { headers } from 'next/headers';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { contactEnv, contactLines } from '../../lib/company-profile';
+import { contactEnv, contactLines, isProfilePath } from '../../lib/company-profile';
 import { BrandLockup } from './BrandLockup';
 import { ContactLines } from './ContactLines';
 
@@ -21,9 +22,11 @@ export async function SiteFooter() {
   const contact = contactLines(contactEnv(), locale);
   const contactLabels = { phone: tp('contact.phone'), email: tp('contact.email'), address: tp('contact.address'), linkedin: tp('contact.linkedin') };
   const link = 'text-sm text-text-muted hover:text-text hover:underline';
+  // The company profile ends on its dark contact band; a gap above the footer would leave a stray white strip there.
+  const flush = isProfilePath((await headers()).get('x-mw-url') ?? '/');
 
   return (
-    <footer className="mt-16 border-t border-surface-border bg-bg-subtle">
+    <footer className={`${flush ? '' : 'mt-16 '}border-t border-surface-border bg-bg-subtle`}>
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <BrandLockup size="lg" />

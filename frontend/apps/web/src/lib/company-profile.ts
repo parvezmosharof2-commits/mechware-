@@ -143,3 +143,9 @@ export const COMPANIES: string[] = [
   'Kiam Metal',
   'Ziska Pharma'
 ];
+
+/** True for /company-profile in either language (a path, optionally with a query): that page gets the corporate header and footer. */
+export function isProfilePath(current: string): boolean {
+  const pathname = current.split(/[?#]/, 1)[0] ?? '/';
+  return /^(\/(bn|en))?\/company-profile\/?$/.test(pathname);
+}

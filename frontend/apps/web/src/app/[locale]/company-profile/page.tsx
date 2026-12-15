@@ -325,7 +325,25 @@ export default async function CompanyProfilePage() {
         </div>
       </section>
 
-      {/* 1b. Photo ribbons from the shop floor */}
+      {/* 2. Numbers, straight under the hero */}
+      <section aria-labelledby="cp-numbers" data-surface="dark" className="border-t border-white/10 bg-mw-navy-deep text-white">
+        <div className="mx-auto max-w-7xl px-4 py-10 md:py-12">
+          <h2 id="cp-numbers" className="sr-only">{t('numbers.title')}</h2>
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4 lg:divide-x lg:divide-white/15">
+            {stats.map((s, i) => (
+              <li key={s.label} data-reveal style={vars(i)} className="lg:px-8 lg:first:ps-0">
+                <p className="font-display text-4xl font-extrabold text-white md:text-5xl">
+                  <CountUp value={s.value} suffix={s.suffix} locale={loc} />
+                </p>
+                <p className="mt-2 font-semibold text-mw-peach">{s.label}</p>
+                <p className="mt-1 text-sm leading-relaxed text-white/75">{s.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 3. Photo ribbons from the shop floor */}
       <section aria-labelledby="cp-media" className="overflow-hidden border-b border-surface-border bg-bg-subtle py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4">
           <SectionHead id="cp-media" eyebrow={t('media.eyebrow')} title={t('media.title')} intro={t('media.intro')} />
@@ -338,50 +356,8 @@ export default async function CompanyProfilePage() {
         </div>
       </section>
 
-      {/* 1c. Featured project: one at a time, no auto-advance */}
-      {featuredItems.length > 0 && (
-      <section aria-labelledby="cp-featured" className="mx-auto max-w-7xl px-4 py-14 md:py-20">
-        <SectionHead id="cp-featured" eyebrow={t('featured.eyebrow')} title={t('featured.title')} intro={t('featured.intro')} />
-        <div data-reveal className="mt-8">
-          <FeaturedProject
-            labels={featuredLabels}
-            items={featuredItems.map((c) => ({
-              key: c.key,
-              title: c.title,
-              did: c.did,
-              client: c.client,
-              industry: c.industry,
-              technology: c.technology,
-              year: c.year,
-              madeInBd: c.madeInBd,
-              video: c.video,
-              photos: featuredPhotos(c)
-            }))}
-          />
-        </div>
-      </section>
-      )}
-
-      {/* 2. Numbers */}
-      <section aria-labelledby="cp-numbers" className="border-b border-surface-border bg-bg-subtle">
-        <div className="mx-auto max-w-7xl px-4 py-12 md:py-16">
-          <h2 id="cp-numbers" className="sr-only">{t('numbers.title')}</h2>
-          <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {stats.map((s, i) => (
-              <li key={s.label} data-reveal style={vars(i)} className="rounded-xl border border-surface-border bg-surface p-5 shadow-sm md:p-6">
-                <p className="font-display text-4xl font-extrabold text-primary md:text-5xl">
-                  <CountUp value={s.value} suffix={s.suffix} locale={loc} />
-                </p>
-                <p className="mt-2 font-semibold text-text">{s.label}</p>
-                <p className="mt-1 text-sm leading-relaxed text-text-muted">{s.body}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* 3. Who we are + services */}
-      <section aria-labelledby="cp-about" className="mx-auto max-w-7xl px-4 py-14 md:py-20">
+      {/* 4. Who we are + services (header links #about, #services) */}
+      <section id="about" aria-labelledby="cp-about" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-14 md:py-20">
         <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr]">
           <div>
             <SectionHead id="cp-about" eyebrow={t('about.eyebrow')} title={t('about.title')} />
@@ -397,12 +373,17 @@ export default async function CompanyProfilePage() {
           </div>
         </div>
 
-        <h3 data-reveal className="mt-14 font-display text-xl font-bold text-text md:text-2xl">{t('about.servicesTitle')}</h3>
-        <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <h3 id="services" data-reveal className="mt-14 scroll-mt-28 font-display text-xl font-bold text-text md:text-2xl">{t('about.servicesTitle')}</h3>
+        {/* Phones: one row that swipes sideways (six photo cards stacked were a long scroll); from sm up a grid. */}
+        <ul
+          tabIndex={0}
+          aria-label={t('about.servicesTitle')}
+          className="-mx-4 mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3"
+        >
           {services.map((s, i) => {
             const Icon = SERVICE_ICONS[i] ?? Cpu;
             return (
-              <li key={s.title} data-reveal style={vars(i % 3)} className={`${styles.lift} overflow-hidden rounded-xl border border-surface-border bg-surface shadow-sm hover:shadow-md`}>
+              <li key={s.title} data-reveal style={vars(i % 3)} className={`${styles.lift} w-[82%] shrink-0 snap-start overflow-hidden rounded-xl border border-surface-border bg-surface shadow-sm hover:shadow-md sm:w-auto`}>
                 <div className={styles.serviceMedia}>
                   <div className={styles.parallax}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -430,58 +411,107 @@ export default async function CompanyProfilePage() {
         </ul>
       </section>
 
-      {/* 4. How we work: the 8 steps */}
-      <section aria-labelledby="cp-process" className="border-y border-surface-border bg-bg-subtle">
+      {/* 5. Featured project: one at a time, no auto-advance */}
+      {featuredItems.length > 0 && (
+      <section aria-labelledby="cp-featured" className="border-y border-surface-border bg-bg-subtle">
         <div className="mx-auto max-w-7xl px-4 py-14 md:py-20">
-          <SectionHead id="cp-process" eyebrow={t('process.eyebrow')} title={t('process.title')} intro={t('process.intro')} />
-          <ol className="mt-10 grid gap-5 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10">
-            {steps.map((s, i) => (
-              <li
-                key={s.title}
-                data-reveal
-                style={vars(i)}
-                className={`relative flex gap-4 lg:block ${i === steps.length - 1 ? styles.lastStep : ''} ${i % 4 === 3 ? styles.rowEnd : ''}`}
-              >
-                <span aria-hidden className={styles.connector} />
-                <span className={`${styles.stepNumber} inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-mw-navy-deep font-display text-base font-bold text-white ring-4 ring-bg-subtle`}>
-                  {formatCount(i + 1, loc)}
-                </span>
-                <div className="pb-1 lg:mt-4">
-                  <h3 className="font-semibold text-text">{s.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-text-muted">{s.body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+        <SectionHead id="cp-featured" eyebrow={t('featured.eyebrow')} title={t('featured.title')} intro={t('featured.intro')} />
+        <div data-reveal className="mt-8">
+          <FeaturedProject
+            labels={featuredLabels}
+            items={featuredItems.map((c) => ({
+              key: c.key,
+              title: c.title,
+              did: c.did,
+              client: c.client,
+              industry: c.industry,
+              technology: c.technology,
+              year: c.year,
+              madeInBd: c.madeInBd,
+              video: c.video,
+              photos: featuredPhotos(c)
+            }))}
+          />
+        </div>
+        </div>
+      </section>
+      )}
+
+      {/* 6. Projects (cards open a case study dialog) + the timeline under them */}
+      <section id="projects" aria-labelledby="cp-projects" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-14 md:py-20">
+        <SectionHead
+          id="cp-projects"
+          eyebrow={t('projects.eyebrow')}
+          title={
+            <>
+              <CountUp value={cases.length} suffix="" locale={loc} />
+              {loc === 'en' ? ' ' : ''}
+              {t('projects.titleAfter')}
+            </>
+          }
+          intro={t('projects.intro')}
+        />
+        <div className="mt-8">
+          <ProjectFilter chips={chips} sectorChips={sectorChips} groupLabel={t('projects.filterLabel')} sectorGroupLabel={t('projects.sectorLabel')} techTitle={t('projects.technology')} sectorTitle={t('projects.industry')} clearLabel={t('projects.clear')} showing={showing}>
+            <CaseCards cases={cases} labels={caseCardLabels} dialog={dialogLabels} more={{ showAll: t.raw('projects.showAll') as string, showFewer: t('projects.showFewer') }} locale={loc} scrollToId="projects" />
+          </ProjectFilter>
+        </div>
+        <div className="mt-14 border-t border-surface-border pt-10">
+          <h3 id="cp-timeline" data-reveal className="font-display text-xl font-bold text-text md:text-2xl">{t('timeline.title')}</h3>
+          <p data-reveal className="mt-2 max-w-3xl leading-relaxed text-text-muted">{t('timeline.intro')}</p>
+          <CaseTimeline
+            years={timeline}
+            names={caseNames}
+            locale={loc}
+            labels={{
+              projectsIn: (year, count) => t('timeline.projectsIn', { year, count }),
+              goTo: (name) => t('timeline.goTo', { name })
+            }}
+          />
         </div>
       </section>
 
-      {/* 5. Technology */}
-      <section aria-labelledby="cp-tech" className="mx-auto max-w-7xl px-4 py-14 md:py-20">
-        <SectionHead id="cp-tech" eyebrow={t('tech.eyebrow')} title={t('tech.title')} intro={t('tech.intro')} />
-        <div className="mt-8 rounded-xl border border-surface-border bg-bg-subtle py-4">
-          <MarqueeGroup pauseLabel={t('media.pause')} playLabel={t('media.play')}>
-            <TextRibbon items={platformItems} label={t('media.platformsLabel')} />
-          </MarqueeGroup>
+      {/* 7. Companies we have worked with: logo (or initials when there is no logo file) above the name */}
+      <section id="clients" aria-labelledby="cp-clients" className="scroll-mt-24 border-y border-surface-border bg-bg-subtle">
+        <div className="mx-auto max-w-7xl px-4 py-14 md:py-20">
+          <SectionHead
+            id="cp-clients"
+            eyebrow={t('clients.eyebrow')}
+            title={
+              <>
+                <CountUp value={companies.length} suffix="" locale={loc} />
+                {loc === 'en' ? ' ' : ''}
+                {t('clients.titleAfter')}
+              </>
+            }
+            intro={t('clients.intro')}
+          />
+          <ul aria-label={t('clients.listLabel')} className="mt-8 grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-4 xl:grid-cols-6">
+            {companies.map((name, i) => {
+              const logo = clientLogo(name);
+              return (
+                <li key={name} data-reveal style={vars(i % 6)} className="flex flex-col overflow-hidden rounded-lg border border-surface-border bg-surface shadow-sm">
+                  {/* The logo tile stays white in both themes: the logos are drawn for a white background. */}
+                  <div aria-hidden className="flex h-14 items-center justify-center border-b border-surface-border bg-white px-2 py-2 sm:h-20 sm:px-3 sm:py-3">
+                    {logo ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- small static WebP, sized; next/image adds nothing here
+                      <img src={logo.src} alt="" width={logo.width} height={logo.height} loading="lazy" decoding="async" className="h-auto max-h-9 w-auto max-w-full object-contain sm:max-h-12" />
+                    ) : (
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full border border-mw-navy/20 bg-mw-mist text-xs font-bold tracking-wide text-mw-navy sm:h-12 sm:w-12 sm:text-base">
+                        {clientInitials(name)}
+                      </span>
+                    )}
+                  </div>
+                  <p className="flex flex-1 items-center justify-center px-1.5 py-2 text-center text-xs font-bold leading-snug text-primary sm:px-3 sm:py-2.5 sm:text-sm md:text-base">{name}</p>
+                </li>
+              );
+            })}
+          </ul>
         </div>
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {platforms.map((p, i) => (
-            <li key={p.name} data-reveal style={vars(i)} className={`${styles.lift} rounded-xl border border-surface-border bg-surface p-5 shadow-sm`}>
-              <p className="font-display text-lg font-extrabold tracking-tight text-primary">{p.name}</p>
-              <p className="mt-2 text-sm leading-relaxed text-text-muted">{p.detail}</p>
-            </li>
-          ))}
-        </ul>
-        <h3 data-reveal className="mt-10 font-semibold text-text">{t('tech.stackTitle')}</h3>
-        <ul data-reveal className="mt-3 flex flex-wrap gap-2">
-          {stack.map((s) => (
-            <li key={s} className="rounded-full border border-mw-teal/40 bg-mw-teal/10 px-3 py-1.5 text-sm font-medium text-text">{s}</li>
-          ))}
-        </ul>
       </section>
 
-      {/* 5b. Our own SCADA: screen recording of the solar SCADA in a control-room monitor frame */}
-      <section aria-labelledby="cp-live" data-surface="dark" className={styles.cabSection}>
+      {/* 8. Our own SCADA: screen recording of the solar SCADA in a control-room monitor frame */}
+      <section id="scada" aria-labelledby="cp-live" data-surface="dark" className={`${styles.cabSection} scroll-mt-24`}>
         {/* While the live SCADA demo is open (figure[data-live]) the section turns into one column, so the SCADA gets the full width. */}
         <div className="mx-auto grid max-w-[1700px] items-center gap-10 px-4 py-14 md:py-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] lg:gap-12 lg:has-[[data-live]]:grid-cols-1">
           <div data-reveal className="min-w-0">
@@ -521,19 +551,40 @@ export default async function CompanyProfilePage() {
         </div>
       </section>
 
-      {/* 6. Industries */}
-      <section aria-labelledby="cp-industries" className="border-y border-surface-border bg-bg-subtle">
-        <div className="mx-auto max-w-7xl px-4 py-14 md:py-20">
-          <SectionHead id="cp-industries" eyebrow={t('industries.eyebrow')} title={t('industries.title')} intro={t('industries.intro')} />
-          <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      {/* 9. Technology + the industries we work in */}
+      <section aria-labelledby="cp-tech" className="mx-auto max-w-7xl px-4 py-14 md:py-20">
+        <SectionHead id="cp-tech" eyebrow={t('tech.eyebrow')} title={t('tech.title')} intro={t('tech.intro')} />
+        <div className="mt-8 rounded-xl border border-surface-border bg-bg-subtle py-4">
+          <MarqueeGroup pauseLabel={t('media.pause')} playLabel={t('media.play')}>
+            <TextRibbon items={platformItems} label={t('media.platformsLabel')} />
+          </MarqueeGroup>
+        </div>
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {platforms.map((p, i) => (
+            <li key={p.name} data-reveal style={vars(i)} className={`${styles.lift} rounded-xl border border-surface-border bg-surface p-5 shadow-sm`}>
+              <p className="font-display text-lg font-extrabold tracking-tight text-primary">{p.name}</p>
+              <p className="mt-2 text-sm leading-relaxed text-text-muted">{p.detail}</p>
+            </li>
+          ))}
+        </ul>
+        <h3 data-reveal className="mt-10 font-semibold text-text">{t('tech.stackTitle')}</h3>
+        <ul data-reveal className="mt-3 flex flex-wrap gap-2">
+          {stack.map((s) => (
+            <li key={s} className="rounded-full border border-mw-teal/40 bg-mw-teal/10 px-3 py-1.5 text-sm font-medium text-text">{s}</li>
+          ))}
+        </ul>
+        <div className="mt-14 border-t border-surface-border pt-10">
+          <h3 id="cp-industries" data-reveal className="font-display text-xl font-bold text-text md:text-2xl">{t('industries.title')}</h3>
+          <p data-reveal className="mt-2 max-w-3xl leading-relaxed text-text-muted">{t('industries.intro')}</p>
+          <ul className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
             {industries.map((name, i) => {
               const Icon = INDUSTRY_ICONS[i] ?? Factory;
               return (
-                <li key={name} data-reveal style={vars(i % 4)} className="flex items-center gap-3 rounded-lg border border-surface-border bg-surface p-3 md:p-4">
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-mw-teal/10 text-mw-teal">
+                <li key={name} data-reveal style={vars(i % 4)} className="flex items-center gap-2.5 rounded-lg border border-surface-border bg-bg-subtle p-2.5 md:gap-3 md:p-3">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-mw-teal/10 text-mw-teal">
                     <Icon aria-hidden className="h-5 w-5" />
                   </span>
-                  <span className="text-sm font-semibold leading-snug text-text md:text-base">{name}</span>
+                  <span className="text-sm font-semibold leading-snug text-text">{name}</span>
                 </li>
               );
             })}
@@ -541,94 +592,34 @@ export default async function CompanyProfilePage() {
         </div>
       </section>
 
-      {/* 7. Projects: cards open a case study dialog */}
-      <section id="projects" aria-labelledby="cp-projects" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-14 md:py-20">
-        <SectionHead
-          id="cp-projects"
-          eyebrow={t('projects.eyebrow')}
-          title={
-            <>
-              <CountUp value={cases.length} suffix="" locale={loc} />
-              {loc === 'en' ? ' ' : ''}
-              {t('projects.titleAfter')}
-            </>
-          }
-          intro={t('projects.intro')}
-        />
-        <div className="mt-8">
-          <ProjectFilter chips={chips} sectorChips={sectorChips} groupLabel={t('projects.filterLabel')} sectorGroupLabel={t('projects.sectorLabel')} techTitle={t('projects.technology')} sectorTitle={t('projects.industry')} clearLabel={t('projects.clear')} showing={showing}>
-            <CaseCards cases={cases} labels={caseCardLabels} dialog={dialogLabels} more={{ showAll: t.raw('projects.showAll') as string, showFewer: t('projects.showFewer') }} locale={loc} scrollToId="projects" />
-          </ProjectFilter>
-        </div>
-      </section>
-
-      {/* 7a. Companies we have worked with: logo (or initials when there is no logo file) above the name */}
-      <section aria-labelledby="cp-clients" className="border-y border-surface-border bg-bg-subtle">
+      {/* 10. How we work: the 8 steps */}
+      <section aria-labelledby="cp-process" className="border-y border-surface-border bg-bg-subtle">
         <div className="mx-auto max-w-7xl px-4 py-14 md:py-20">
-          <SectionHead
-            id="cp-clients"
-            eyebrow={t('clients.eyebrow')}
-            title={
-              <>
-                <CountUp value={companies.length} suffix="" locale={loc} />
-                {loc === 'en' ? ' ' : ''}
-                {t('clients.titleAfter')}
-              </>
-            }
-            intro={t('clients.intro')}
-          />
-          <ul aria-label={t('clients.listLabel')} className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-            {companies.map((name, i) => {
-              const logo = clientLogo(name);
-              return (
-                <li key={name} data-reveal style={vars(i % 6)} className="flex flex-col overflow-hidden rounded-lg border border-surface-border bg-surface shadow-sm">
-                  {/* The logo tile stays white in both themes: the logos are drawn for a white background. */}
-                  <div aria-hidden className="flex h-20 items-center justify-center border-b border-surface-border bg-white px-3 py-3">
-                    {logo ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- small static WebP, sized; next/image adds nothing here
-                      <img src={logo.src} alt="" width={logo.width} height={logo.height} loading="lazy" decoding="async" className="h-auto max-h-12 w-auto max-w-full object-contain" />
-                    ) : (
-                      <span className="flex h-12 w-12 items-center justify-center rounded-full border border-mw-navy/20 bg-mw-mist text-base font-bold tracking-wide text-mw-navy">
-                        {clientInitials(name)}
-                      </span>
-                    )}
-                  </div>
-                  <p className="flex flex-1 items-center justify-center px-3 py-2.5 text-center text-sm font-bold leading-snug text-primary md:text-base">{name}</p>
-                </li>
-              );
-            })}
-          </ul>
+          <SectionHead id="cp-process" eyebrow={t('process.eyebrow')} title={t('process.title')} intro={t('process.intro')} />
+          <ol className="mt-10 grid gap-5 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10">
+            {steps.map((s, i) => (
+              <li
+                key={s.title}
+                data-reveal
+                style={vars(i)}
+                className={`relative flex gap-4 lg:block ${i === steps.length - 1 ? styles.lastStep : ''} ${i % 4 === 3 ? styles.rowEnd : ''}`}
+              >
+                <span aria-hidden className={styles.connector} />
+                <span className={`${styles.stepNumber} inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-mw-navy-deep font-display text-base font-bold text-white ring-4 ring-bg-subtle`}>
+                  {formatCount(i + 1, loc)}
+                </span>
+                <div className="pb-1 lg:mt-4">
+                  <h3 className="font-semibold text-text">{s.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-text-muted">{s.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      {/* 7b. Timeline */}
-      <section aria-labelledby="cp-timeline">
-        <div className="mx-auto max-w-7xl px-4 py-14 md:py-20">
-          <SectionHead id="cp-timeline" eyebrow={t('timeline.eyebrow')} title={t('timeline.title')} intro={t('timeline.intro')} />
-          <CaseTimeline
-            years={timeline}
-            names={caseNames}
-            locale={loc}
-            labels={{
-              projectsIn: (year, count) => t('timeline.projectsIn', { year, count }),
-              goTo: (name) => t('timeline.goTo', { name })
-            }}
-          />
-        </div>
-      </section>
-
-      {/* 7c. Photo gallery */}
-      <section id="gallery" aria-labelledby="cp-gallery" className="scroll-mt-24 border-t border-surface-border bg-bg-subtle">
-        <div className="mx-auto max-w-7xl px-4 py-14 md:py-20">
-          <SectionHead id="cp-gallery" eyebrow={t('media.gallery.eyebrow')} title={t('media.gallery.title')} intro={t('media.gallery.intro')} />
-          <div className="mt-8">
-            <PhotoGallery photos={PHOTOS} alts={alts} labels={galleryLabels} locale={loc} scrollToId="gallery" />
-          </div>
-        </div>
-      </section>
-
-      {/* 8. Why MechWare */}
-      <section aria-labelledby="cp-why" className="border-y border-surface-border bg-bg-subtle">
+      {/* 11. Why MechWare + support after handover */}
+      <section aria-labelledby="cp-why">
         <div className="mx-auto max-w-7xl px-4 py-14 md:py-20">
           <SectionHead id="cp-why" eyebrow={t('why.eyebrow')} title={t('why.title')} />
           <ul className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -647,6 +638,25 @@ export default async function CompanyProfilePage() {
               );
             })}
           </ul>
+          <div className="mt-14 border-t border-surface-border pt-10">
+            <p data-reveal className="text-sm font-bold uppercase tracking-[0.14em] text-accent">{t('lifecycle.eyebrow')}</p>
+            <h3 id="cp-lifecycle" data-reveal className="mt-2 font-display text-xl font-bold text-text md:text-2xl">{t('lifecycle.title')}</h3>
+            <p data-reveal className="mt-2 max-w-3xl leading-relaxed text-text-muted">{t('lifecycle.intro')}</p>
+            <ul className="mt-6 grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+              {lifecycle.map((l, i) => {
+                const Icon = LIFECYCLE_ICONS[i] ?? Wrench;
+                return (
+                  <li key={l.title} data-reveal style={vars(i % 3)} className="flex gap-3">
+                    <Icon aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-mw-teal" />
+                    <div>
+                      <h4 className="font-semibold text-text">{l.title}</h4>
+                      <p className="mt-0.5 text-sm leading-relaxed text-text-muted">{l.body}</p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
           <figure data-reveal className="mt-12 rounded-xl bg-mw-navy-deep p-6 text-white md:p-8">
             <Quote aria-hidden className="h-7 w-7 text-mw-peach" />
             <blockquote className="mt-3 font-display text-lg font-semibold leading-relaxed md:text-2xl">{t('why.quote')}</blockquote>
@@ -654,27 +664,18 @@ export default async function CompanyProfilePage() {
         </div>
       </section>
 
-      {/* 9. Lifecycle support */}
-      <section aria-labelledby="cp-lifecycle" className="mx-auto max-w-7xl px-4 py-14 md:py-20">
-        <SectionHead id="cp-lifecycle" eyebrow={t('lifecycle.eyebrow')} title={t('lifecycle.title')} intro={t('lifecycle.intro')} />
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {lifecycle.map((l, i) => {
-            const Icon = LIFECYCLE_ICONS[i] ?? Wrench;
-            return (
-              <li key={l.title} data-reveal style={vars(i % 3)} className="flex gap-4 rounded-xl border border-surface-border bg-surface p-5">
-                <Icon aria-hidden className="mt-0.5 h-6 w-6 shrink-0 text-mw-teal" />
-                <div>
-                  <h3 className="font-semibold text-text">{l.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-text-muted">{l.body}</p>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+      {/* 12. Photo gallery */}
+      <section id="gallery" aria-labelledby="cp-gallery" className="scroll-mt-24 border-t border-surface-border bg-bg-subtle">
+        <div className="mx-auto max-w-7xl px-4 py-14 md:py-20">
+          <SectionHead id="cp-gallery" eyebrow={t('media.gallery.eyebrow')} title={t('media.gallery.title')} intro={t('media.gallery.intro')} />
+          <div className="mt-8">
+            <PhotoGallery photos={PHOTOS} alts={alts} labels={galleryLabels} locale={loc} scrollToId="gallery" />
+          </div>
+        </div>
       </section>
 
-      {/* 10. Roadmap */}
-      <section aria-labelledby="cp-roadmap" className="border-y border-surface-border bg-bg-subtle">
+      {/* 13. Roadmap */}
+      <section aria-labelledby="cp-roadmap">
         <div className="mx-auto max-w-7xl px-4 py-14 md:py-20">
           <SectionHead id="cp-roadmap" eyebrow={t('roadmap.eyebrow')} title={t('roadmap.title')} />
           <div aria-hidden className={`${styles.track} mt-10 hidden md:block`} />
@@ -698,7 +699,7 @@ export default async function CompanyProfilePage() {
         </div>
       </section>
 
-      {/* 11. Closing call to action + contact */}
+      {/* 14. Closing call to action + contact */}
       <section id="contact" aria-labelledby="cp-contact" data-surface="dark" className={`${styles.hero} scroll-mt-24`}>
         <div aria-hidden className={styles.heroGrid} />
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:py-20 lg:grid-cols-[1.2fr_1fr]">
