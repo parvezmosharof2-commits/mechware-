@@ -1022,7 +1022,7 @@
     "language": "Language",
     "cart": "Cart",
     "cartItems": "{count, plural, one {Cart, # item} other {Cart, # items}}",
-    "footerTagline": "Industrial automation parts for factories in Bangladesh.",
+    "footerTagline": "Industrial automation engineering and parts for factories in Bangladesh.",
     "legalNav": "Legal",
     "legalHeading": "Legal",
     "legal": {
@@ -2748,6 +2748,18 @@
       "titleAfter": "companies across Bangladesh",
       "intro": "Factories and groups whose machines, panels or plants we have worked on.",
       "listLabel": "Companies we have worked with"
+    },
+    "nav": {
+      "label": "Company profile sections",
+      "about": "About",
+      "services": "Services",
+      "projects": "Projects",
+      "clients": "Clients",
+      "scada": "SCADA",
+      "contact": "Contact",
+      "quote": "Request a quote",
+      "store": "Parts store",
+      "menu": "Menu"
     }
   }
 }

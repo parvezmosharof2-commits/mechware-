@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { contactLines, countAt, countByTech, easeOutCubic, formatCount, mailHref, telHref, webHref } from './company-profile.ts';
+import { contactLines, countAt, countByTech, easeOutCubic, formatCount, isProfilePath, mailHref, telHref, webHref } from './company-profile.ts';
 
 test('formatCount uses Bengali digits for bn and rounds safely', () => {
   assert.equal(formatCount(100, 'en'), '100');
@@ -49,4 +49,9 @@ test('countByTech counts in chip order and drops empty technologies', () => {
     { key: 'siemens', count: 2 },
     { key: 'delta', count: 1 }
   ]);
+});
+
+test('isProfilePath matches the company profile in both languages and nothing else', () => {
+  for (const p of ['/company-profile', '/bn/company-profile', '/en/company-profile', '/company-profile/', '/company-profile?x=1', '/bn/company-profile#projects']) assert.equal(isProfilePath(p), true, p);
+  for (const p of ['/', '/bn', '/search?q=company-profile', '/company-profile/edit', '/products/company-profile', '/bnx/company-profile']) assert.equal(isProfilePath(p), false, p);
 });

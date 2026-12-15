@@ -10,6 +10,8 @@ import { BrandLockup } from './BrandLockup';
 import { DismissibleDetails } from './DismissibleDetails';
 import { HeaderTone } from './HeaderTone';
 import { HeaderAutoHide } from './HeaderAutoHide';
+import { ProfileHeader } from './ProfileHeader';
+import { isProfilePath } from '../../lib/company-profile';
 
 export function SearchForm({ locale, placeholder, label, button, id, large }: {
   locale: 'en' | 'bn';
@@ -48,10 +50,13 @@ const PANEL = 'absolute inset-x-0 top-full z-40 border-b border-surface-border b
 
 /** Server component: only the account menu is a client island. */
 export async function SiteHeader() {
-  const [locale, t, categories] = await Promise.all([getLocale(), getTranslations('Layout'), topCategories()]);
-  const loc: 'en' | 'bn' = locale === 'bn' ? 'bn' : 'en';
-  const prefix = loc === 'bn' ? '/bn' : '';
   const current = (await headers()).get('x-mw-url') ?? '/';
+  const locale = await getLocale();
+  const loc: 'en' | 'bn' = locale === 'bn' ? 'bn' : 'en';
+  // The company profile is the company's front door: it gets its own header (sections + quote), not the shop's.
+  if (isProfilePath(current)) return <ProfileHeader locale={loc} current={current} />;
+  const [t, categories] = await Promise.all([getTranslations('Layout'), topCategories()]);
+  const prefix = loc === 'bn' ? '/bn' : '';
   // UX hint only (no credential): hides the "Sign In" placeholder for a visitor who is signed in until the menu loads.
   const signedIn = (await cookies()).has('mw_session');
 
