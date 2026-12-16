@@ -261,7 +261,7 @@ async function signIn(page, prefix, who, path) {
 
       // header menu
       await page.goto(`${WEB}${prefix}/search`, { waitUntil: 'networkidle' });
-      await await page.locator('button[aria-haspopup="menu"]').first().click();
+      await page.locator('header button[aria-haspopup="menu"]').first().click();
       const menuLink = page.getByRole('link', { name: lname === 'bn' ? 'আমার অর্ডার' : 'My orders' });
       check(`[${tag}] header account menu has "My orders" linking to the list`, (await menuLink.count()) === 1 && /account\/orders$/.test((await menuLink.getAttribute('href')) ?? ''));
 
