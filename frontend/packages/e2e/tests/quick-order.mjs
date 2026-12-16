@@ -8,6 +8,8 @@ import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WEB, SHOTS, launch } from './lib.mjs';
+// The phone header keeps some links in its menu: open it when the link is not visible in the bar.
+const hdr = async (page, sel) => { if (!(await page.locator(sel).count())) { const m = page.locator('header summary[aria-label="Menu"], header summary[aria-label="মেনু"]').first(); if (await m.isVisible()) { await m.click(); await page.waitForTimeout(300); } } return page.locator(sel); };
 
 if (process.env.E2E_QUICKORDER !== '1') {
   console.log('SKIP  quick-order E2E (set E2E_QUICKORDER=1 with the API + seeded catalogue running)');
@@ -88,8 +90,8 @@ const LIST = ['LC1D09 10', 'LC1DO9 4', 'ZZZ-NOPE-999 2', 'MBN132 ৩', 'lc1d09 5
 
       // header link, noindex, no JSON-LD, empty page axe
       await page.goto(`${WEB}${loc.prefix}/`, { waitUntil: 'networkidle' });
-      check(`[${tag}] header has a plain link to the quick-order page`, (await page.locator(`header a[href="${loc.prefix}/quick-order"]`).count()) === 1);
-      await page.locator(`header a[href="${loc.prefix}/quick-order"]`).click();
+      check(`[${tag}] header has a plain link to the quick-order page`, (await (await hdr(page, `header a[href="${loc.prefix}/quick-order"]:visible`)).count()) === 1);
+      await (await hdr(page, `header a[href="${loc.prefix}/quick-order"]:visible`)).click();
       await page.waitForURL(/\/quick-order$/);
       await page.waitForLoadState('networkidle');
       await area.waitFor();
@@ -163,7 +165,7 @@ const LIST = ['LC1D09 10', 'LC1DO9 4', 'ZZZ-NOPE-999 2', 'MBN132 ৩', 'lc1d09 5
       check(`[${tag}] add button names the count (3) and the note says only valid lines are added`, (await addBtn.innerText()).trim() === loc.add(loc.digits(3)) && (await page.locator('#qo-add-note').innerText()).length > 20, await addBtn.innerText());
       await addBtn.click();
       await page.getByRole('link', { name: loc.goToCart }).waitFor();
-      const badge = page.locator('header a[href$="/cart"] span[aria-hidden="true"]');
+      const badge = page.locator('header a[href$="/cart"]:visible span[aria-hidden="true"]');
       await badge.waitFor();
       check(`[${tag}] header cart badge shows 3 items`, (await badge.innerText()).trim() === loc.digits(3), await badge.innerText());
       check(`[${tag}] report lists the added lines and focus moves to it`, (await page.locator('section[aria-labelledby="qo-report"] li').count()) === 3 && (await page.evaluate(() => document.activeElement?.id === 'qo-report')));

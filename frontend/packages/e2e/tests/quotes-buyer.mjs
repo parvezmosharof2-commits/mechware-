@@ -169,7 +169,7 @@ async function signIn(page, prefix, who, path) {
   for (const [lang, prefix, acceptQ, rejectQ] of [['en', '', qA, qC], ['bn', '/bn', qB, qD]]) {
     const m = MSG[lang].BuyerQuotes;
     const L = lang.toUpperCase();
-    if (lang === 'bn') sql(`UPDATE companies SET credit_terms = 30, credit_limit = 50000000 WHERE id = '${companyId}';`); // the Bangla run pays on the company account
+    if (lang === 'bn') sql(`UPDATE companies SET credit_terms = 30, credit_limit = 500000000 WHERE id = '${companyId}';`); // the Bangla run pays on the company account
     const page = await newPage(360, prefix);
     await signIn(page, prefix, USERS.buyer, `/account/company/${companyId}/quotes`);
     await page.getByTestId('quote-list').waitFor();
