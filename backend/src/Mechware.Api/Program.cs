@@ -547,12 +547,15 @@ if (!dataProtectionKeysEncrypted && !app.Environment.IsDevelopment())
 app.UseForwardedHeaders();
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseMiddleware<SecurityHeadersMiddleware>();
-app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
 
+// The request line is written OUTSIDE the exception handler, so it shows the status the client really got (a handled
+// 404/409/422 as such, not 500). The handler logs the exception itself (Warning when handled, Error with the stack otherwise).
 app.UseSerilogRequestLogging(options =>
 {
     options.MessageTemplate = "HTTP {RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0000} ms";
 });
+
+app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
 
 app.UseCors("MechWareCors");
 app.Use(async (context, next) =>
