@@ -6,6 +6,8 @@ import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WEB, API, SHOTS, launch } from './lib.mjs';
+// The phone header keeps some links in its menu: open it when the link is not visible in the bar.
+const hdr = async (page, sel) => { if (!(await page.locator(sel).count())) { const m = page.locator('header summary[aria-label="Menu"], header summary[aria-label="মেনু"]').first(); if (await m.isVisible()) { await m.click(); await page.waitForTimeout(300); } } return page.locator(sel); };
 
 if (process.env.E2E_STOREFRONT !== '1') {
   console.log('SKIP  storefront E2E (set E2E_STOREFRONT=1 with API + Meilisearch + seeded catalogue running)');
@@ -134,7 +136,7 @@ async function headChecks() {
       check(`[${tag}] hero search goes to ${loc.prefix}/search`, page.url().includes(`/search?q=${QUERY}`));
       // language switch keeps the path
       await page.goto(`${WEB}${loc.prefix}/search?q=${QUERY}`, { waitUntil: 'networkidle' });
-      await page.locator(lname === 'bn' ? 'header a[hreflang="en"]' : 'header a[hreflang="bn"]').click();
+      await (await hdr(page, lname === 'bn' ? 'header a[hreflang="en"]:visible' : 'header a[hreflang="bn"]:visible')).click();
       await page.waitForURL(lname === 'bn' ? new RegExp(`${WEB}/search\\?q=${QUERY}`) : new RegExp(`${WEB}/bn/search\\?q=${QUERY}`));
       check(`[${tag}] language switch keeps path and query`, true);
       await ctx.clearCookies(); // next-intl remembers the chosen language in NEXT_LOCALE
@@ -203,7 +205,7 @@ async function headChecks() {
       await addBtn.click();
       await page.getByRole('link', { name: loc.viewCart }).waitFor();
       check(`[${tag}] PDP add to cart confirms and offers the cart`, true);
-      const badge = page.locator('header a[href$="/cart"] span[aria-hidden="true"]');
+      const badge = page.locator('header a[href$="/cart"]:visible span[aria-hidden="true"]');
       await badge.waitFor();
       check(`[${tag}] header cart badge shows the item count`, (await badge.innerText()).trim() === (lname === 'bn' ? '১' : '1'), await badge.innerText());
       await page.goto(`${WEB}${loc.prefix}/cart`, { waitUntil: 'networkidle' });

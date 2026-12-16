@@ -33,7 +33,11 @@ export function ReorderPanel({ order, locale }: { order: OrderDetail; locale: 'e
   const [report, setReport] = React.useState<Report | null>(null);
   const resultRef = React.useRef<HTMLDivElement>(null);
   const mounted = React.useRef(true);
-  React.useEffect(() => () => { mounted.current = false; }, []);
+  // Set again on every mount: React's development mode mounts twice, and a flag left false would stop the panel at "checking".
+  React.useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   const fmt = React.useMemo(() => new Intl.NumberFormat(locale === 'bn' ? 'bn-BD' : 'en-US'), [locale]);
   const money = (minor: number) => formatPriceMinor(minor, order.currency, locale);
   const busy = phase === 'checking' || phase === 'adding';

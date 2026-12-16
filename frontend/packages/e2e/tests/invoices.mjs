@@ -197,13 +197,13 @@ async function shippedOrder(staffToken, buyer, company) {
     });
     await p.goto(`${WEB}${prefix}${listUrl}`, { waitUntil: 'networkidle' });
     await p.getByRole('navigation', { name: T.pagesLabel }).waitFor();
-    await p.getByRole('button', { name: T.next }).click();
+    await p.getByRole('button', { name: T.next, exact: true }).click();
     await p.waitForURL(/page=2/);
-    await p.getByRole('button', { name: T.next }).click();
+    await p.getByRole('button', { name: T.next, exact: true }).click();
     await p.waitForURL(/page=3/);
     await p.waitForFunction(() => document.querySelectorAll('[data-testid=company-invoice]').length === 5);
     r.check(`${L} paging: 45 rows are 3 pages, the page is in the URL, the API was asked for page 1, 2, 3`, asked.includes('1') && asked.includes('2') && asked.includes('3') && (await p.getByTestId('company-invoice').count()) === 5);
-    r.check(`${L} the last page has no "next"`, await p.getByRole('button', { name: T.next }).isDisabled());
+    r.check(`${L} the last page has no "next"`, await p.getByRole('button', { name: T.next, exact: true }).isDisabled());
     await p.unroute('**/companies/*/invoices?*');
 
     // detail + PDF + masked BIN

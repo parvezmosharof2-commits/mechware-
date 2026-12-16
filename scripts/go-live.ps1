@@ -186,7 +186,15 @@ try {
 
   # --- 5. wait until the public page answers ----------------------------------------------------------------
   Say '5/5 Waiting for the page (first time can take 1-2 minutes) ...'
-  if (-not (Wait-Url "$Link/company-profile" 300)) { Say 'The page did not answer through the link in 5 minutes.' 'Red'; throw 'not ready' }
+  if (-not (Wait-Url 'http://127.0.0.1:3100/company-profile' 300)) { Say 'The website did not start in 5 minutes.' 'Red'; throw 'not ready' }
+  if (-not (Wait-Url "$Link/company-profile" 90)) {
+    # The DNS server of this PC (router / internet provider) often remembers "no such name" for a brand-new link for a
+    # while; Cloudflare's own DNS knows it at once. The page answering locally plus the name at 1.1.1.1 is then enough.
+    $known = $false
+    try { $known = [bool](Resolve-DnsName ([Uri]$Link).Host -Server 1.1.1.1 -ErrorAction Stop) } catch { }
+    if (-not $known) { Say 'The page did not answer through the link.' 'Red'; throw 'not ready' }
+    Say 'This PC cannot open the new link yet (its DNS is slow); phones and other computers can. This PC can in a few minutes.' 'Yellow'
+  }
 
   Set-Clipboard -Value "$Link/company-profile"
   Write-Host ''
